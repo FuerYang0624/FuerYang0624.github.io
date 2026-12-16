@@ -15,9 +15,6 @@ sections:
       username: me
       text: |-
         聚焦于 InSAR 同震形变观测与断层滑动反演，结合地球物理建模与卫星遥感数据，探究地球内部构造与地表变形过程，致力于通过地球物理方法理解和预测自然灾害。
-      button:
-        text: 下载简历
-        url: uploads/resume.pdf
       headings:
         about: ' '
         education: 教育背景

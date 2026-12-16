@@ -11,9 +11,6 @@ main:
   - name: 笔记
     url: /blog/
     weight: 40
-  - name: 简历
-    url: /cv/
-    weight: 50
   - name: 联系
     url: /contact/
     weight: 60

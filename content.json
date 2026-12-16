@@ -1,0 +1,344 @@
+{
+  "name": {
+    "en": "Fuer Yang",
+    "zh": "杨俯尔"
+  },
+  "email": "yangfe0624@gmail.com",
+  "scholar": "https://scholar.google.com/citations?user=FidaXbUAAAAJ",
+  "orcid": "https://orcid.org/0009-0005-2289-1523",
+  "github": "https://github.com/FuerYang0624",
+  "role": {
+    "en": "PhD Student in Geophysics",
+    "zh": "地球物理学博士研究生"
+  },
+  "department": {
+    "en": "Department of Earth and Space Sciences",
+    "zh": "地球与空间科学系"
+  },
+  "university": {
+    "en": "Southern University of Science and Technology",
+    "zh": "南方科技大学"
+  },
+  "location": {
+    "en": "Shenzhen, China",
+    "zh": "中国 · 深圳"
+  },
+  "intro": {
+    "en": "I study how faults slip during earthquakes, how stress builds up between events, and how seafloor motion generates tsunamis.",
+    "zh": "我研究地震时断层如何破裂、两次地震之间应力如何积累，以及海底运动如何激发海啸。"
+  },
+  "research": [
+    {
+      "id": "rupture",
+      "title": {
+        "en": "Finite-Fault Inversion",
+        "zh": "有限断层破裂反演"
+      },
+      "summary": {
+        "en": "Fault geometry and the timing of slip from InSAR, GNSS and seismic waveforms.",
+        "zh": "结合 InSAR、GNSS 和地震波形，研究断层几何与破裂时序。"
+      },
+      "question": {
+        "en": "How much of the slip pattern depends on the shape of the fault?",
+        "zh": "反演得到的滑动分布在多大程度上取决于断层几何？"
+      },
+      "details": {
+        "en": "In Baqing, Tibet, I use field measurements and NISAR radar observations to test how the fault dips beneath the surface. In Venezuela, I combine satellite and GNSS displacements with distant seismic recordings to trace the sequence of slip along the fault. I test the models against observations left out of the inversion.",
+        "zh": "在西藏巴青，我结合野外测量和 NISAR 雷达观测，检验断层倾角随深度变化的可能性。在委内瑞拉，我把卫星雷达和 GNSS 测得的位移与远震波形结合起来，追踪断层各段破裂的先后顺序，再用未参与反演的观测检验模型。"
+      },
+      "alt": {
+        "en": "USGS slip model for the 2025 Kamchatka earthquake. Distance along strike and down dip in kilometres.",
+        "zh": "美国地质调查局发布的 2025 年勘察加地震滑动模型。横纵坐标分别为沿走向和倾向的距离，单位为千米。"
+      },
+      "source": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000qw60/finite-fault",
+      "credit": {
+        "en": "Figure adapted from the USGS finite-fault model for the 2025 Kamchatka earthquake",
+        "zh": "配图根据 USGS 发布的 2025 年勘察加地震有限断层模型绘制"
+      }
+    },
+    {
+      "id": "cycle",
+      "title": {
+        "en": "Earthquake Cycles",
+        "zh": "地震周期模拟"
+      },
+      "summary": {
+        "en": "Stress transfer and rupture across fault segments over successive earthquakes.",
+        "zh": "通过多周期模拟，研究应力传递和跨断层分段的破裂。"
+      },
+      "question": {
+        "en": "Can the same fault bend stop one rupture and let the next one through?",
+        "zh": "同一个断层弯曲部位，能否阻挡一次破裂，却让下一次破裂通过？"
+      },
+      "details": {
+        "en": "I use fault networks in northern Venezuela to study how stress left by earlier earthquakes affects the next rupture. By holding fault geometry fixed and changing the initial stress, I can test how often the simulated ruptures cross from one segment to another. Field evidence of long-term fault motion provides a separate check on the simulations.",
+        "zh": "我以委内瑞拉北部的断层系统为例，研究前次地震留下的应力如何影响下一次破裂。固定断层几何、改变初始应力后，可以比较模拟地震跨越断层分段的频率。我也关注模拟的长期滑动能否与地质记录相符。"
+      },
+      "alt": {
+        "en": "Idealized cycles of shear stress accumulation and sudden release.",
+        "zh": "剪应力缓慢积累、快速释放的理想化示意图。"
+      },
+      "source": "https://earthquake.usgs.gov/earthquakes/events/1906calif/18april/reid.php",
+      "credit": {
+        "en": "Schematic of elastic rebound · USGS background",
+        "zh": "弹性回跳概念示意 · USGS 背景资料"
+      }
+    },
+    {
+      "id": "tsunami",
+      "title": {
+        "en": "Tsunami Modeling & SWOT",
+        "zh": "海啸模拟与 SWOT 卫星测高"
+      },
+      "summary": {
+        "en": "Tsunami propagation in the Pacific, observed by SWOT and deep-ocean pressure sensors.",
+        "zh": "用 SWOT 卫星测高和深海压力记录研究海啸在太平洋的传播。"
+      },
+      "question": {
+        "en": "What can a satellite snapshot of a tsunami tell us about slip near the trench?",
+        "zh": "海啸经过时的一幅卫星观测图，能告诉我们多少海沟附近的滑动信息？"
+      },
+      "details": {
+        "en": "For the 2025 Kamchatka earthquake, I simulate how seafloor displacement set the ocean in motion. The Surface Water and Ocean Topography (SWOT) satellite captured a swath of sea surface heights, while deep-ocean DART stations recorded the waves through time. Comparing simulations with both records helps me test which parts of the offshore rupture the data can resolve.",
+        "zh": "以 2025 年勘察加地震为例，我从海底位移出发模拟海啸传播。地表水与海洋地形卫星（SWOT）记录了一条宽刈幅内海面的空间起伏，深海 DART 测站则记录了波形随时间的变化。我将模拟结果与两类观测分别比较，检验数据能分辨海底断层哪些部位的滑动。"
+      },
+      "alt": {
+        "en": "Detided water level at DART 21416 after the 2025 Kamchatka earthquake.",
+        "zh": "2025 年勘察加地震后 DART 21416 站的去潮水位记录。"
+      },
+      "source": "https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes/tsunamis/recent-significant-events/kamchatka-jul-2025-tsunami-dart-summary",
+      "credit": {
+        "en": "NOAA NCEI · Detided DART 21416 record, 29–30 July 2025 UTC",
+        "zh": "NOAA NCEI · DART 21416 站去潮记录，2025 年 7 月 29–30 日（UTC）"
+      }
+    }
+  ],
+  "news": [
+    {
+      "date": "2026-12",
+      "text": {
+        "en": "I’m comparing SWOT measurements of the Kamchatka tsunami with DART records from the Pacific.",
+        "zh": "正在对比勘察加海啸的 SWOT 卫星测高观测和太平洋 DART 测站记录。"
+      },
+      "link": "#tsunami"
+    },
+    {
+      "date": "2026-09",
+      "text": {
+        "en": "I started my PhD with Prof. Kejie Chen in the Department of Earth and Space Sciences at SUSTech.",
+        "zh": "我在南方科技大学地球与空间科学系开始博士阶段的研究，导师为陈克杰老师。"
+      },
+      "link": "https://ess.sustech.edu.cn/Join-index-level-2026%E7%BA%A7%E5%8D%9A%E5%A3%AB-id-25-fid-8.html"
+    },
+    {
+      "date": "2026-06",
+      "text": {
+        "en": "Sun Yat-sen University featured our GSA Bulletin study of folded river terraces along the Minle–Damaying fault.",
+        "zh": "中山大学报道了我们在 GSA Bulletin 上发表的研究，介绍如何用褶皱变形的河流阶地估算民乐—大马营断裂的变形速率。"
+      },
+      "link": "https://gs.sysu.edu.cn/article/2392"
+    },
+    {
+      "date": "2026-04",
+      "text": {
+        "en": "Our paper on river profiles and uplift of the Bogda Mountains appeared in Palaeogeography, Palaeoclimatology, Palaeoecology.",
+        "zh": "我们关于博格达山河流地貌与阶段性隆升的研究刊于 Palaeogeography, Palaeoclimatology, Palaeoecology。"
+      },
+      "link": "https://doi.org/10.1016/j.palaeo.2026.113570"
+    },
+    {
+      "date": "2025-12",
+      "text": {
+        "en": "My first-author paper on deformation along the Qilian Shan frontal thrust was published online in GSA Bulletin.",
+        "zh": "我的第一作者论文在 GSA Bulletin 在线发表，研究祁连山前缘逆冲断裂的变形速率。"
+      },
+      "link": "https://doi.org/10.1130/B38053.1"
+    }
+  ],
+  "publications": [
+    {
+      "id": "Yang2026Minle",
+      "title": "Deformation rates of the Minle-Damaying fault from folded fluvial terraces: Implications for kinematics of the Qilian Shan frontal thrust, NE Tibet",
+      "authors": [
+        "Fuer Yang",
+        "Wenjun Zheng",
+        "Dongli Zhang",
+        "Shiqi Wei",
+        "Yunsheng Yao",
+        "Jiaxin Guo"
+      ],
+      "journal": "GSA Bulletin",
+      "year": 2026,
+      "volume": "138",
+      "issue": "5–6",
+      "pages": "2566–2584",
+      "doi": "10.1130/B38053.1",
+      "feature": "https://gs.sysu.edu.cn/article/2392",
+      "summary": {
+        "en": "Five river terraces along the Tongziba River preserve folding beyond the fault scarp. Restoring the two highest terraces gives shortening rates of about 1.9 mm per year. Measurements at the scarp alone miss part of that deformation.",
+        "zh": "童子坝河五级阶地记录了断层陡坎以外的褶皱变形。恢复两级高阶地的剖面后，我们估算的缩短速率均约为每年 1.9 毫米。只测量断层陡坎会遗漏部分变形。"
+      }
+    },
+    {
+      "id": "Yang2026Bogda",
+      "title": "Quantitative fluvial geomorphological constraints on differential activity of boundary faults and phased uplift of the Bogda Mountains in the northern Tian Shan, NW China",
+      "authors": [
+        "Jiaoyan Yang",
+        "Dongli Zhang",
+        "Qi Su",
+        "Haiyun Bi",
+        "Yige Li",
+        "Fuer Yang",
+        "Wenjun Zheng"
+      ],
+      "journal": "Palaeogeography, Palaeoclimatology, Palaeoecology",
+      "year": 2026,
+      "volume": "687",
+      "pages": "113570",
+      "doi": "10.1016/j.palaeo.2026.113570",
+      "summary": {
+        "en": "We compared 61 drainage basins in the Bogda Mountains. River gradients and breaks in channel profiles record differences in the activity of three boundary faults and help identify distinct phases of uplift.",
+        "zh": "通过对比博格达山 61 个流域的河道坡度和河流纵剖面裂点，我们分析了三条边界断裂的活动差异，并据此讨论山体的阶段性隆升。"
+      }
+    },
+    {
+      "id": "Han2025Kumysh",
+      "title": "Investigating an Earthquake Surface Rupture Along the Kumysh Fault (Eastern Tianshan, Central Asia) from High-Resolution Topographic Data",
+      "authors": [
+        "Jiahui Han",
+        "Haiyun Bi",
+        "Wenjun Zheng",
+        "Hui Qiu",
+        "Fuer Yang",
+        "Xinyuan Chen",
+        "Jiaoyan Yang"
+      ],
+      "journal": "Remote Sensing",
+      "year": 2025,
+      "volume": "17",
+      "issue": "23",
+      "pages": "3847",
+      "doi": "10.3390/rs17233847",
+      "summary": {
+        "en": "Satellite stereo images and drone surveys reveal a surface rupture roughly 25 km long on the Kumysh thrust fault. We mapped five segments and measured vertical offsets at 120 locations.",
+        "zh": "利用卫星立体影像与无人机摄影测量，我们沿东天山库米什逆断裂识别出约 25 千米长的地表破裂，划分了五个次级段，并测量了 120 处垂直位移。"
+      }
+    },
+    {
+      "id": "Guo2025Qilian",
+      "title": "Quantitative geomorphological analyses reveal late Cenozoic uneven tectonic expansion at the North Qilian Shan",
+      "authors": [
+        "Jiaxin Guo",
+        "Wenjun Zheng",
+        "Yige Li",
+        "Qi Su",
+        "Dongli Zhang",
+        "Shiqi Wei",
+        "Xin Sun",
+        "Fuer Yang"
+      ],
+      "journal": "Earth Surface Processes and Landforms",
+      "year": 2025,
+      "volume": "50",
+      "issue": "7",
+      "pages": "e70090",
+      "doi": "10.1002/esp.70090",
+      "summary": {
+        "en": "We compared channel steepness, slope and relief across 212 sub-basins of the Dongda River. Their spatial patterns suggest that late Cenozoic uplift varied across the northern Qilian Shan.",
+        "zh": "我们比较了东大河流域 212 个子流域的河道陡峭度、坡度与起伏度，分析北祁连山晚新生代构造隆升的空间差异。"
+      }
+    }
+  ],
+  "experience": [
+    {
+      "period": {
+        "en": "Sep 2026 – Present",
+        "zh": "2026 年 9 月至今"
+      },
+      "place": {
+        "en": "Southern University of Science and Technology",
+        "zh": "南方科技大学"
+      },
+      "position": {
+        "en": "PhD Student · Earth and Space Sciences",
+        "zh": "地球与空间科学系 · 博士研究生"
+      },
+      "text": {
+        "en": "With Prof. Kejie Chen, I study earthquake rupture and the evolution of stress over successive earthquakes. I also use SWOT satellite altimetry to investigate how tsunamis form and propagate.",
+        "zh": "在陈克杰老师指导下，我研究同震破裂和多个地震周期中的应力演化，也利用 SWOT 卫星测高观测研究海啸的产生和传播。"
+      }
+    },
+    {
+      "period": {
+        "en": "Oct 2025 – Aug 2026",
+        "zh": "2025 年 10 月至 2026 年 8 月"
+      },
+      "place": {
+        "en": "Southern University of Science and Technology",
+        "zh": "南方科技大学"
+      },
+      "position": {
+        "en": "Visiting Scholar · Earth and Space Sciences",
+        "zh": "地球与空间科学系 · 访问学者"
+      },
+      "text": {
+        "en": "I joined Kejie Chen’s group in Shenzhen and began working with satellite geodesy and seismic waveforms to study individual earthquakes.",
+        "zh": "我来到深圳，加入陈克杰老师的课题组，开始用卫星大地测量和地震波形研究单次地震的破裂过程。"
+      }
+    },
+    {
+      "period": {
+        "en": "Through Oct 2025",
+        "zh": "至 2025 年 10 月"
+      },
+      "place": {
+        "en": "China Academy of Railway Sciences",
+        "zh": "中国铁道科学研究院"
+      },
+      "position": {
+        "en": "Disaster Prevention Division · Beijing",
+        "zh": "防灾事业部 · 北京"
+      },
+      "text": {
+        "en": "I worked with Lei Duan on deep learning methods for landslide research.",
+        "zh": "与段磊师兄一起，探索深度学习方法在滑坡研究中的应用。"
+      }
+    },
+    {
+      "period": {
+        "en": "Sep 2022 – Jun 2025",
+        "zh": "2022 年 9 月至 2025 年 6 月"
+      },
+      "place": {
+        "en": "Sun Yat-sen University",
+        "zh": "中山大学"
+      },
+      "position": {
+        "en": "MSc in Geology · Active Tectonics",
+        "zh": "地质学硕士 · 活动构造"
+      },
+      "text": {
+        "en": "I initially planned to study mountain building through low-temperature thermochronology. With Prof. Wenjun Zheng and Assoc. Prof. Dongli Zhang, I turned to active tectonics, using folded river terraces to measure shortening along the northern Qilian Shan.",
+        "zh": "入学时，我想用低温热年代学研究造山过程。后来在郑文俊教授和张冬丽副教授指导下，我转向活动构造，利用褶皱变形的河流阶地研究祁连山北缘的地壳缩短。"
+      }
+    },
+    {
+      "period": {
+        "en": "Sep 2018 – Jun 2022",
+        "zh": "2018 年 9 月至 2022 年 6 月"
+      },
+      "place": {
+        "en": "Lanzhou University",
+        "zh": "兰州大学"
+      },
+      "position": {
+        "en": "BSc in Geology",
+        "zh": "地质学学士"
+      },
+      "text": {
+        "en": "I trained in field geology and geological mapping. Prof. Yuxin Fan introduced me to sampling for low-temperature thermochronology.",
+        "zh": "本科期间接受了野外地质调查与填图训练，跟随范育新教授接触了低温热年代学的野外采样工作。"
+      }
+    }
+  ]
+}
