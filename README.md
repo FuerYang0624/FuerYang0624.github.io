@@ -6,4 +6,6 @@ Update the bilingual text in `content.json`. Run `python3 build.py` to refresh t
 
 GitHub Pages publishes only the files in the generated archive. The previous Hugo theme is retained for reference and is no longer used to build the site.
 
-The background and waveform are illustrations. The slip and water-level figures are based on the [USGS finite-fault model](https://earthquake.usgs.gov/earthquakes/eventpage/us6000qw60/finite-fault) and [NOAA NCEI DART data](https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes/tsunamis/recent-significant-events/kamchatka-jul-2025-tsunami-dart-summary). The stress cycle is schematic.
+Research interests are plain text. Add case studies to `research` and funded grants to `projects`. Each grant lists the funding period, grant number, investigator and the author's own role separately. An optional `paper` references a publication by ID. Official institutional and research group links are maintained in `institutions`.
+
+The mountain background and waveform are illustrations.

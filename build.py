@@ -107,7 +107,7 @@ class Page:
         self.scholar = escape(data['scholar'] + self.t('&hl=en', '&hl=zh-CN'))
         self.nav = {
             'home': self.t('Home', '首页'), 'research': self.t('Research', '研究方向'),
-            'publications': self.t('Publications &amp; Projects', '科研成果'), 'experience': self.t('Experience', '学术经历'),
+            'publications': self.t('Publications &amp; Grants', '科研成果'), 'experience': self.t('Experience', '学术经历'),
             'news': self.t('News', '动态'), 'contact': self.t('Contact', '联系')
         }
 
@@ -137,6 +137,11 @@ class Page:
     def identity(self):
         return f'<h1>{self.name} <span lang="{self.t("zh-CN","en")}">{escape(data["name"][self.t("zh", "en")])}</span></h1>'
 
+    def institution(self, key, show_arrow=False):
+        inst = data['institutions'][key]
+        arrow = icon('out') if show_arrow else ''
+        return f'<a class="institution" href="{self.field("url", inst)}">{self.field("name", inst)}{arrow}</a>'
+
     def hero(self):
         email = f'<a class="primary" href="mailto:{self.field("email")}" title="{self.field("email")}">{icon("mail")}{self.t("Email", "邮件")}</a>' if data['email'] else ''
         return f'''
@@ -150,7 +155,11 @@ class Page:
           <p class="role">{self.field('role')}</p>
         </div>
       </div>
-      <p class="affiliation">{self.field('department')}<br>{self.field('university')}</p>
+      <div class="affiliation">
+        <p>{self.institution("ess")}</p>
+        <p>{self.institution("sustech")}</p>
+        <p class="lab">{self.institution("chen", True)}</p>
+      </div>
       <p class="bio">{self.field('intro')}</p>
       <div class="actions">
         {email}
@@ -163,36 +172,22 @@ class Page:
 </section>'''
 
     def research(self):
-        cards, panels = [], []
-        for r in data['research']:
-            key = valid_id(r)
-            field = lambda k: self.field(k, r)
-            plot = f'assets/images/{key}-{self.lang}.svg'
-            files.add(plot)
-            image = f'<img src="{asset(plot)}" width="480" height="218" alt="{field("alt")}">'
-            cards.append(f'''
-    <article><a class="card" href="#{key}">
-      <div class="art">{image}</div>
-      <h3>{field("title")}{icon("arrow")}</h3>
-      <p>{field("summary")}</p>
-    </a></article>''')
-            panels.append(f'''
-    <article class="topic" id="{key}">
-      {image}
-      <div class="topic-text">
-        <a class="dismiss" href="#research" aria-label="{self.t("Close", "关闭")}">{icon("close")}</a>
-        <span class="kicker">{field("title")}</span>
-        <h3 id="{key}-question">{field("question")}</h3>
-        <p>{field("details")}</p>
-        <small><a href="{field("source")}">{field("credit")} {icon("out")}</a></small>
-      </div>
+        rows = []
+        for topic in data['research']:
+            key = valid_id(topic)
+            citation = ''
+            if topic.get('paper'):
+                paper = next(p for p in data['publications'] if p['id'] == topic['paper'])
+                citation = f' <a class="study-ref" href="#{valid_id(paper)}">{self.t("Yang et al.", "杨俯尔等")} ({paper["year"]})</a>'
+            rows.append(f'''
+    <article id="{key}" class="interest">
+      <h3>{self.field("title", topic)}</h3>
+      <p>{self.field("text", topic)}{citation}</p>
     </article>''')
         return f'''
 <section id="research" class="shell block">
-  {self.title(self.t("Research Interests", "研究方向"))}
-  <div class="cards">{"".join(cards)}</div>
-  <div class="topics">{"".join(panels)}</div>
-  <dialog class="reader"></dialog>
+  {self.title(self.t("Research Interests", "研究兴趣"))}
+  <div class="interests">{"".join(rows)}</div>
 </section>'''
 
     def publication(self, p):
@@ -224,6 +219,32 @@ class Page:
 
     def project(self, item):
         f = lambda k: self.field(k, item)
+        program = f('program')
+        if item.get('programUrl'):
+            program = f'<a href="{f("programUrl")}">{program}{icon("out")}</a>'
+        paper_link = ''
+        if item.get('paper'):
+            paper = next(p for p in data['publications'] if p['id'] == item['paper'])
+            paper_link = f'<a class="grant-paper" href="#{valid_id(paper)}">{self.t("Related paper", "相关论文")} · {self.field("journal", paper)}{icon("arrow")}</a>'
+        return f'''
+    <article class="project grant" id="{valid_id(item)}">
+      <div class="grant-dates">
+        <span>{self.t("Grant period", "项目周期")}</span>
+        <strong>{f("period")}</strong>
+      </div>
+      <div class="citation">
+        <p class="program">{program} <span class="grant-number">{self.t("No.", "编号")} {f("number")}</span></p>
+        <h3>{f("title")}</h3>
+        <div class="grant-meta">
+          <span>{f("leadLabel")} <b>{f("lead")}</b></span>
+          <span>{self.t("My role", "本人角色")} <b>{f("role")}</b></span>
+          {paper_link}
+        </div>
+      </div>
+    </article>'''
+
+    def patent(self, item):
+        f = lambda k: self.field(k, item)
         links = []
         for link in item.get('links', []):
             arrow = icon('arrow' if link['url'].startswith('#') else 'out')
@@ -243,7 +264,7 @@ class Page:
         first = sum(author_roles(p)[0] for p in papers)
         corresponding = sum(author_roles(p)[1] for p in papers)
         groups = [('publications', self.t('Publications', '论文'), papers),
-                  ('projects', self.t('Projects', '项目'), data.get('projects', [])),
+                  ('projects', self.t('Grants', '基金项目'), data.get('projects', [])),
                   ('patents', self.t('Patents', '专利'), data.get('patents', []))]
         tabs, panels = [], []
         for key, label, items in groups:
@@ -252,7 +273,7 @@ class Page:
                     continue
                 panels.append(f'<span class="output-anchor" id="{key}"></span>')
             tabs.append(f'<a id="{key}-label" href="#{key}" aria-controls="{key}-list">{label}<span>{len(items)}</span></a>')
-            render = self.publication if key == 'publications' else self.project
+            render = {'publications': self.publication, 'projects': self.project, 'patents': self.patent}[key]
             title = '' if key == 'publications' else f'<noscript><h2>{label}</h2></noscript>'
             panels.append(f'<div class="output-list" id="{key}-list" aria-labelledby="{key}-label" role="region">{title}{"".join(map(render, items))}</div>')
         return f'''
@@ -285,12 +306,18 @@ class Page:
         items = []
         for job in data['experience']:
             f = lambda k: self.field(k, job)
+            labels = [f('position')]
+            if job.get('unit'):
+                labels.append(self.institution(job['unit']))
+            if job.get('group'):
+                labels.append(self.institution(job['group'], True))
+            position = ' <span aria-hidden="true">·</span> '.join(labels)
             items.append(f'''
       <li>
         <span class="period">{f("period")}</span>
         <div class="entry">
-          <h3>{f("place")}</h3>
-          <p class="position">{f("position")}</p>
+          <h3>{self.institution(job["institution"], True)}</h3>
+          <p class="position">{position}</p>
           <p>{f("text")}</p>
         </div>
       </li>''')
@@ -330,7 +357,7 @@ class Page:
 <section id="contact">
   <div class="shell contact-inner">
     <div><h2>{self.nav["contact"]}</h2>
-      <p>{self.field("department")} · {self.field("university")} · {self.field("location")}</p>
+      <p>{self.institution("ess")} · {self.institution("sustech")} · {self.field("location")}</p>
       {self.contact_links()}
     </div>
   </div>
@@ -343,7 +370,8 @@ class Page:
         person = {
             '@context': 'https://schema.org', '@type': 'Person', 'name': data['name'][self.lang],
             'alternateName': data['name'][alt[:2]], 'jobTitle': data['role'][self.lang],
-            'affiliation': {'@type': 'CollegeOrUniversity', 'name': data['university'][self.lang]},
+            'affiliation': {'@type': 'CollegeOrUniversity', 'name': data['institutions']['sustech']['name'][self.lang],
+                            'url': data['institutions']['sustech']['url'][self.lang]},
             'email': data['email'], 'sameAs': [data[k] for k in ['scholar', 'orcid', 'bilibili', 'github']],
             'knowsAbout': [item['title'][self.lang] for item in data['research']]
         }
@@ -355,7 +383,7 @@ class Page:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{self.name} | {title}</title>
-  <meta name="description" content="{self.name} · {self.field('role')} · {self.field('university')}. {self.field('intro')}">
+  <meta name="description" content="{self.name} · {self.field('role')} · {self.field('name', data['institutions']['sustech'])}. {self.field('intro')}">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/svg+xml" href="{asset('assets/images/mark.svg')}">
   <link rel="alternate" hreflang="{lang}" href="{self.path}">
@@ -387,6 +415,15 @@ def main():
     targets = set(keys)
     links = [news.get('link', '') for news in data['news']]
     links.extend(link['url'] for item in records for link in item.get('links', []))
+    for inst in data['institutions'].values():
+        url = inst['url']
+        links.extend(url.values() if isinstance(url, dict) else [url])
+    paper_ids = {paper['id'] for paper in data['publications']}
+    for item in data['research'] + data.get('projects', []):
+        if item.get('paper') and item['paper'] not in paper_ids:
+            raise ValueError('关联论文不存在 ' + item['paper'])
+        if item.get('programUrl'):
+            links.append(item['programUrl'])
     for link in links:
         if link and not (link.startswith('https://') or (link.startswith('#') and link[1:] in targets)):
             raise ValueError('请检查站内或外部链接 ' + link)

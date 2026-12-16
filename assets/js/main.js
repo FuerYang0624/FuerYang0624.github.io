@@ -34,9 +34,6 @@ if (document.body.classList.contains('homepage')) {
 
   const links = Array.from(menu.querySelectorAll('a'));
   const sections = links.map(link => document.querySelector(link.hash));
-  const reader = document.querySelector('.reader');
-  const panels = document.querySelector('.topics');
-  const topics = Array.from(panels.children);
   let active = -1;
   let scheduled = false;
 
@@ -139,36 +136,4 @@ if (document.body.classList.contains('homepage')) {
   window.addEventListener('resize', update);
   window.addEventListener('load', update);
   window.addEventListener('hashchange', update);
-  // The original fragment links still reveal each topic without JavaScript.
-  if (typeof reader.showModal === 'function') {
-    let lastOpener;
-
-    document.addEventListener('click', event => {
-      if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
-      const link = event.target.closest('a[href^="#"]');
-      if (!link) return;
-      if (link.classList.contains('dismiss') && reader.open) {
-        event.preventDefault();
-        reader.close();
-        return;
-      }
-      const topic = topics.find(panel => '#' + panel.id === link.hash);
-      if (!topic) return;
-      event.preventDefault();
-      lastOpener = link;
-      panels.append(...reader.children);
-      reader.append(topic);
-      reader.setAttribute('aria-labelledby', topic.id + '-question');
-      reader.showModal();
-      reader.scrollTop = 0;
-    });
-    reader.addEventListener('click', event => {
-      if (event.target === reader) reader.close();
-    });
-    reader.addEventListener('close', () => {
-      if (reader.open) return;
-      panels.append(...reader.children);
-      lastOpener?.focus({preventScroll:true});
-    });
-  }
 }
