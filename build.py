@@ -175,13 +175,19 @@ class Page:
         rows = []
         for topic in data['research']:
             key = valid_id(topic)
-            note = ''
-            if topic.get('fieldNote'):
-                note = f'<p class="field-note">{self.field("fieldNote", topic)}</p>'
+            text = self.field('text', topic)
+            method = topic.get('methodLink')
+            if method:
+                label = self.field('label', method)
+                if label not in text or not method['url'].startswith('https://'):
+                    raise ValueError('请检查研究方法名称与官网链接 ' + key)
+                link = f'<a class="method" href="{self.field("url", method)}">{label}</a>'
+                text = text.replace(label, link, 1)
+            note = f'<p>{self.field("note", topic)}</p>' if topic.get('note') else ''
             rows.append(f'''
     <article id="{key}" class="interest">
       <h3>{self.field("title", topic)}</h3>
-      <div><p>{self.field("text", topic)}</p>{note}</div>
+      <div><p>{text}</p>{note}</div>
     </article>''')
         return f'''
 <section id="research" class="shell block">

@@ -85,19 +85,19 @@
     "zh": "中国 · 深圳"
   },
   "intro": {
-    "en": "I study how faults rupture, how stress builds up between earthquakes, and how seafloor motion generates tsunamis.",
-    "zh": "我研究地震时断层如何破裂、震间应力如何积累，以及海底形变如何激发海啸。"
+    "en": "I study earthquake rupture and tsunamis. I’m also interested in how slip during individual earthquakes contributes to mountain building over millions of years.",
+    "zh": "我研究地震破裂与海啸，也关注单次地震产生的形变如何在百万年间累积，塑造山脉。"
   },
   "research": [
     {
       "id": "rupture",
       "title": {
-        "en": "Finite-fault inversion",
-        "zh": "有限断层破裂反演"
+        "en": "Joint finite-fault inversion",
+        "zh": "有限断层联合反演"
       },
       "text": {
-        "en": "I use NISAR and field data to constrain fault geometry in Baqing, Tibet. In northern Venezuela, I combine InSAR, GNSS and seismic waveforms to reconstruct how rupture spread.",
-        "zh": "我结合野外测量和 NISAR 数据研究西藏巴青的断层几何，并用 InSAR、GNSS 和地震波形反演委内瑞拉北部地震的破裂过程。"
+        "en": "We reconstruct fault geometry and rupture histories for earthquakes in northern Venezuela and Baqing, Tibet. Our joint inversions combine NISAR and Sentinel-1 radar data, GNSS displacements, and recordings of seismic body and surface waves.",
+        "zh": "我们采用有限断层联合反演，研究委内瑞拉北部和西藏巴青地震的断层几何与破裂过程。反演结合了 NISAR 和哨兵一号（Sentinel-1）的雷达形变观测、GNSS 位移以及体波和面波波形。"
       }
     },
     {
@@ -107,34 +107,38 @@
         "zh": "地震周期模拟"
       },
       "text": {
-        "en": "In our 3D simulations of northern Venezuela, oblique compression clamps the Boconó fault, and locking on the coastal fault slows the buildup of shear stress on Boconó. One rupture stops at the bend between the faults. After another loading cycle, the next rupture crosses it.",
-        "zh": "在委内瑞拉北部的三维模拟中，斜向挤压使 Boconó 断层更难滑动，沿海断层的震间闭锁又减缓了前者的剪应力积累。一次破裂止于两条断层之间的弯曲段。经过又一个周期的加载，下一次破裂越过了同一弯曲段。"
+        "en": "We simulate earthquake cycles with PyQuake3D, using a quasi-dynamic boundary element method in a 3D elastic half-space. We test how principal stress orientation, fault geometry and interseismic elastic interactions between faults affect whether a rupture cascades across multiple segments to produce a large earthquake.",
+        "zh": "我们采用 PyQuake3D 的三维准动态边界元法，在弹性半空间中模拟地震周期，研究主应力方向、断层几何以及断层在震间的弹性相互作用如何影响级联破裂与大地震的发生。"
+      },
+      "methodLink": {
+        "label": "PyQuake3D",
+        "url": "https://pyquake3d.readthedocs.io/en/latest/"
       }
     },
     {
       "id": "tsunami",
       "title": {
-        "en": "Tsunami modeling and source inversion",
-        "zh": "海啸模拟与震源反演"
+        "en": "Tsunami observations and source inversion",
+        "zh": "海啸观测与震源反演"
       },
       "text": {
-        "en": "I simulate the generation and propagation of the 2025 Kamchatka tsunami. My goal is to incorporate both DART bottom-pressure records and SWOT sea surface heights into finite-fault inversions to better resolve shallow slip near the trench.",
-        "zh": "我用正演模拟研究 2025 年勘察加地震海啸的产生与传播。下一步，我希望将 DART 海底压力记录和 SWOT 海面高度观测共同纳入有限断层震源反演，更好地约束海沟附近的浅部滑动。"
+        "en": "We aim to improve rupture estimates for the 2025 Kamchatka earthquake by jointly inverting DART bottom-pressure time series and SWOT sea surface height maps. We model tsunami dispersion to test how well the shorter waves trailing the main crest constrain shallow slip near the trench.",
+        "zh": "我们希望在 DART 海底压力记录的基础上加入 SWOT 海面高度观测，联合反演 2025 年勘察加地震的破裂过程。短波因频散而滞后于长波。我们用正演模拟检验主波峰后的短波能否更好地约束海沟附近的浅部滑动。"
       }
     },
     {
       "id": "terraces",
       "title": {
-        "en": "Tectonic geomorphology",
-        "zh": "活动断层研究方法"
+        "en": "Active faults and mountain building",
+        "zh": "活动断层与造山过程"
       },
       "text": {
-        "en": "I use UAV photogrammetry to generate DEMs and map fault scarps and river terraces. My training covers optically stimulated luminescence (OSL), radiocarbon (¹⁴C) and cosmogenic exposure dating.",
-        "zh": "我用无人机航测数据生成数字高程模型（DEM），解译断层陡坎和河流阶地。掌握的测年方法包括光释光（OSL）、¹⁴C 和宇宙成因核素暴露测年。"
+        "en": "I generate DEMs from UAV surveys and work with Quaternary dating methods, including OSL, radiocarbon (¹⁴C) and cosmogenic exposure dating. I’m interested in interpreting paleoseismic trenches, including those I visited along the Haiyuan, North Qilian Shan and Heli Shan faults.",
+        "zh": "我用无人机航测数据生成数字高程模型（DEM），熟悉光释光（OSL）、¹⁴C 和宇宙成因核素暴露测年等第四纪测年方法。我对古地震探槽解译很感兴趣，曾在海原断裂、祁连山北缘断裂和合黎山断裂现场观摩。"
       },
-      "fieldNote": {
-        "en": "I’ve visited paleoseismic trenches along the Haiyuan, North Qilian Shan and Heli Shan faults. I’m also familiar with the basics of low-temperature thermochronology.",
-        "zh": "我曾在海原断裂、祁连山北缘断裂和合黎山断裂观摩古地震探槽，也了解低温热年代学的基本原理。"
+      "note": {
+        "en": "I also study how low-temperature thermochronology constrains rock cooling and exhumation, and what these histories tell us about mountain uplift over millions of years.",
+        "zh": "我也研究如何用低温热年代学重建岩石的冷却与剥露历史，进而理解百万年尺度的山体隆升。"
       }
     }
   ],
