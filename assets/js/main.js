@@ -25,15 +25,125 @@ document.addEventListener('keydown', event => {
   }
 });
 
+// Stylised arrivals, not station data. Each sample keeps its x position.
+// Staggered arrival times carry energy across the baseline as the coda decays.
+function createTrace(canvas) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  // Sum irregular frequencies once, so the trace is smooth in time and never
+  // flickers with frame-by-frame random noise.
+  const count = 960;
+  const tau = Math.PI * 2;
+  function band(low, high, seed) {
+    const a = new Float32Array(count + 1);
+    const b = new Float32Array(count + 1);
+    for (let k = 0; k < 16; k++) {
+      const phase = seed + k * 7.137;
+      const frequency = low + (high - low) * (k + 0.5 + 0.4 * Math.sin(phase)) / 16;
+      for (let i = 0; i <= count; i++) {
+        const angle = tau * frequency * i / count + 13 * Math.cos(phase);
+        a[i] += Math.sin(angle) / 4;
+        b[i] += Math.cos(angle) / 4;
+      }
+    }
+    return { a, b };
+  }
+
+  const onset = band(68, 175, 1);
+  const shear = band(27, 86, 2);
+  const swell = band(8, 27, 3);
+  const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+  function pulse(age, rise, decay) {
+    if (age < rise) return smooth(age / rise);
+    return Math.exp((rise - age) / decay);
+  }
+
+  return function draw(seconds, endTaper) {
+    // A larger event and a shorter, weaker one, with a quiet gap between them.
+    const cycle = seconds % 14;
+    const second = cycle >= 7.6;
+    const time = second ? (cycle - 7.6) * 1.19 : cycle;
+    const gain = (second ? 0.59 : 1) * smooth((7.4 - time) / 1.4);
+    const phase = second ? 3.7 : 0;
+    const p = time * 18.3 + phase;
+    const s = time * 11.6 + phase * 2;
+    const l = time * 5.1 - phase;
+    const pc = Math.cos(p), ps = Math.sin(p);
+    const sc = Math.cos(s), ss = Math.sin(s);
+    const lc = Math.cos(l), ls = Math.sin(l);
+    const { width, height } = canvas;
+    const centre = height / 2;
+    ctx.clearRect(0, 0, width, height);
+    ctx.beginPath();
+    ctx.moveTo(0, centre);
+    for (let i = 1; i <= count; i++) {
+      const x = i / count;
+      // Small early arrivals outrun the strong motion and longer-period waves.
+      const first = pulse(time - 0.12 - 2.35 * x, 0.16, 0.42);
+      const strong = pulse(time - 0.52 - 3.75 * x, 0.25, 0.64);
+      const late = pulse(time - 0.96 - 4.22 * x, 0.38, 0.92);
+      const fine = onset.a[i] * pc - onset.b[i] * ps;
+      const middle = shear.a[i] * sc - shear.b[i] * ss;
+      const long = swell.a[i] * lc - swell.b[i] * ls;
+      const signal = first * 0.115 * fine + strong * (0.81 * middle + 0.27 * fine)
+        + late * (0.47 * long + 0.12 * middle);
+      const edge = smooth(x / 0.17) * smooth((1 - x) / endTaper);
+      const offset = edge * gain * Math.tanh(signal);
+      ctx.lineTo(x * width, centre + (centre - 2) * offset);
+    }
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+  };
+}
+
 function setupWaveform() {
-  const track = document.querySelector('.trace-track');
+  const trace = document.querySelector('.trace');
+  const canvas = document.createElement('canvas');
+  const draw = createTrace(canvas);
+  if (!draw) return;
   const button = document.querySelector('.trace-toggle');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let paused = motion.matches;
   let visible = true;
+  let frame = null;
+  let lastTime = null;
+  let elapsed = 0;
+  let endTaper;
+
+  function resize() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const width = trace.clientWidth;
+    // Give the pause button clearance even on narrow displays.
+    endTaper = Math.max(0.16, 100 / width);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(trace.clientHeight * ratio);
+    canvas.getContext('2d').lineWidth = (width < 500 ? 1.1 : 1.4) * ratio;
+    draw(elapsed, endTaper);
+  }
+
+  function animate(now) {
+    if (lastTime !== null) elapsed += Math.min(now - lastTime, 64) / 1000;
+    lastTime = now;
+    draw(elapsed, endTaper);
+    frame = requestAnimationFrame(animate);
+  }
 
   function updateMotion() {
-    track.classList.toggle('running', visible && !document.hidden && !paused);
+    const running = visible && !document.hidden && !paused;
+    if (running && frame === null) {
+      if (!canvas.isConnected) {
+        trace.replaceChildren(canvas);
+        resize();
+        if ('ResizeObserver' in window) new ResizeObserver(resize).observe(trace);
+        else window.addEventListener('resize', resize);
+      }
+      frame = requestAnimationFrame(animate);
+    } else if (!running && frame !== null) {
+      cancelAnimationFrame(frame);
+      frame = lastTime = null;
+    }
     button.classList.toggle('paused', paused);
     button.title = paused ? button.dataset.play : button.dataset.pause;
     button.setAttribute('aria-label', button.title);
@@ -53,7 +163,7 @@ function setupWaveform() {
       visible = entry.isIntersecting;
       updateMotion();
     });
-    observer.observe(track.parentElement);
+    observer.observe(trace);
   }
   updateMotion();
   button.hidden = false;
@@ -192,7 +302,8 @@ if (document.body.classList.contains('homepage')) {
       copyEmail();
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       contact.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'start' });
-      update();
+      if (reduce) selectSection();
+      else update();
     });
   }
 

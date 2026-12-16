@@ -23,8 +23,9 @@
   --heading: Inter, var(--sans);
   --serif: Georgia, Source, "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
   --bar: 72px;
-  --section-gap: clamp(66px, 5.6vw, 86px);
-  --section-title: clamp(34px, 2.9vw, 42px);
+  --section-gap: clamp(60px, 5.2vw, 80px);
+  --section-title: clamp(33px, 2.8vw, 40px);
+  --title-mark: #d8f0ed;
   --row-pad: clamp(13px, 1.03vw, 16px);
   --date-col: clamp(156px, 15%, 180px);
   --wrap: min(84%, 1200px);
@@ -275,30 +276,17 @@ footer {
   position: absolute;
   overflow: hidden;
   width: 56%;
-  height: 21%;
-  bottom: 7%;
+  height: 43%;
+  bottom: 2%;
   right: 0;
   opacity: 0.91;
   mask-image: linear-gradient(90deg, transparent, black 21%, black 96%, #000b);
 }
-/* A full period travels to the right. The two ends meet at the same height. */
-.trace-track {
-  display: flex;
-  width: 200%;
+.trace img,
+.trace canvas {
+  display: block;
+  width: 100%;
   height: 100%;
-  animation: seismic-trace 25s linear infinite paused;
-}
-.trace-track img {
-  flex: none;
-  width: 50%;
-  height: 100%;
-}
-.trace-track.running {
-  animation-play-state: running;
-}
-@keyframes seismic-trace {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
 }
 .trace-toggle {
   position: absolute;
@@ -452,10 +440,7 @@ h1 span {
   color: var(--accent);
 }
 
-/* Full-width breaks between sections, hairlines only within a section. */
-#main {
-  overflow-x: clip;
-}
+/* Mark just the heading text, leaving the reading area white. */
 .block {
   position: relative;
   padding-top: calc(var(--section-gap) / 2);
@@ -467,19 +452,21 @@ h1 span {
   content: "";
   position: absolute;
   top: 0;
-  left: 50%;
-  width: 100vw;
-  height: clamp(8px, 0.75vw, 12px);
-  transform: translate(-50%, -50%);
-  background: linear-gradient(#e9f1f5, #f2f7f9);
-  box-shadow: 0 -1px #d7e4eb, 0 1px #e3edf2;
+  inset-inline: 0;
+  height: 1px;
+  background: linear-gradient(to right, #c5d9df, #e9eff0);
   pointer-events: none;
 }
 #research {
   padding-top: clamp(38px, 3.6vw, 56px);
 }
 .heading {
+  width: fit-content;
   margin-bottom: 6px;
+}
+.heading,
+.output-tabs a[aria-current] .tab-name {
+  background: linear-gradient(var(--title-mark), var(--title-mark)) left 87% / 100% 30% no-repeat;
 }
 .links a,
 .paper-links {
@@ -610,30 +597,24 @@ html[lang="zh-CN"] .interests .interest h3 {
 .output-head {
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 18px 20px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #c3d8eb;
+  gap: 6px 20px;
+  margin-bottom: 6px;
 }
 .output-tabs {
-  gap: clamp(20px, 2.4vw, 36px);
+  gap: clamp(18px, 2.1vw, 30px);
   font-size: var(--section-title);
 }
 .output-tabs a {
-  gap: 10px;
-  position: relative;
-  color: #006761;
-  transition: color 0.2s;
+  gap: 7px;
+  color: var(--teal);
 }
-.output-tabs a span {
-  font:
-    600 14px/1.4 Inter,
-    system-ui,
-    sans-serif;
+.tab-count {
+  align-self: flex-start;
+  margin-top: 0.44em;
+  font: 550 0.4em/1.2 var(--heading);
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0;
-  background: #edf3fa;
-  color: #005a58;
-  padding: 2px 8px;
-  border-radius: 7px;
+  color: #456571;
 }
 .output-tabs a[aria-current] {
   color: var(--ink);
@@ -641,61 +622,45 @@ html[lang="zh-CN"] .interests .interest h3 {
 .output-tabs:has(:nth-child(3)) {
   font-size: clamp(23px, 2.25vw, 36px);
 }
-.output-tabs a[aria-current] span {
-  background: #e0f0f8;
-  color: var(--accent);
-}
-.output-tabs a[aria-current]:after {
-  content: "";
-  position: absolute;
-  bottom: -16px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--accent);
-}
 .output-tabs a:hover {
   color: var(--accent);
 }
 .tools {
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 0 24px;
 }
 .tools label {
   position: relative;
 }
-.tools .icon {
+.tools label + label::before {
+  content: "";
   position: absolute;
-  pointer-events: none;
-  color: var(--accent);
-  left: 10px;
-  width: 17px;
-  height: 17px;
+  left: -12px;
+  height: 13px;
+  border-left: 1px solid #cedce1;
 }
 .tools .down {
-  right: 9px;
-  left: auto;
-  color: var(--ink);
-  width: 14px;
+  position: absolute;
+  pointer-events: none;
+  right: 0;
+  color: #526c7d;
+  width: 13px;
+  height: 13px;
 }
 .tools select {
   appearance: none;
   cursor: pointer;
-  font:
-    530 13px/1.4 Inter,
-    system-ui,
-    sans-serif;
-  background: #fff;
-  border: 1px solid #bed1e3;
-  color: var(--ink);
-  border-radius: 7px;
-  padding: 8px 30px 8px 34px;
+  font: 500 13px/1.4 var(--heading);
+  background: transparent;
+  border: 0;
+  color: #354f61;
+  border-radius: 0;
+  padding: 0 17px 0 0;
   field-sizing: content;
-  min-height: 38px;
+  min-height: 32px;
 }
-.tools select:hover {
-  border-color: var(--accent);
+.tools select:is(:hover, :focus-visible, :has(option:checked:not(:first-child))) {
+  color: var(--accent);
 }
 .results-note {
   padding: 20px 0;
@@ -835,12 +800,13 @@ details[open] .down {
 .paper-links details[open] p {
   order: 1;
   flex: 1 0 100%;
-  border-left: 3px solid #55b5b2;
-  padding: 7px 16px;
-  background: #f0fbfa;
+  border-left: 2px solid #bedbd9;
+  margin-top: 5px;
+  padding-left: 12px;
   color: var(--ink);
-  font-weight: 420;
-  line-height: 1.7;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
 }
 .status {
   background: #dcf7ee;
@@ -1351,7 +1317,8 @@ html[lang="zh-CN"] .intro {
   }
   .trace {
     width: 48%;
-    height: 16%;
+    height: 36%;
+    bottom: 3%;
   }
   .landscape:after {
     background: linear-gradient(
@@ -1447,20 +1414,6 @@ html[lang="zh-CN"] .intro {
   }
   .actions {
     gap: 6px;
-  }
-  .tools select {
-    padding-inline: 29px 24px;
-    font-size: 12.5px;
-  }
-  .tools .icon {
-    left: 7px;
-  }
-  .tools .down {
-    left: auto;
-    right: 6px;
-  }
-  .output-head {
-    row-gap: 21px;
   }
   .range {
     width: 100%;
@@ -1589,12 +1542,9 @@ html[lang="zh-CN"] .intro {
     background: linear-gradient(#ffffff, #ffffffdb 12%, #ffffff55 34%, transparent 58%);
   }
   .trace {
-    width: 90%;
-    bottom: 12%;
-    height: 26%;
-  }
-  .trace-track {
-    animation-duration: 19s;
+    width: 96%;
+    bottom: 6%;
+    height: 54%;
   }
   .trace-toggle {
     bottom: 8px;
@@ -1639,16 +1589,15 @@ html[lang="zh-CN"] .intro {
     margin-bottom: 3px;
   }
   .output-head {
-    gap: 14px;
-    border-bottom: 0;
-    padding-bottom: 6px;
+    row-gap: 4px;
+    margin-bottom: 0;
   }
   .output-tabs {
-    font-size: clamp(23px, 6.7vw, 33px);
-    border-bottom: 1px solid var(--rule);
+    /* Keep long selections from moving the controls to another row. */
     width: 100%;
+    font-size: clamp(24px, 7.2vw, 33px);
     flex-wrap: wrap;
-    gap: 14px 21px;
+    gap: 8px 21px;
   }
   .output-tabs:has(:nth-child(3)) {
     font-size: clamp(17px, 4.6vw, 24px);
@@ -1658,21 +1607,13 @@ html[lang="zh-CN"] .intro {
     gap: 4px;
   }
   .output-tabs a {
-    gap: 6px;
-    padding-bottom: 10px;
+    gap: 4px;
   }
-  .output-tabs a[aria-current]:after {
-    bottom: -1px;
-  }
-  .output-tabs a span {
+  .tab-count {
     font-size: 12px;
-    padding: 2px 6px;
-  }
-  .tools {
-    gap: 8px;
   }
   .tools select {
-    font-size: 13px;
+    min-height: 36px;
   }
   .paper,
   .project {
@@ -1718,9 +1659,6 @@ html[lang="zh-CN"] .intro {
   .paper-links > a,
   .paper-links summary {
     min-height: 34px;
-  }
-  .paper-links details[open] p {
-    padding: 7px 12px;
   }
   .journal em {
     font-size: 14px;
@@ -1811,25 +1749,6 @@ html[lang="zh-CN"] .intro {
     padding-inline: 5px;
     gap: 7px;
   }
-  .tools {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .tools label {
-    min-width: 0;
-  }
-  .tools select {
-    width: 100%;
-    font-size: 12.5px;
-    padding-inline: 27px 20px;
-  }
-  .tools label:has(option[value="corresponding"]:checked) .filter {
-    display: none;
-  }
-  .tools select:has(option[value="corresponding"]:checked)#role-filter {
-    padding-left: 8px;
-  }
 }
 @media screen and (max-width: 490px) {
   :root {
@@ -1891,14 +1810,16 @@ html[lang="zh-CN"] .intro {
     font-size: 16px;
     column-gap: 3vw;
   }
-  .output-tabs:has(:nth-child(3)) a span {
+  .output-tabs:has(:nth-child(3)) .tab-count {
     display: none;
   }
-  .tools .icon:not(.down) {
-    display: none;
+  .tools {
+    column-gap: 16px;
+  }
+  .tools label + label::before {
+    left: -8px;
   }
   .tools select {
-    padding-left: 7px;
     font-size: 12px;
   }
   .output-tabs {

@@ -43,7 +43,7 @@ def waveform():
         signal = (math.sin(i * .47 + math.sin(i * .31)) * .4 + math.sin(i * .87)
                   * .2 + math.sin(i * .134) * .35 + rand.gauss(0, .36))
         values.append(f'{i},{82 + max(-80, min(80, envelope * signal)):.1f}')
-    # Match both ends at the baseline so adjacent copies form a continuous trace.
+    # Keep both ends on the centre line in the static fallback.
     values[0] = '0,82'
     values.append('1350,82')
     write('assets/images/trace.svg', f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 164" preserveAspectRatio="none">
@@ -56,8 +56,6 @@ ICONS = {
     'scholar': '<path d="m1 8.5 11-6 11 6-11 6z" fill="currentColor"/><path d="M5 12v5c4 3.5 10 3.5 14 0v-5M22 9v7"/>',
     'orcid': '<circle cx="12" cy="12" r="11" fill="currentColor" stroke="none"/><g stroke="white" stroke-width="1.65"><path d="M7.3 10v6.8M10.5 8v8.8h2.8a4.4 4.4 0 0 0 0-8.8z"/><circle cx="7.3" cy="7.4" r=".4"/></g>',
     'bilibili': '<rect x="2" y="6" width="20" height="15" rx="4" stroke-width="2.2"/><path d="m7 2 4 4m6-4-4 4M8 12v3m8-3v3" stroke-width="2.4"/>',
-    'filter': '<path d="M3 5h18M6 12h12m-9 7h6"/>',
-    'sort': '<path d="M6 4v16m-3-3 3 3 3-3M11 5h10m-10 6h7m-7 6h4"/>',
     'arrow': '<path d="M4 12h16m-7-7 7 7-7 7"/>',
     'out': '<path d="M5 19 19 5M6 5h13v13"/>',
     'up': '<path d="M12 20V4m-7 7 7-7 7 7"/>',
@@ -159,9 +157,7 @@ class Page:
 <section id="home" class="hero">
   <div class="landscape" aria-hidden="true">
     <img class="range" src="assets/images/range.webp" fetchpriority="high" alt="">
-    <div class="trace">
-      <div class="trace-track"><img src="{trace}" alt=""><img src="{trace}" alt=""></div>
-    </div>
+    <div class="trace"><img src="{trace}" alt=""></div>
   </div>
   <div class="shell">
     <div class="intro">
@@ -304,7 +300,7 @@ class Page:
                 if not items:
                     continue
                 panels.append(f'<span class="output-anchor" id="{key}"></span>')
-            tabs.append(f'<a id="{key}-label" href="#{key}" aria-controls="{key}-list">{label}<span>{len(items)}</span></a>')
+            tabs.append(f'<a id="{key}-label" href="#{key}" aria-controls="{key}-list"><span class="tab-name">{label}</span> <span class="tab-count">{len(items)}</span></a>')
             render = {'publications': self.publication, 'projects': self.project, 'patents': self.patent}[key]
             title = '' if key == 'publications' else f'<noscript><h2>{label}</h2></noscript>'
             panels.append(f'<div class="output-list" id="{key}-list" aria-labelledby="{key}-label" role="region">{title}{"".join(map(render, items))}</div>')
@@ -313,12 +309,12 @@ class Page:
   <div class="output-head">
     <h2 class="output-tabs">{"".join(tabs)}</h2>
     <div class="tools" hidden>
-      <label>{icon("filter")}<select id="role-filter" aria-label="{self.t('Filter by author role', '按作者身份筛选')}">
+      <label><select id="role-filter" aria-label="{self.t('Filter by author role', '按作者身份筛选')}">
         <option value="all">{self.t("All roles", "全部署名")}</option>
         <option value="first">{self.t("First author", "第一作者")} ({first})</option>
         <option value="corresponding">{self.t("Corresponding", "通讯作者")} ({corresponding})</option>
       </select>{icon("down")}</label>
-      <label>{icon("sort")}<select id="paper-sort" aria-label="{self.t('Sort publications', '论文排序')}">
+      <label><select id="paper-sort" aria-label="{self.t('Sort publications', '论文排序')}">
         <option value="newest">{self.t("Newest first", "年份从新到旧")}</option>
         <option value="oldest">{self.t("Oldest first", "年份从旧到新")}</option>
         <option value="first">{self.t("First author ↑", "一作优先")}</option>
