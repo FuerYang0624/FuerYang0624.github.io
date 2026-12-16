@@ -175,7 +175,7 @@ class Page:
 
     def research(self):
         rows = []
-        for index, topic in enumerate(data['research'], 1):
+        for topic in data['research']:
             key = valid_id(topic)
             text = self.field('text', topic)
             method = topic.get('methodLink')
@@ -188,10 +188,7 @@ class Page:
             note = f'<p>{self.field("note", topic)}</p>' if topic.get('note') else ''
             rows.append(f'''
     <article id="{key}" class="interest">
-      <div class="interest-head">
-        <span class="topic-index" aria-hidden="true">{index:02d}</span>
-        <h3>{self.field("title", topic)}</h3>
-      </div>
+      <h3>{self.field("title", topic)}</h3>
       <div class="interest-body"><p>{text}</p>{note}</div>
     </article>''')
         return f'''
@@ -223,8 +220,8 @@ class Page:
       <div class="citation">
         <h3 lang="en"><a href="{url}">{f("title")}</a></h3>
         <p lang="en" class="authors">{authors}</p>
-        <p lang="en" class="journal"><em>{f("journal")}</em> {f("volume")}{issue}, {f("pages")}</p>
         <div class="paper-links">
+          <p lang="en" class="journal"><em>{f("journal")}</em> {f("volume")}{issue}, {f("pages")}</p>
           <details class="summary-toggle"><summary>{self.t('Summary', '中文导读')}{icon('down')}</summary><p>{f("summary")}</p></details>
           <a class="chip" href="{url}" aria-label="DOI {f("doi")}">DOI{icon("out")}</a>
           <a class="chip" download="{f("id")}.bib" href="citations/{f("id")}.bib" data-bib="{escape(bibtex(p))}">BibTeX{icon("download")}</a>{edu}
@@ -254,8 +251,8 @@ class Page:
         <div class="grant-meta">
           <span class="meta-item"><span class="meta-label">{f("leadLabel")}</span><b>{f("lead")}</b></span>
           <span class="meta-item"><span class="meta-label">{self.t("My role", "本人角色")}</span><b>{f("role")}</b></span>
+          {paper_actions}
         </div>
-        {paper_actions}
       </div>
     </article>'''
 
@@ -361,7 +358,7 @@ class Page:
             sentence = self.field('text', item)
             if item.get('link'):
                 arrow = icon('arrow' if item['link'].startswith('#') else 'out')
-                sentence = f'<a class="news-link" href="{self.field("link", item)}">{sentence}{arrow}</a>'
+                sentence = f'<a class="news-link" href="{self.field("link", item)}"><span>{sentence}</span>{arrow}</a>'
             items.append(f'<li><time datetime="{stamp}">{label}</time><div class="news-body">{sentence}</div></li>')
         return f'''
 <section class="block shell" id="news">
@@ -374,7 +371,7 @@ class Page:
         if data['email']:
             addr = self.field('email')
             emails += f'<a class="primary" href="mailto:{addr}">{icon("mail")}{addr}</a>'
-            emails += f'<button type="button" class="copy-btn" data-copy="{addr}" data-label="{self.t("Copy", "复制邮箱")}" data-done="{self.t("Copied", "已复制")}" aria-label="{self.t("Copy email address", "复制主邮箱地址")}">{icon("copy")}{icon("check")}<span>{self.t("Copy", "复制邮箱")}</span></button>'
+            emails += f'<button type="button" class="copy-btn" data-copy="{addr}" data-label="{self.t("Copy", "复制邮箱")}" data-done="{self.t("Copied", "已复制")}" aria-label="{self.t("Copy email address", "复制邮箱地址")}">{icon("copy")}{icon("check")}<span>{self.t("Copy", "复制邮箱")}</span></button>'
         if data.get('personalEmail'):
             personal = self.field('personalEmail')
             emails += f'<a class="chip secondary" href="mailto:{personal}">{self.t("Personal", "个人邮箱")} · {personal}</a>'
@@ -415,14 +412,14 @@ class Page:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{self.name} | {title}</title>
   <meta name="description" content="{self.name} · {self.field('role')} · {self.field('name', data['institutions']['sustech'])}. {self.field('intro')}">
-  <meta name="theme-color" content="#fbfcfd">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/svg+xml" href="{asset('assets/images/mark.svg')}">
   <link rel="alternate" hreflang="{lang}" href="{self.path}">
   <link rel="alternate" hreflang="{alt}" href="{self.other}">
   <link rel="stylesheet" href="{asset('assets/css/styles.css')}">
   <script type="application/ld+json">{json.dumps(person, ensure_ascii=False).replace('<', '&lt;')}</script>
   <script defer src="{asset('assets/js/main.js')}"></script>
-  <noscript><style>.menu-toggle,.copy-btn{{display:none}}.output-anchor{{position:static;display:block}}.output-list h2{{padding-top:32px}}@media(max-width:920px){{.bar{{position:static}}.headinner{{height:auto;flex-wrap:wrap;padding:12px 0}}#nav{{display:flex;flex-direction:row;flex-wrap:wrap;position:static;order:3;padding:4px 0 0;box-shadow:none;border:0;gap:0 18px;width:100%}}#nav a{{height:40px;border:0}}}}</style></noscript>
+  <noscript><style>.menu-toggle,.copy-btn{{display:none}}.output-anchor{{position:static;display:block}}.output-list h2{{padding-top:32px}}@media(max-width:980px){{.bar{{position:static}}.headinner{{height:auto;flex-wrap:wrap;padding:12px 0}}#nav{{display:flex;flex-direction:row;flex-wrap:wrap;position:static;order:3;padding:4px 0 0;box-shadow:none;border:0;gap:0 18px;width:100%}}#nav a{{height:40px;border:0}}}}</style></noscript>
 </head>
 <body class="homepage" id="top">
 {self.header()}
