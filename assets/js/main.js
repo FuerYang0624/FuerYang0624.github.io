@@ -139,7 +139,23 @@ function setupDoiLinks() {
   });
 }
 
+// On wide screens keep the original continuous text runs and their kerning.
+function setupAuthorLines() {
+  const compact = window.matchMedia('(max-width: 760px)');
+  for (const line of document.querySelectorAll('.paper .authors')) {
+    const grouped = Array.from(line.childNodes);
+    const flat = line.cloneNode(true);
+    for (const name of flat.querySelectorAll('span')) name.replaceWith(...name.childNodes);
+    flat.normalize();
+    const continuous = Array.from(flat.childNodes);
+    const refresh = () => line.replaceChildren(...(compact.matches ? grouped : continuous));
+    if (!compact.matches) refresh();
+    compact.addEventListener?.('change', refresh);
+  }
+}
+
 if (document.body.classList.contains('homepage')) {
+  setupAuthorLines();
   setupDoiLinks();
   // Some browsers ignore download attributes for file:// URLs.
   if (location.protocol === 'file:') {

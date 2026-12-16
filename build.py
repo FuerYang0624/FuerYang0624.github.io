@@ -122,10 +122,18 @@ class Page:
     def identity(self):
         return f'<h1>{self.name} <span lang="{self.t("zh-CN","en")}">{escape(data["name"][self.t("zh", "en")])}</span></h1>'
 
-    def institution(self, key, show_arrow=False):
+    def institution(self, key, show_arrow=False, show_logo=False):
         inst = data['institutions'][key]
         arrow = icon('out') if show_arrow else ''
-        return f'<a class="institution" href="{self.field("url", inst)}">{self.field("name", inst)}{arrow}</a>'
+        mark = ''
+        if show_logo and inst.get('logo'):
+            filename = inst['logo']
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*\.(?:png|svg|webp)', filename):
+                raise ValueError('请检查单位标志文件名 ' + filename)
+            path = 'assets/images/' + filename
+            files.add(path)
+            mark = f'<span class="institution-mark mark-{escape(key)}"><img src="{asset(path)}" alt=""></span>'
+        return f'<a class="institution" href="{self.field("url", inst)}">{mark}{self.field("name", inst)}{arrow}</a>'
 
     def waveforms(self):
         images, credits = [], []
@@ -227,7 +235,15 @@ class Page:
 
     def publication(self, p):
         f = lambda k: self.field(k, p)
-        authors = ', '.join(f'<strong>{escape(a)}</strong>' if a == data['name']['en'] else escape(a) for a in p['authors'])
+        # Keep each name and its trailing comma together on narrow screens.
+        names = []
+        for i, author in enumerate(p['authors']):
+            name = escape(author)
+            if author == data['name']['en']:
+                name = f'<strong>{name}</strong>'
+            comma = ',' if i + 1 < len(p['authors']) else ''
+            names.append(f'<span>{name}{comma}</span>')
+        authors = ' '.join(names)
         issue = '(' + f('issue') + ')' if p.get('issue') else ''
         url = 'https://doi.org/' + f('doi')
         pdf = ''
@@ -373,7 +389,7 @@ class Page:
         <span class="period">{f("period")}</span>
         <div class="exp-body">
           <div class="entry">
-            <h3>{self.institution(job["institution"], True)}</h3>
+            <h3>{self.institution(job["institution"], show_arrow=True, show_logo=True)}</h3>
             <div class="unit">{unit}</div>
           </div>
           <div class="appointment">

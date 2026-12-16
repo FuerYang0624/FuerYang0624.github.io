@@ -1016,6 +1016,55 @@ html[lang="zh-CN"] .grant h3 {
 }
 
 /* Appointments, news and contact */
+.timeline {
+  --mark-column: 58px;
+  --seal-size: 44px;
+  --mark-gap: 10px;
+}
+.timeline li {
+  --mark-indent: calc(var(--mark-column) + var(--mark-gap));
+}
+.timeline .entry {
+  position: relative;
+  padding-inline-start: var(--mark-indent);
+}
+.institution-mark {
+  --diameter: var(--seal-size);
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc((var(--mark-column) - var(--diameter)) / 2);
+  margin-block: auto;
+  width: var(--diameter);
+  height: var(--diameter);
+  overflow: hidden;
+}
+.institution-mark img {
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+/* Balance the finer strokes of these two seals against the heavier SYSU mark. */
+.mark-sustech,
+.mark-lzu {
+  --diameter: calc(var(--seal-size) + 2px);
+}
+/* Show just the seal in each horizontal lockup, keeping the source aspect ratio. */
+.mark-sysu img {
+  width: calc(100% * 240 / 70);
+}
+.mark-lzu img {
+  width: calc(100% * 676 / 140);
+  margin: calc(-100% * 53 / 140) 0 0 calc(-100% * 115 / 140);
+}
+.mark-cars {
+  inset-inline-start: 0;
+  width: var(--mark-column);
+  height: calc(var(--mark-column) * 62 / 127);
+}
+.mark-cars img {
+  height: 100%;
+  object-fit: contain;
+}
 .exp-body {
   display: contents;
 }
@@ -1048,7 +1097,7 @@ time {
   line-height: 1.35;
   font-weight: 610;
   letter-spacing: -0.015em;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .entry .icon,
 .advisor .icon {
@@ -1057,6 +1106,7 @@ time {
 }
 .unit,
 .advisor {
+  text-wrap: balance;
   font-size: 14.5px;
   line-height: 1.5;
   margin-top: 3px;
@@ -1433,6 +1483,11 @@ html[lang="zh-CN"] .intro {
   }
 }
 @media screen and (max-width: 1100px) {
+  .timeline {
+    --mark-column: 50px;
+    --seal-size: 40px;
+    --mark-gap: 8px;
+  }
   .period {
     font-size: 13.5px;
   }
@@ -1570,6 +1625,7 @@ html[lang="zh-CN"] .intro {
   }
   .appointment {
     grid-column: 2;
+    padding-inline-start: var(--mark-indent);
     display: flex;
     align-items: baseline;
     gap: 3px 16px;
@@ -1735,6 +1791,7 @@ html[lang="zh-CN"] .intro {
   }
   /* Share the date row with the actions and give the citation the full width. */
   .paper {
+    --row-pad: 10px;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 8px;
@@ -1745,7 +1802,7 @@ html[lang="zh-CN"] .intro {
   }
   .paper .paper-actions {
     grid-area: 1 / 2;
-    margin-block: -9px;
+    margin-block: -10px;
     margin-inline-end: -10px;
   }
   .paper :is(h3, .authors, .journal) {
@@ -1753,6 +1810,27 @@ html[lang="zh-CN"] .intro {
   }
   .paper h3 {
     margin-top: 10px;
+    font-size: clamp(0.9375rem, 4vw, 1rem);
+    line-height: 1.34;
+    text-wrap: balance;
+  }
+  .paper .authors,
+  .paper .journal {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .paper .authors {
+    margin: 4px 0 2px;
+    text-wrap: balance;
+  }
+  .paper .authors > span {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .paper .journal em {
+    font-size: inherit;
+    line-height: inherit;
   }
   .year {
     display: flex;
@@ -1773,27 +1851,18 @@ html[lang="zh-CN"] .intro {
     font-size: 12px;
     margin-bottom: 7px;
   }
-  .citation p {
-    font-size: 15px;
-  }
-  .citation h3 {
-    font-size: 17px;
-    line-height: 1.4;
-  }
   .project p {
     font-size: 14px;
   }
   .project h3 {
     font-size: 20px;
+    line-height: 1.4;
   }
   .paper-links {
     gap: 1px 19px;
   }
   .paper-links > a {
     min-height: 36px;
-  }
-  .journal em {
-    font-size: 15px;
   }
   .news li {
     display: block;
@@ -1838,6 +1907,11 @@ html[lang="zh-CN"] .intro {
   }
 }
 @media screen and (max-width: 650px) {
+  .timeline {
+    --mark-column: 46px;
+    --seal-size: 38px;
+    --mark-gap: 9px;
+  }
   #experience .heading {
     margin-bottom: 4px;
   }
@@ -1847,12 +1921,12 @@ html[lang="zh-CN"] .intro {
   }
   .period {
     display: block;
+    padding-inline-start: var(--mark-indent);
     margin-bottom: 4px;
     font-size: 13.5px;
   }
   .entry h3 {
     font-size: 18px;
-    text-wrap: balance;
   }
   .appointment {
     margin-top: 5px;
@@ -1865,9 +1939,6 @@ html[lang="zh-CN"] .intro {
   }
   .position {
     font-size: 14px;
-  }
-  .advisor span {
-    margin-right: 0.12em;
   }
 }
 @media screen and (max-width: 535px) {

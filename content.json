@@ -45,6 +45,7 @@
   ],
   "institutions": {
     "sustech": {
+      "logo": "sustech.svg",
       "name": {
         "en": "Southern University of Science and Technology",
         "zh": "南方科技大学"
@@ -69,6 +70,7 @@
       "url": "https://faculty.sustech.edu.cn/?tagid=chenkj&iscss=1&snapid=1&orderby=date&go=2"
     },
     "cars": {
+      "logo": "cars.png",
       "name": {
         "en": "China Academy of Railway Sciences",
         "zh": "中国铁道科学研究院"
@@ -76,6 +78,7 @@
       "url": "https://www.rails.cn/"
     },
     "sysu": {
+      "logo": "sysu.png",
       "name": {
         "en": "Sun Yat-sen University",
         "zh": "中山大学"
@@ -96,6 +99,7 @@
       }
     },
     "lzu": {
+      "logo": "lzu.png",
       "name": {
         "en": "Lanzhou University",
         "zh": "兰州大学"
