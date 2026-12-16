@@ -6,9 +6,10 @@ import re
 from datetime import date, datetime, timedelta
 from html import escape
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 ROOT = Path(__file__).resolve().parent
+NEW_TAB = 'target="_blank" rel="noopener noreferrer"'
 try:
     data = json.loads((ROOT / 'content.json').read_text(encoding='utf-8'))
 except json.JSONDecodeError as error:
@@ -37,7 +38,14 @@ ICONS = {
     'out': '<path d="M5 19 19 5M6 5h13v13"/>',
     'up': '<path d="M12 20V4m-7 7 7-7 7 7"/>',
     'down': '<path d="m5 9 7 7 7-7"/>',
-    'download': '<path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/>',
+    'doi': ('<circle cx="16" cy="16" r="15" fill="#f3f9fd" stroke-width="1.8"/>'
+            '<g transform="translate(1.6 1.6) scale(.9)" stroke-width="2.5">'
+            '<path d="M11.5 8.9v12.3M25.9 14v7.2"/><circle cx="8" cy="17.65" r="3.55"/>'
+            '<circle cx="18.7" cy="17.65" r="3.55"/><circle cx="25.9" cy="10.05" r="1.52" fill="currentColor" stroke="none"/></g>'),
+    'pdf': ('<g stroke-width="2.1"><path d="M5 12.2V4a2 2 0 0 1 2-2h11l8 8v2.2M5 26.8V28a2 2 0 0 0 2 2h17a2 2 0 0 0 2-2v-1.2"/>'
+            '<path d="M18 2v6a2 2 0 0 0 2 2h6Z" fill="#f7cdcb"/>'
+            '<path d="M4.2 23.4v-7.8h2.6c3.4 0 3.4 4.8 0 4.8H4.2M13 23.4v-7.8h2.1c4.8 0 4.8 7.8 0 7.8Z'
+            'M22.3 23.4v-7.8h5m-5 3.8h4.1"/></g>'),
     'menu': '<path d="M2 5h20M2 12h20M2 19h20"/>',
     'close': '<path d="M5 5l14 14M19 5 5 19"/>',
     'copy': '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
@@ -55,7 +63,8 @@ def asset(path):
 
 
 def icon(name):
-    return f'<svg class="icon {name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>'
+    size = 32 if name in ('doi', 'pdf') else 24
+    return f'<svg class="icon {name}" viewBox="0 0 {size} {size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>'
 
 
 def valid_id(item):
@@ -63,14 +72,6 @@ def valid_id(item):
     if not re.fullmatch(r'[a-zA-Z][a-zA-Z0-9-]*', key):
         raise ValueError('Invalid id: ' + key)
     return key
-
-
-def bibtex(p):
-    fields = {'author': ' and '.join(p['authors']), 'title': '{' + p['title'] + '}',
-              'journal': p['journal'], 'year': str(p['year']), 'volume': p['volume'],
-              'number': p.get('issue'), 'pages': p['pages'], 'doi': p['doi']}
-    rows = [f"  {k} = {{{v.replace('–', '--')}}}" for k, v in fields.items() if v]
-    return '@article{' + valid_id(p) + ',\n' + ',\n'.join(rows) + '\n}'
 
 
 def author_roles(p):
@@ -156,6 +157,7 @@ class Page:
         label = self.t('Email', '邮箱')
         hint = self.t('Email — go to Contact and copy my university address', '邮箱，前往联系方式并复制学校邮箱')
         traces, credits = self.waveforms()
+        prev_label = self.t('Previous earthquake', '切换到上一场地震')
         next_label = self.t('Next earthquake', '切换到下一场地震')
         email = f'<a class="primary" href="#contact" data-email-jump aria-label="{hint}" title="{hint}">{icon("mail")}{label}</a>' if data['email'] else ''
         return f'''
@@ -188,6 +190,8 @@ class Page:
   </div>
   <div class="trace-controls">
     <div class="trace-credit" id="trace-credit">{credits}</div>
+    <button class="trace-prev" type="button" hidden aria-label="{prev_label}"
+            title="{prev_label}" aria-describedby="trace-credit">{icon('next')}</button>
     <button class="trace-toggle" type="button" hidden
             data-pause="{self.t('Pause seismic waveform', '暂停地震波动画')}"
             data-play="{self.t('Play seismic waveform', '播放地震波动画')}">{icon('pause')}{icon('play')}</button>
@@ -226,7 +230,14 @@ class Page:
         authors = ', '.join(f'<strong>{escape(a)}</strong>' if a == data['name']['en'] else escape(a) for a in p['authors'])
         issue = '(' + f('issue') + ')' if p.get('issue') else ''
         url = 'https://doi.org/' + f('doi')
-        edu = f'<a class="chip" href="{f("feature")}">{self.t("University feature", "中大报道")}{icon("out")}</a>' if p.get('feature') else ''
+        pdf = ''
+        if p.get('pdf'):
+            filename = f('pdf')
+            size = (ROOT / 'papers' / filename).stat().st_size / 1_000_000
+            hint = self.t('Download PDF', '下载 PDF') + f' · {size:.1f} MB'
+            pdf = f'<a class="pdf-link" href="papers/{filename}" download="{filename}" type="application/pdf" title="{hint}" aria-label="{hint} · {f("title")}">{icon("pdf")}</a>'
+        doi_label = self.t('Open DOI in a new tab', '在新标签页打开 DOI')
+        copy_hint = self.t('Copy DOI and open in a new tab', '复制 DOI 并在新标签页打开') + ' · ' + f('doi')
         month_html = ''
         if p.get('month'):
             m = int(p['month'])
@@ -242,13 +253,17 @@ class Page:
     <article class="paper" id="{f("id")}" data-date="{paper_date(p)}" data-first="{int(first)}" data-corresponding="{int(corresponding)}">
       <div class="year"><span class="year-num">{f('year')}{month_html}</span>{badges_html}</div>
       <div class="citation">
-        <h3 lang="en"><a href="{url}">{f("title")}</a></h3>
+        <h3 lang="en"><a href="{url}" {NEW_TAB} title="{doi_label}">{f("title")}</a></h3>
         <p lang="en" class="authors">{authors}</p>
-        <div class="paper-links">
-          <p lang="en" class="journal"><em>{f("journal")}</em> {f("volume")}{issue}, {f("pages")}</p>
-          <details class="summary-toggle"><summary>{self.t('Summary', '中文导读')}{icon('down')}</summary><p>{f("summary")}</p></details>
-          <a class="chip" href="{url}" aria-label="DOI {f("doi")}">DOI{icon("out")}</a>
-          <a class="chip" download="{f("id")}.bib" href="citations/{f("id")}.bib" data-bib="{escape(bibtex(p))}">BibTeX{icon("download")}</a>{edu}
+        <div class="paper-meta">
+          <p lang="en" class="journal"><em>{f("journal")}</em> <span>{f("volume")}{issue}, {f("pages")}</span></p>
+          <div class="paper-links paper-actions">
+            <a class="doi-link" href="{url}" {NEW_TAB} data-doi="{f("doi")}" data-copy-hint="{copy_hint}" title="{doi_label} · {f("doi")}" aria-label="{doi_label} · {f("doi")}">{icon("doi")}</a>
+            {pdf}
+            <span class="doi-status" role="status" aria-atomic="true"
+                  data-success="{self.t('DOI copied', 'DOI 已复制')}"
+                  data-failure="{self.t('Copy DOI manually', '请手动复制 DOI')}"></span>
+          </div>
         </div>
       </div>
     </article>'''
@@ -382,7 +397,8 @@ class Page:
             sentence = self.field('text', item)
             if item.get('link'):
                 arrow = icon('arrow' if item['link'].startswith('#') else 'out')
-                sentence = f'<a class="news-link" href="{self.field("link", item)}"><span>{sentence}</span>{arrow}</a>'
+                target = NEW_TAB if item['link'].startswith('https://') else ''
+                sentence = f'<a class="news-link" href="{self.field("link", item)}" {target}><span>{sentence}</span>{arrow}</a>'
             items.append(f'<li><time datetime="{stamp}">{label}</time><div class="news-body">{sentence}</div></li>')
         return f'''
 <section class="block shell" id="news">
@@ -495,6 +511,9 @@ def main():
     for link in links:
         if link and not (link.startswith('https://') or (link.startswith('#') and link[1:] in targets)):
             raise ValueError('请检查站内或外部链接 ' + link)
+    attached = set()
+    pdf_dir = ROOT / 'papers'
+    pdf_names = {p.name for p in pdf_dir.iterdir()} if pdf_dir.is_dir() else set()
     for paper in data['publications']:
         if 'month' in paper and not 1 <= int(paper['month']) <= 12:
             raise ValueError('请检查论文发表月份 ' + paper['id'])
@@ -502,13 +521,25 @@ def main():
             raise ValueError('论文署名标记应为 true 或 false ' + paper['id'])
         if not paper['doi'].startswith('10.') or '/' not in paper['doi']:
             raise ValueError('请填写 DOI 编号 ' + paper['id'])
+        filename = paper.get('pdf')
+        if filename:
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*\.pdf', filename):
+                raise ValueError('PDF 文件名只可使用英文字母、数字、短横线或下划线 ' + filename)
+            if filename.casefold() in attached:
+                raise ValueError('多篇论文使用了同一 PDF，请核对 ' + filename)
+            attached.add(filename.casefold())
+            path = pdf_dir / filename
+            if filename not in pdf_names or not path.is_file() or path.resolve() != path:
+                raise ValueError('请检查论文 PDF 是否存在及文件名大小写 ' + str(path))
+            with path.open('rb') as stream:
+                if stream.read(5) != b'%PDF-':
+                    raise ValueError('无法识别 PDF ' + filename)
+            files.add('papers/' + filename)
     pages = [Page(lang) for lang in ('en', 'zh')]
     rendered = {page.path: page.render() for page in pages}
     for name in files:
         if not (ROOT / name).is_file():
             raise FileNotFoundError(name)
-    for p in data['publications']:
-        write('citations/' + valid_id(p) + '.bib', bibtex(p))
     for path, html in rendered.items():
         write(path, html)
     files.add('404.html')
@@ -518,7 +549,8 @@ def main():
     upload = ROOT / 'Fuer-Yang-website.zip'
     with ZipFile(upload.with_suffix('.tmp'), 'w', compression=ZIP_DEFLATED) as package:
         for name in sorted(files):
-            package.write(ROOT / name, name)
+            # The journal PDFs are already compressed.
+            package.write(ROOT / name, name, compress_type=ZIP_STORED if name.endswith('.pdf') else ZIP_DEFLATED)
     upload.with_suffix('.tmp').replace(upload)
     print(f'Updated {len(files)} files. Upload archive: {upload.name}')
 

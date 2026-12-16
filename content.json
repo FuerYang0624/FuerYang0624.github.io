@@ -116,7 +116,7 @@
   },
   "intro": {
     "en": "I study earthquake rupture and tsunamis. I’m also interested in how slip during individual earthquakes contributes to mountain building over millions of years.",
-    "zh": "我研究地震破裂与海啸，也关注单次地震产生的形变如何在百万年间累积，塑造山脉。"
+    "zh": "我研究地震破裂与海啸，也关注历次地震引起的形变如何在百万年尺度上累积并塑造山脉。"
   },
   "research": [
     {
@@ -126,8 +126,8 @@
         "zh": "有限断层联合反演"
       },
       "text": {
-        "en": "We reconstruct fault geometry and rupture histories for earthquakes in northern Venezuela and Baqing, Tibet. Our joint inversions combine NISAR and Sentinel-1 radar data, GNSS displacements, and recordings of seismic body and surface waves.",
-        "zh": "我们采用有限断层联合反演，研究委内瑞拉北部和西藏巴青地震的断层几何与破裂过程。反演结合了 NISAR 和哨兵一号（Sentinel-1）的雷达形变观测、GNSS 位移以及体波和面波波形。"
+        "en": "We jointly invert NISAR and Sentinel-1 radar data, GNSS displacements, and recordings of seismic body and surface waves to reconstruct fault geometry and rupture histories in northern Venezuela and Baqing, Tibet.",
+        "zh": "我们联合反演 NISAR 和哨兵一号（Sentinel-1）的雷达形变观测、GNSS 位移以及体波和面波波形，重建委内瑞拉北部和西藏巴青地震的断层几何与破裂过程。"
       }
     },
     {
@@ -137,8 +137,8 @@
         "zh": "地震周期模拟"
       },
       "text": {
-        "en": "We use a quasi-dynamic boundary element method to simulate earthquake cycles in a 3D elastic half-space. We test how principal stress orientation, fault geometry and interseismic elastic interactions between faults affect whether a rupture cascades across multiple segments to produce a large earthquake.",
-        "zh": "我们用三维准动态边界元法模拟弹性半空间中的地震周期，研究主应力方向、断层几何和断层在震间的弹性相互作用如何影响级联破裂与大地震的发生。"
+        "en": "We simulate earthquake cycles in a 3D elastic half-space using a quasi-dynamic boundary element method. We test how principal stress orientation, fault geometry and interseismic elastic interactions between faults influence whether rupture cascades across segments to produce a large earthquake.",
+        "zh": "我们用三维准动态边界元法模拟弹性半空间中的地震周期，研究主应力方向、断层几何和不同断层在震间的弹性相互作用如何影响多段级联破裂与大地震的发生。"
       }
     },
     {
@@ -148,8 +148,8 @@
         "zh": "海啸观测与震源反演"
       },
       "text": {
-        "en": "We aim to improve rupture estimates for the 2025 Kamchatka earthquake by jointly inverting DART bottom-pressure time series and SWOT sea surface height maps. We model tsunami dispersion to test how well the shorter waves trailing the main crest constrain shallow slip near the trench.",
-        "zh": "我们希望在 DART 海底压力记录的基础上加入 SWOT 海面高度观测，联合反演 2025 年勘察加地震的破裂过程。短波因频散而滞后于长波。我们用正演模拟检验主波峰后的短波能否更好地约束海沟附近的浅部滑动。"
+        "en": "We aim to refine the rupture history of the 2025 Kamchatka earthquake by jointly inverting DART bottom-pressure records and SWOT sea surface heights. We model tsunami dispersion to test how well short waves trailing the main crest constrain shallow slip near the trench.",
+        "zh": "我们希望将 SWOT 海面高度观测与 DART 海底压力记录结合，更精确地反演 2025 年勘察加地震的破裂过程。我们用正演模拟研究海啸频散，检验主波峰后的短波能否约束海沟附近的浅部滑动。"
       }
     },
     {
@@ -159,12 +159,12 @@
         "zh": "活动断层与造山过程"
       },
       "text": {
-        "en": "I generate DEMs from UAV surveys and work with Quaternary dating methods, including OSL, radiocarbon (¹⁴C) and cosmogenic exposure dating. I’m interested in interpreting paleoseismic trenches, including those I visited along the Haiyuan, North Qilian Shan and Heli Shan faults.",
+        "en": "I generate digital elevation models (DEMs) from UAV surveys and work with Quaternary dating methods, including OSL, radiocarbon (¹⁴C) and cosmogenic exposure dating. I’m interested in paleoseismic trench interpretation and have visited trenches along the Haiyuan, North Qilian Shan and Heli Shan faults.",
         "zh": "我用无人机航测数据生成数字高程模型（DEM），熟悉光释光（OSL）、¹⁴C 和宇宙成因核素暴露测年等第四纪测年方法。我对古地震探槽解译很感兴趣，曾在海原断裂、祁连山北缘断裂和合黎山断裂现场观摩。"
       },
       "note": {
-        "en": "I also study how low-temperature thermochronology constrains rock cooling and exhumation, and what these histories tell us about mountain uplift over millions of years.",
-        "zh": "我也研究如何用低温热年代学重建岩石的冷却与剥露历史，进而理解百万年尺度的山体隆升。"
+        "en": "I also study how low-temperature thermochronology records rock cooling and exhumation, and what these histories reveal about mountain uplift over millions of years.",
+        "zh": "我也关注如何利用低温热年代学重建岩石冷却与剥露历史，理解百万年尺度的山体隆升。"
       }
     }
   ],
@@ -182,8 +182,7 @@
       "text": {
         "en": "Sun Yat-sen University featured our GSA Bulletin study of folded river terraces along the Minle–Damaying fault.",
         "zh": "中山大学报道了我们在 GSA Bulletin 上发表的研究，介绍如何用褶皱变形的河流阶地估算民乐—大马营断裂的变形速率。"
-      },
-      "link": "https://gs.sysu.edu.cn/article/2392"
+      }
     },
     {
       "date": "2026-04",
@@ -220,11 +219,7 @@
       "issue": "5–6",
       "pages": "2566–2584",
       "doi": "10.1130/B38053.1",
-      "feature": "https://gs.sysu.edu.cn/article/2392",
-      "summary": {
-        "en": "Five river terraces along the Tongziba River preserve folding beyond the fault scarp. Restoring the two highest terraces gives shortening rates of about 1.9 mm per year. Measurements at the scarp alone miss part of that deformation.",
-        "zh": "童子坝河五级阶地记录了断层陡坎以外的褶皱变形。恢复两级高阶地的剖面后，我们估算的缩短速率均约为每年 1.9 毫米。只测量断层陡坎会遗漏部分变形。"
-      },
+      "pdf": "Yang-2026-Minle-Damaying-Fault.pdf",
       "month": 5,
       "corresponding": false
     },
@@ -245,10 +240,7 @@
       "volume": "687",
       "pages": "113570",
       "doi": "10.1016/j.palaeo.2026.113570",
-      "summary": {
-        "en": "We compared 61 drainage basins in the Bogda Mountains. River gradients and breaks in channel profiles record differences in the activity of three boundary faults and help identify distinct phases of uplift.",
-        "zh": "通过对比博格达山 61 个流域的河道坡度和河流纵剖面裂点，我们分析了三条边界断裂的活动差异，并据此讨论山体的阶段性隆升。"
-      },
+      "pdf": "Yang-2026-Bogda-Mountains.pdf",
       "month": 4,
       "corresponding": false
     },
@@ -270,10 +262,7 @@
       "issue": "23",
       "pages": "3847",
       "doi": "10.3390/rs17233847",
-      "summary": {
-        "en": "Satellite stereo images and drone surveys reveal a surface rupture roughly 25 km long on the Kumysh thrust fault. We mapped five segments and measured vertical offsets at 120 locations.",
-        "zh": "利用卫星立体影像与无人机摄影测量，我们沿东天山库米什逆断裂识别出约 25 千米长的地表破裂，划分了五个次级段，并测量了 120 处垂直位移。"
-      },
+      "pdf": "Han-2025-Kumysh-Fault.pdf",
       "month": 11,
       "corresponding": false
     },
@@ -296,10 +285,7 @@
       "issue": "7",
       "pages": "e70090",
       "doi": "10.1002/esp.70090",
-      "summary": {
-        "en": "We compared channel steepness, slope and relief across 212 sub-basins of the Dongda River. Their spatial patterns suggest that late Cenozoic uplift varied across the northern Qilian Shan.",
-        "zh": "我们比较了东大河流域 212 个子流域的河道陡峭度、坡度与起伏度，分析北祁连山晚新生代构造隆升的空间差异。"
-      },
+      "pdf": "Guo-2025-North-Qilian-Shan.pdf",
       "month": 6,
       "corresponding": false
     }

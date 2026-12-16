@@ -33,16 +33,17 @@ function setupWaveform() {
   const credit = document.querySelector('.trace-credit');
   const sources = credit.querySelectorAll('.trace-source');
   const button = document.querySelector('.trace-toggle');
+  const prevButton = document.querySelector('.trace-prev');
   const nextButton = document.querySelector('.trace-next');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0;
   let paused = motion.matches;
   let visible = true;
 
-  function advance() {
+  function advance(direction = 1) {
     // Keep the current pair if the next records haven't loaded yet.
     for (let step = 1; step < images.length; step++) {
-      const next = (current + step) % images.length;
+      const next = (current + direction * step + images.length) % images.length;
       if (!images[next].complete || !images[next].naturalWidth) continue;
       images[current].hidden = sources[current].hidden = true;
       images[next].hidden = sources[next].hidden = false;
@@ -69,15 +70,17 @@ function setupWaveform() {
     paused = !paused;
     updateMotion();
   });
-  nextButton.addEventListener('click', () => {
-    if (!advance()) return;
+  function changeRecord(direction) {
+    if (!advance(direction)) return;
     // Reset both the reveal and the baseline. Paused records stay fully visible.
     trace.classList.remove('replay');
     if (!paused) {
       void trace.offsetWidth;
       updateMotion();
     }
-  });
+  }
+  prevButton.addEventListener('click', () => changeRecord(-1));
+  nextButton.addEventListener('click', () => changeRecord(1));
   // Do not rotate a link away while a keyboard user is reading it.
   credit.addEventListener('focusin', updateMotion);
   credit.addEventListener('focusout', updateMotion);
@@ -96,14 +99,53 @@ function setupWaveform() {
   }
   updateMotion();
   button.hidden = false;
-  nextButton.hidden = images.length < 2;
+  prevButton.hidden = nextButton.hidden = images.length < 2;
+}
+
+function setupDoiLinks() {
+  for (const link of document.querySelectorAll('a[data-doi]')) {
+    const status = link.parentElement.querySelector('.doi-status');
+    const doi = link.dataset.doi;
+    link.title = link.dataset.copyHint;
+    link.setAttribute('aria-label', link.title);
+    let timer;
+
+    link.addEventListener('click', async () => {
+      // Start the copy in the click gesture. The native link opens independently.
+      clearTimeout(timer);
+      status.replaceChildren();
+      try {
+        await navigator.clipboard.writeText(doi);
+        status.textContent = status.dataset.success;
+        timer = setTimeout(() => status.replaceChildren(), 2500);
+      } catch {
+        // Keep a selectable identifier available when the browser blocks copying.
+        const value = document.createElement('bdi');
+        value.textContent = doi;
+        status.append(status.dataset.failure, value);
+        window.getSelection()?.selectAllChildren(value);
+      }
+    });
+  }
+
+  function dismiss(event) {
+    for (const status of document.querySelectorAll('.doi-status:not(:empty)')) {
+      if (!status.contains(event.target)) status.replaceChildren();
+    }
+  }
+  document.addEventListener('pointerdown', dismiss);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') dismiss(event);
+  });
 }
 
 if (document.body.classList.contains('homepage')) {
-  // Chrome opens local file:// links as text. Use the same citation inline offline.
+  setupDoiLinks();
+  // Some browsers ignore download attributes for file:// URLs.
   if (location.protocol === 'file:') {
-    for (const link of document.querySelectorAll('a[data-bib]')) {
-      link.href = 'data:application/x-bibtex;charset=utf-8,' + encodeURIComponent(link.dataset.bib + '\n');
+    for (const link of document.querySelectorAll('a[type="application/pdf"]')) {
+      link.target = '_blank';
+      link.rel = 'noopener';
     }
   }
 
