@@ -276,8 +276,8 @@ footer {
   position: absolute;
   overflow: hidden;
   width: 56%;
-  height: 43%;
-  bottom: 2%;
+  height: 29%;
+  bottom: 9%;
   right: 0;
   opacity: 0.91;
   mask-image: linear-gradient(90deg, transparent, black 21%, black 96%, #000b);
@@ -1317,8 +1317,8 @@ html[lang="zh-CN"] .intro {
   }
   .trace {
     width: 48%;
-    height: 36%;
-    bottom: 3%;
+    height: 24%;
+    bottom: 9%;
   }
   .landscape:after {
     background: linear-gradient(
@@ -1543,8 +1543,8 @@ html[lang="zh-CN"] .intro {
   }
   .trace {
     width: 96%;
-    bottom: 6%;
-    height: 54%;
+    bottom: 15%;
+    height: 36%;
   }
   .trace-toggle {
     bottom: 8px;
