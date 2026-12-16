@@ -3,7 +3,7 @@ import calendar
 import hashlib
 import json
 import re
-from datetime import date
+from datetime import date, datetime, timedelta
 from html import escape
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -15,7 +15,7 @@ except json.JSONDecodeError as error:
     raise SystemExit(f'请检查 content.json 第 {error.lineno} 行，第 {error.colno} 列附近的标点。{error.msg}')
 files = {'.nojekyll', 'assets/css/styles.css', 'assets/js/main.js',
          'assets/images/range.webp', 'assets/images/mark.svg', 'assets/images/fuer-yang.webp',
-         'assets/images/sustech.svg', 'assets/images/trace.svg'}
+         'assets/images/sustech.svg'}
 for family in ('inter', 'source-serif-4'):
     files.update('assets/fonts/' + family + suffix for suffix in ('.woff2', '-LICENSE.txt'))
 
@@ -125,16 +125,42 @@ class Page:
         arrow = icon('out') if show_arrow else ''
         return f'<a class="institution" href="{self.field("url", inst)}">{self.field("name", inst)}{arrow}</a>'
 
+    def waveforms(self):
+        images, credits = [], []
+        component = self.t('Vertical component', '竖直分量')
+        for i, record in enumerate(data['waveforms']):
+            path = f"assets/images/{valid_id(record)}.svg"
+            files.add(path)
+            hidden = ' hidden' if i else ''
+            images.append(f'<img src="{asset(path)}" alt=""{hidden}>')
+            station = self.field('station', record)
+            start = datetime.fromisoformat(record['startUTC'])
+            end = start + timedelta(minutes=49)
+            finish = end.strftime('%H:%M' if start.date() == end.date() else '%m-%d %H:%M')
+            times = f'{start:%Y-%m-%d %H:%M} – {finish} UTC'
+            title = f'{start:%Y-%m-%d}'
+            if 'detail' in record:
+                title += ' · ' + self.field('detail', record)
+            credits.append(f'''
+    <span class="trace-source"{hidden}>
+      <a href="https://earthquake.usgs.gov/earthquakes/eventpage/{self.field('usgs', record)}/executive"
+         title="{title}">{start.year} {self.field('event', record)} · M<sub>w</sub> {self.field('mw', record)}</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://earthquake.usgs.gov/monitoring/operations/stations/IU/{station}/"
+         title="{self.field('site', record)} · {component} · {times} · 300×">IU.{station}.00.BHZ</a>
+    </span>''')
+        return ''.join(images), ''.join(credits)
+
     def hero(self):
         label = self.t('Email', '邮箱')
         hint = self.t('Email — go to Contact and copy my university address', '邮箱，前往联系方式并复制学校邮箱')
-        trace = asset('assets/images/trace.svg')
+        traces, credits = self.waveforms()
         email = f'<a class="primary" href="#contact" data-email-jump aria-label="{hint}" title="{hint}">{icon("mail")}{label}</a>' if data['email'] else ''
         return f'''
 <section id="home" class="hero">
   <div class="landscape" aria-hidden="true">
     <img class="range" src="assets/images/range.webp" fetchpriority="high" alt="">
-    <div class="trace"><img src="{trace}" alt=""></div>
+    <div class="trace"><div class="trace-plot">{traces}</div></div>
   </div>
   <div class="shell">
     <div class="intro">
@@ -158,12 +184,7 @@ class Page:
       </div>
     </div>
   </div>
-  <div class="trace-credit">
-    <a href="https://earthquake.usgs.gov/earthquakes/eventpage/at00t06p1k/executive">{self.t('2025 Kamchatka', '2025 勘察加地震')} · M<sub>w</sub> 8.8</a>
-    <span aria-hidden="true">·</span>
-    <a href="https://earthquake.usgs.gov/monitoring/operations/stations/IU/MAJO/"
-       title="{self.t('Matsushiro, Japan · Vertical component', '日本松代台站 · 竖直分量')} · 2025-07-29 23:23 – 07-30 00:12 UTC · 300×">IU.MAJO.00.BHZ</a>
-  </div>
+  <div class="trace-credit">{credits}</div>
   <button class="trace-toggle" type="button" hidden
           data-pause="{self.t('Pause seismic waveform', '暂停地震波动画')}"
           data-play="{self.t('Play seismic waveform', '播放地震波动画')}">{icon('pause')}{icon('play')}</button>

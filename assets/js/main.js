@@ -25,16 +25,34 @@ document.addEventListener('keydown', event => {
   }
 });
 
-// Reveal the static station record in time order. Pause at the current sample.
+// The plot's animation is the only clock for both the record and its sources.
 function setupWaveform() {
   const trace = document.querySelector('.trace');
+  const plot = trace.querySelector('.trace-plot');
+  const images = plot.querySelectorAll('img');
+  const credit = document.querySelector('.trace-credit');
+  const sources = credit.querySelectorAll('.trace-source');
   const button = document.querySelector('.trace-toggle');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
   let paused = motion.matches;
   let visible = true;
 
+  plot.addEventListener('animationiteration', event => {
+    if (event.animationName !== 'draw-record') return;
+    // Keep the current pair if the next records haven't loaded yet.
+    for (let step = 1; step < images.length; step++) {
+      const next = (current + step) % images.length;
+      if (!images[next].complete || !images[next].naturalWidth) continue;
+      images[current].hidden = sources[current].hidden = true;
+      images[next].hidden = sources[next].hidden = false;
+      current = next;
+      break;
+    }
+  });
+
   function updateMotion() {
-    const running = visible && !document.hidden && !paused;
+    const running = visible && !document.hidden && !paused && !credit.contains(document.activeElement);
     if (running) trace.classList.add('replay');
     trace.classList.toggle('running', running);
     button.classList.toggle('paused', paused);
@@ -46,6 +64,9 @@ function setupWaveform() {
     paused = !paused;
     updateMotion();
   });
+  // Do not rotate a link away while a keyboard user is reading it.
+  credit.addEventListener('focusin', updateMotion);
+  credit.addEventListener('focusout', updateMotion);
   motion.addEventListener?.('change', () => {
     paused = motion.matches;
     if (paused) trace.classList.remove('replay');

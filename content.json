@@ -13,6 +13,36 @@
     "en": "PhD Student in Geophysics",
     "zh": "地球物理学博士研究生"
   },
+  "waveforms": [
+    {
+      "id": "trace",
+      "event": {"en": "Kamchatka", "zh": "勘察加地震"},
+      "mw": "8.8",
+      "usgs": "at00t06p1k",
+      "station": "MAJO",
+      "site": {"en": "Matsushiro, Japan", "zh": "日本松代台站"},
+      "startUTC": "2025-07-29T23:23:00"
+    },
+    {
+      "id": "trace-venezuela",
+      "event": {"en": "Venezuela", "zh": "委内瑞拉地震"},
+      "mw": "7.5",
+      "usgs": "us6000t7zp",
+      "detail": {"en": "Mw 7.2 foreshock and Mw 7.5 mainshock", "zh": "包含 Mw 7.2 前震和 Mw 7.5 主震"},
+      "station": "SJG",
+      "site": {"en": "San Juan, Puerto Rico", "zh": "波多黎各圣胡安台站"},
+      "startUTC": "2026-06-24T22:03:00"
+    },
+    {
+      "id": "trace-baqing",
+      "event": {"en": "Baqing, Tibet", "zh": "西藏巴青地震"},
+      "mw": "7.0",
+      "usgs": "us6000u43g",
+      "station": "MAKZ",
+      "site": {"en": "Makanchi, Kazakhstan", "zh": "哈萨克斯坦马坎奇台站"},
+      "startUTC": "2026-10-22T14:32:00"
+    }
+  ],
   "institutions": {
     "sustech": {
       "name": {
