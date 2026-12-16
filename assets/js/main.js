@@ -40,6 +40,74 @@ if (document.body.classList.contains('homepage')) {
   let active = -1;
   let scheduled = false;
 
+  const output = document.getElementById('publications');
+  const tabs = Array.from(output.querySelectorAll('.output-tabs a'));
+  const lists = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  const papers = Array.from(lists[0].querySelectorAll('.paper'));
+  const tools = output.querySelector('.tools');
+  const filter = document.getElementById('role-filter');
+  const sort = document.getElementById('paper-sort');
+  const note = output.querySelector('.results-note');
+  let selected = 0;
+
+  function arrangePapers() {
+    const role = filter.value;
+    const order = sort.value;
+    const priority = order === 'first' || order === 'corresponding';
+    const matches = paper => role === 'all' || paper.dataset[role] === '1';
+    const sorted = papers.slice().sort((a, b) => {
+      const rank = priority ? b.dataset[order] - a.dataset[order] : 0;
+      return rank || (order === 'oldest' ? 1 : -1) * (a.dataset.date - b.dataset.date);
+    });
+    for (const paper of sorted) paper.hidden = !matches(paper);
+    lists[0].append(...sorted);
+    const shown = sorted.filter(matches);
+    const empty = !shown.length;
+    const fallback = !empty && priority && !shown.some(paper => paper.dataset[order] === '1');
+    note.hidden = selected !== 0 || !(empty || fallback);
+    note.children[0].hidden = !empty;
+    note.children[1].hidden = !fallback;
+  }
+
+  filter.addEventListener('change', arrangePapers);
+  sort.addEventListener('change', arrangePapers);
+  note.querySelector('button').addEventListener('click', () => {
+    filter.value = 'all';
+    sort.value = 'newest';
+    arrangePapers();
+    filter.focus({ preventScroll: true });
+  });
+
+  // Keep native anchor navigation and browser history for each research output.
+  function showOutput(hash) {
+    const target = document.getElementById(hash.slice(1));
+    const index = tabs.findIndex((tab, i) => tab.hash === hash || lists[i].contains(target));
+    if (index < 0) return;
+    selected = index;
+    tabs.forEach((tab, i) => {
+      lists[i].hidden = i !== index;
+      if (i === index) tab.setAttribute('aria-current', 'location');
+      else tab.removeAttribute('aria-current');
+    });
+    tools.hidden = index !== 0;
+    if (target?.classList.contains('paper') && target.hidden) filter.value = 'all';
+    arrangePapers();
+    update();
+  }
+
+  showOutput('#publications');
+  showOutput(location.hash);
+  document.addEventListener('click', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const link = event.target.closest('a[href^="#"]');
+    if (link) showOutput(link.hash);
+  });
+  window.addEventListener('hashchange', () => {
+    showOutput(location.hash);
+    const item = document.getElementById(location.hash.slice(1));
+    if (item?.matches('.paper, .project')) item.scrollIntoView();
+  });
+
   function selectSection() {
     scheduled = false;
     const limit = Math.max(100, window.innerHeight * 0.2);
@@ -56,8 +124,10 @@ if (document.body.classList.contains('homepage')) {
       links[active]?.removeAttribute('aria-current');
       active = index;
       links[index].setAttribute('aria-current', 'location');
-      language.href = otherPage + (index ? links[index].hash : '');
     }
+    const fragment = sections[index] === output ? tabs[selected].hash : links[index].hash;
+    const href = otherPage + (index ? fragment : '');
+    if (language.getAttribute('href') !== href) language.href = href;
   }
 
   function update() {

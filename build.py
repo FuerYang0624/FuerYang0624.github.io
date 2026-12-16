@@ -1,5 +1,6 @@
 """Regenerate the static site and a clean upload archive. Python 3.9+, no packages."""
 import calendar
+import hashlib
 import json
 import math
 import random
@@ -50,6 +51,9 @@ ICONS = {
     'mail': '<rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/>',
     'scholar': '<path d="m1 8.5 11-6 11 6-11 6z" fill="currentColor"/><path d="M5 12v5c4 3.5 10 3.5 14 0v-5M22 9v7"/>',
     'orcid': '<circle cx="12" cy="12" r="11" fill="currentColor" stroke="none"/><g stroke="white" stroke-width="1.65"><path d="M7.3 10v6.8M10.5 8v8.8h2.8a4.4 4.4 0 0 0 0-8.8z"/><circle cx="7.3" cy="7.4" r=".4"/></g>',
+    'bilibili': '<rect x="2" y="6" width="20" height="15" rx="4" stroke-width="2.2"/><path d="m7 2 4 4m6-4-4 4M8 12v3m8-3v3" stroke-width="2.4"/>',
+    'filter': '<path d="M3 5h18M6 12h12m-9 7h6"/>',
+    'sort': '<path d="M6 4v16m-3-3 3 3 3-3M11 5h10m-10 6h7m-7 6h4"/>',
     'arrow': '<path d="M4 12h16m-7-7 7 7-7 7"/>',
     'out': '<path d="M5 19 19 5M6 5h13v13"/>',
     'up': '<path d="M12 20V4m-7 7 7-7 7 7"/>',
@@ -58,6 +62,12 @@ ICONS = {
     'menu': '<path d="M2 5h20M2 12h20M2 19h20"/>',
     'close': '<path d="M5 5l14 14M19 5 5 19"/>',
 }
+
+
+def asset(path):
+    # A changed stylesheet, script or plot must also refresh for returning visitors.
+    fingerprint = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:10]
+    return f'{path}?v={fingerprint}'
 
 
 def icon(name):
@@ -79,6 +89,14 @@ def bibtex(p):
     return '@article{' + valid_id(p) + ',\n' + ',\n'.join(rows) + '\n}'
 
 
+def author_roles(p):
+    return p.get('firstAuthor', p['authors'][0] == data['name']['en']), p.get('corresponding', False)
+
+
+def paper_date(p):
+    return int(p['year']) * 100 + int(p.get('month', 0))
+
+
 class Page:
     def __init__(self, lang):
         self.lang = lang
@@ -89,7 +107,7 @@ class Page:
         self.scholar = escape(data['scholar'] + self.t('&hl=en', '&hl=zh-CN'))
         self.nav = {
             'home': self.t('Home', '首页'), 'research': self.t('Research', '研究方向'),
-            'publications': self.t('Publications', '发表论文'), 'experience': self.t('Experience', '学术经历'),
+            'publications': self.t('Publications &amp; Projects', '科研成果'), 'experience': self.t('Experience', '学术经历'),
             'news': self.t('News', '动态'), 'contact': self.t('Contact', '联系')
         }
 
@@ -106,7 +124,7 @@ class Page:
 <a class="skip" href="#main">{self.t('Skip to content', '跳至正文')}</a>
 <header class="bar">
   <div class="shell headinner">
-    <a class="brand" href="#home"><img src="assets/images/mark.svg" width="52" height="40" alt="">{self.name}</a>
+    <a class="brand" href="#home"><img src="{asset('assets/images/mark.svg')}" width="52" height="40" alt="">{self.name}</a>
     <nav id="nav" aria-label="{self.t('Main navigation', '主导航')}">{links}</nav>
     <a class="language" href="{self.other}" lang="{self.t('zh-CN','en')}" hreflang="{self.t('zh-CN','en')}">{icon('language')}{self.t('中文', 'English')}</a>
     <button class="menu-toggle" aria-label="{self.t('Toggle menu', '切换菜单')}" aria-controls="nav" aria-expanded="false">{icon('menu')}{icon('close')}</button>
@@ -120,20 +138,25 @@ class Page:
         return f'<h1>{self.name} <span lang="{self.t("zh-CN","en")}">{escape(data["name"][self.t("zh", "en")])}</span></h1>'
 
     def hero(self):
-        email = f'<a class="primary" href="mailto:{self.field("email")}">{icon("mail")}{self.t("Email", "邮件")}</a>' if data['email'] else ''
+        email = f'<a class="primary" href="mailto:{self.field("email")}" title="{self.field("email")}">{icon("mail")}{self.t("Email", "邮件")}</a>' if data['email'] else ''
         return f'''
 <section id="home" class="hero">
   <div class="landscape" aria-hidden="true"><img class="range" src="assets/images/range.webp" fetchpriority="high" alt=""><img class="trace" src="assets/images/trace.svg" alt=""></div>
   <div class="shell">
     <div class="intro">
-      {self.identity()}
-      <p class="role">{self.field('role')}</p>
+      <div class="identity">
+        <div class="headshot"><img class="portrait" src="{asset('assets/images/fuer-yang.webp')}" width="128" height="128" alt="{self.name}" fetchpriority="high"></div>
+        <div>{self.identity()}
+          <p class="role">{self.field('role')}</p>
+        </div>
+      </div>
       <p class="affiliation">{self.field('department')}<br>{self.field('university')}</p>
       <p class="bio">{self.field('intro')}</p>
       <div class="actions">
         {email}
         <a href="{self.scholar}">{icon('scholar')}{self.t('Google Scholar','谷歌学术')}</a>
         <a href="{self.field('orcid')}" aria-label="ORCID" title="ORCID">{icon('orcid')}ORCID</a>
+        <a href="{self.field('bilibili')}">{icon('bilibili')}{self.t('Bilibili','哔哩哔哩')}</a>
       </div>
     </div>
   </div>
@@ -144,8 +167,9 @@ class Page:
         for r in data['research']:
             key = valid_id(r)
             field = lambda k: self.field(k, r)
-            files.add(f'assets/images/{key}-{self.lang}.svg')
-            image = f'<img src="assets/images/{key}-{self.lang}.svg" width="480" height="218" alt="{field("alt")}">'
+            plot = f'assets/images/{key}-{self.lang}.svg'
+            files.add(plot)
+            image = f'<img src="{asset(plot)}" width="480" height="218" alt="{field("alt")}">'
             cards.append(f'''
     <article><a class="card" href="#{key}">
       <div class="art">{image}</div>
@@ -177,28 +201,85 @@ class Page:
         issue = '(' + f('issue') + ')' if p.get('issue') else ''
         url = 'https://doi.org/' + f('doi')
         edu = f'<a href="{f("feature")}">{self.t("University feature", "中大报道")}{icon("out")}</a>' if p.get('feature') else ''
-        label = self.t('Summary', '中文导读')
-        actions = f'''
-        <div class="paper-links">
-          <details><summary>{label}{icon('down')}</summary><p>{f("summary")}</p></details>
-          <a href="{url}" aria-label="DOI {f("doi")}">DOI{icon("out")}</a>
-          <a download="{f("id")}.bib" href="citations/{f("id")}.bib" data-bib="{escape(bibtex(p))}">BibTeX{icon("download")}</a>{edu}
-        </div>'''
+        first, corresponding = author_roles(p)
+        badges = ''
+        if first:
+            badges += f'<span class="byline">{self.t("First author", "第一作者")}</span>'
+        if corresponding:
+            badges += f'<span class="byline">{self.t("Corresponding", "通讯作者")}</span>'
         return f'''
-    <article class="paper" id="{f("id")}">
-      <div class="year">{f('year')}</div>
+    <article class="paper" id="{f("id")}" data-date="{paper_date(p)}" data-first="{int(first)}" data-corresponding="{int(corresponding)}">
+      <div class="year">{f('year')}{badges}</div>
       <div class="citation">
         <h3 lang="en"><a href="{url}">{f("title")}</a></h3>
         <p lang="en" class="authors">{authors}</p>
-        <p lang="en"><em>{f("journal")}</em> {f("volume")}{issue}, {f("pages")}</p>{actions}
+        <div class="paper-links">
+          <p lang="en" class="journal"><em>{f("journal")}</em> {f("volume")}{issue}, {f("pages")}</p>
+          <details><summary>{self.t('Summary', '中文导读')}{icon('down')}</summary><p>{f("summary")}</p></details>
+          <a href="{url}" aria-label="DOI {f("doi")}">DOI{icon("out")}</a>
+          <a download="{f("id")}.bib" href="citations/{f("id")}.bib" data-bib="{escape(bibtex(p))}">BibTeX{icon("download")}</a>{edu}
+        </div>
+      </div>
+    </article>'''
+
+    def project(self, item):
+        f = lambda k: self.field(k, item)
+        links = []
+        for link in item.get('links', []):
+            arrow = icon('arrow' if link['url'].startswith('#') else 'out')
+            links.append(f'<a href="{self.field("url", link)}">{self.field("label", link)}{arrow}</a>')
+        return f'''
+    <article class="project" id="{f("id")}">
+      <span class="status">{f("status")}</span>
+      <div class="citation">
+        <h3>{f("title")}</h3>
+        <p>{f("description")}</p>
+        <div class="paper-links">{"".join(links)}</div>
       </div>
     </article>'''
 
     def publications(self):
-        link = f'<a class="inline" href="{self.scholar}">Google Scholar {icon("out")}</a>'
-        title = self.title(self.nav['publications'], link)
-        papers = ''.join(self.publication(p) for p in data['publications'])
-        return f'<section class="block shell" id="publications">{title}{papers}</section>'
+        papers = sorted(data['publications'], key=paper_date, reverse=True)
+        first = sum(author_roles(p)[0] for p in papers)
+        corresponding = sum(author_roles(p)[1] for p in papers)
+        groups = [('publications', self.t('Publications', '论文'), papers),
+                  ('projects', self.t('Projects', '项目'), data.get('projects', [])),
+                  ('patents', self.t('Patents', '专利'), data.get('patents', []))]
+        tabs, panels = [], []
+        for key, label, items in groups:
+            if key != 'publications':
+                if not items:
+                    continue
+                panels.append(f'<span class="output-anchor" id="{key}"></span>')
+            tabs.append(f'<a id="{key}-label" href="#{key}" aria-controls="{key}-list">{label}<span>{len(items)}</span></a>')
+            render = self.publication if key == 'publications' else self.project
+            title = '' if key == 'publications' else f'<noscript><h2>{label}</h2></noscript>'
+            panels.append(f'<div class="output-list" id="{key}-list" aria-labelledby="{key}-label" role="region">{title}{"".join(map(render, items))}</div>')
+        return f'''
+<section class="block shell" id="publications">
+  <div class="output-head">
+    <h2 class="output-tabs">{"".join(tabs)}</h2>
+    <div class="tools" hidden>
+      <label>{icon("filter")}<select id="role-filter" aria-label="{self.t('Filter by author role', '按作者身份筛选')}">
+        <option value="all">{self.t("All roles", "全部署名")}</option>
+        <option value="first">{self.t("First author", "第一作者")} ({first})</option>
+        <option value="corresponding">{self.t("Corresponding", "通讯作者")} ({corresponding})</option>
+      </select>{icon("down")}</label>
+      <label>{icon("sort")}<select id="paper-sort" aria-label="{self.t('Sort publications', '论文排序')}">
+        <option value="newest">{self.t("Newest first", "年份从新到旧")}</option>
+        <option value="oldest">{self.t("Oldest first", "年份从旧到新")}</option>
+        <option value="first">{self.t("First author ↑", "一作优先")}</option>
+        <option value="corresponding">{self.t("Corresponding ↑", "通讯优先")}</option>
+      </select>{icon("down")}</label>
+    </div>
+  </div>
+  <div class="results-note" role="status" hidden>
+    <span hidden>{self.t("No publications match this author role.", "目前没有符合该署名条件的论文。")}</span>
+    <span hidden>{self.t("No matching authorship in this selection. Sorted by date.", "当前列表中没有这类署名，已按年份从新到旧排列。")}</span>
+    <button type="button">{self.t("Reset", "恢复默认")}</button>
+  </div>
+  {"".join(panels)}
+</section>'''
 
     def experience(self):
         items = []
@@ -238,14 +319,16 @@ class Page:
 
     def contact_links(self):
         email = f'<a href="mailto:{self.field("email")}">{icon("mail")}{self.field("email")}</a>' if data['email'] else ''
-        links = [('Google Scholar', self.scholar), ('ORCID', self.field('orcid')), ('GitHub', self.field('github'))]
+        if data.get('personalEmail'):
+            email += f'<a class="secondary" href="mailto:{self.field("personalEmail")}">{self.t("Personal", "个人邮箱")} · {self.field("personalEmail")}</a>'
+        links = [('Google Scholar', self.scholar), ('ORCID', self.field('orcid')),
+                 (self.t('Bilibili', '哔哩哔哩'), self.field('bilibili')), ('GitHub', self.field('github'))]
         return '<div class="links">' + email + ''.join(f'<a href="{url}">{name}{icon("out")}</a>' for name, url in links) + '</div>'
 
     def contact(self):
         return f'''
 <section id="contact">
   <div class="shell contact-inner">
-    <img class="portrait" src="assets/images/fuer-yang.webp" width="120" height="120" alt="{self.name}">
     <div><h2>{self.nav["contact"]}</h2>
       <p>{self.field("department")} · {self.field("university")} · {self.field("location")}</p>
       {self.contact_links()}
@@ -261,7 +344,7 @@ class Page:
             '@context': 'https://schema.org', '@type': 'Person', 'name': data['name'][self.lang],
             'alternateName': data['name'][alt[:2]], 'jobTitle': data['role'][self.lang],
             'affiliation': {'@type': 'CollegeOrUniversity', 'name': data['university'][self.lang]},
-            'sameAs': [data[k] for k in ['scholar', 'orcid', 'github']],
+            'email': data['email'], 'sameAs': [data[k] for k in ['scholar', 'orcid', 'bilibili', 'github']],
             'knowsAbout': [item['title'][self.lang] for item in data['research']]
         }
         body = self.hero() + self.research() + self.publications() + self.experience() + self.news() + self.contact()
@@ -274,13 +357,13 @@ class Page:
   <title>{self.name} | {title}</title>
   <meta name="description" content="{self.name} · {self.field('role')} · {self.field('university')}. {self.field('intro')}">
   <meta name="theme-color" content="#ffffff">
-  <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg">
+  <link rel="icon" type="image/svg+xml" href="{asset('assets/images/mark.svg')}">
   <link rel="alternate" hreflang="{lang}" href="{self.path}">
   <link rel="alternate" hreflang="{alt}" href="{self.other}">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="{asset('assets/css/styles.css')}">
   <script type="application/ld+json">{json.dumps(person, ensure_ascii=False).replace('<', '&lt;')}</script>
-  <script defer src="assets/js/main.js"></script>
-  <noscript><style>.menu-toggle{{display:none}}@media(max-width:900px){{.bar{{position:static}}.headinner{{height:auto;flex-wrap:wrap;padding:12px 0}}#nav{{display:flex;flex-wrap:wrap;position:static;order:3;padding:0;box-shadow:none;gap:0 14px}}}}</style></noscript>
+  <script defer src="{asset('assets/js/main.js')}"></script>
+  <noscript><style>.menu-toggle{{display:none}}.output-anchor{{position:static;display:block}}.output-list h2{{padding-top:32px}}@media(max-width:980px){{.bar{{position:static}}.headinner{{height:auto;flex-wrap:wrap;padding:12px 0}}#nav{{display:flex;flex-wrap:wrap;position:static;order:3;padding:0;box-shadow:none;gap:0 14px}}}}</style></noscript>
 </head>
 <body class="homepage" id="top">
 {self.header()}
@@ -295,15 +378,23 @@ class Page:
 
 
 def main():
-    keys = [valid_id(o) for o in data['research'] + data['publications']]
+    records = data.get('projects', []) + data.get('patents', [])
+    keys = [valid_id(o) for o in data['research'] + data['publications'] + records]
+    keys.extend(Page('en').nav)
+    keys.extend(key for key in ('projects', 'patents') if data.get(key))
     if len(keys) != len(set(keys)):
         raise ValueError('Duplicate id in content.json')
-    targets = {valid_id(o) for o in data['research']} | set(Page('en').nav) | set(keys)
-    for news in data['news']:
-        link = news.get('link', '')
+    targets = set(keys)
+    links = [news.get('link', '') for news in data['news']]
+    links.extend(link['url'] for item in records for link in item.get('links', []))
+    for link in links:
         if link and not (link.startswith('https://') or (link.startswith('#') and link[1:] in targets)):
-            raise ValueError('请检查动态中的链接 ' + link)
+            raise ValueError('请检查站内或外部链接 ' + link)
     for paper in data['publications']:
+        if 'month' in paper and not 1 <= int(paper['month']) <= 12:
+            raise ValueError('请检查论文发表月份 ' + paper['id'])
+        if not all(isinstance(role, bool) for role in author_roles(paper)):
+            raise ValueError('论文署名标记应为 true 或 false ' + paper['id'])
         if not paper['doi'].startswith('10.') or '/' not in paper['doi']:
             raise ValueError('请填写 DOI 编号 ' + paper['id'])
     pages = [Page(lang) for lang in ('en', 'zh')]

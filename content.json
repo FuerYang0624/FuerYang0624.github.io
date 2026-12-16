@@ -3,9 +3,11 @@
     "en": "Fuer Yang",
     "zh": "杨俯尔"
   },
-  "email": "yangfe0624@gmail.com",
+  "email": "12631189@mail.sustech.edu.cn",
+  "personalEmail": "yangfe0624@gmail.com",
   "scholar": "https://scholar.google.com/citations?user=FidaXbUAAAAJ",
   "orcid": "https://orcid.org/0009-0005-2289-1523",
+  "bilibili": "https://space.bilibili.com/435787862",
   "github": "https://github.com/FuerYang0624",
   "role": {
     "en": "PhD Student in Geophysics",
@@ -177,7 +179,9 @@
       "summary": {
         "en": "Five river terraces along the Tongziba River preserve folding beyond the fault scarp. Restoring the two highest terraces gives shortening rates of about 1.9 mm per year. Measurements at the scarp alone miss part of that deformation.",
         "zh": "童子坝河五级阶地记录了断层陡坎以外的褶皱变形。恢复两级高阶地的剖面后，我们估算的缩短速率均约为每年 1.9 毫米。只测量断层陡坎会遗漏部分变形。"
-      }
+      },
+      "month": 5,
+      "corresponding": false
     },
     {
       "id": "Yang2026Bogda",
@@ -199,7 +203,9 @@
       "summary": {
         "en": "We compared 61 drainage basins in the Bogda Mountains. River gradients and breaks in channel profiles record differences in the activity of three boundary faults and help identify distinct phases of uplift.",
         "zh": "通过对比博格达山 61 个流域的河道坡度和河流纵剖面裂点，我们分析了三条边界断裂的活动差异，并据此讨论山体的阶段性隆升。"
-      }
+      },
+      "month": 4,
+      "corresponding": false
     },
     {
       "id": "Han2025Kumysh",
@@ -222,7 +228,9 @@
       "summary": {
         "en": "Satellite stereo images and drone surveys reveal a surface rupture roughly 25 km long on the Kumysh thrust fault. We mapped five segments and measured vertical offsets at 120 locations.",
         "zh": "利用卫星立体影像与无人机摄影测量，我们沿东天山库米什逆断裂识别出约 25 千米长的地表破裂，划分了五个次级段，并测量了 120 处垂直位移。"
-      }
+      },
+      "month": 11,
+      "corresponding": false
     },
     {
       "id": "Guo2025Qilian",
@@ -246,9 +254,117 @@
       "summary": {
         "en": "We compared channel steepness, slope and relief across 212 sub-basins of the Dongda River. Their spatial patterns suggest that late Cenozoic uplift varied across the northern Qilian Shan.",
         "zh": "我们比较了东大河流域 212 个子流域的河道陡峭度、坡度与起伏度，分析北祁连山晚新生代构造隆升的空间差异。"
-      }
+      },
+      "month": 6,
+      "corresponding": false
     }
   ],
+  "projects": [
+    {
+      "id": "kamchatka",
+      "status": {
+        "en": "Ongoing",
+        "zh": "在研"
+      },
+      "title": {
+        "en": "The 2025 Kamchatka earthquake and tsunami",
+        "zh": "2025 年勘察加地震与海啸"
+      },
+      "description": {
+        "en": "I compare tsunami simulations with SWOT sea surface heights and DART pressure records to test how well they resolve shallow slip near the trench.",
+        "zh": "比较海啸模拟结果、SWOT 海面高度与 DART 深海压力记录，检验这些观测对海沟附近浅部滑动的约束。"
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Tsunami observations",
+            "zh": "海啸观测"
+          },
+          "url": "#tsunami"
+        }
+      ]
+    },
+    {
+      "id": "venezuela",
+      "status": {
+        "en": "Ongoing",
+        "zh": "在研"
+      },
+      "title": {
+        "en": "Rupture across fault segments in northern Venezuela",
+        "zh": "委内瑞拉北部断层的跨段破裂"
+      },
+      "description": {
+        "en": "I use radar, GNSS and teleseismic data to trace how rupture spread along the fault. In earthquake cycle simulations, I test whether stress left by past earthquakes helps a rupture cross segment boundaries.",
+        "zh": "利用雷达、GNSS 和远震观测重建断层滑动的先后顺序，结合地震周期模拟分析前次破裂留下的应力对跨段破裂的影响。"
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Cycle simulations",
+            "zh": "地震周期模拟"
+          },
+          "url": "#cycle"
+        }
+      ]
+    },
+    {
+      "id": "baqing",
+      "status": {
+        "en": "Ongoing",
+        "zh": "在研"
+      },
+      "title": {
+        "en": "Fault geometry beneath Baqing, Tibet",
+        "zh": "西藏巴青地震的发震断层几何"
+      },
+      "description": {
+        "en": "I use field measurements and NISAR observations from ascending and descending orbits to test how the dip of the fault changes with depth.",
+        "zh": "将野外测量和 NISAR 升降轨形变观测结合起来，检验断层倾角随深度变化的可能性。"
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Fault inversion",
+            "zh": "断层反演"
+          },
+          "url": "#rupture"
+        }
+      ]
+    },
+    {
+      "id": "qilian",
+      "status": {
+        "en": "Published",
+        "zh": "已发表"
+      },
+      "title": {
+        "en": "Active faults and seismic hazards in the northern Qilian Shan",
+        "zh": "祁连山北缘活动断裂与地震灾害"
+      },
+      "description": {
+        "en": "As part of the Second Tibetan Plateau Scientific Expedition and Research program, I used folded river terraces to estimate shortening across the Minle–Damaying fault.",
+        "zh": "参与第二次青藏高原综合科学考察研究“活动断裂与地震灾害”专题，利用河流阶地的褶皱变形估算民乐—大马营断裂的缩短速率。"
+      },
+      "links": [
+        {
+          "label": {
+            "en": "GSA Bulletin paper",
+            "zh": "研究论文"
+          },
+          "url": "#Yang2026Minle"
+        },
+        {
+          "label": {
+            "en": "University feature",
+            "zh": "中大报道"
+          },
+          "url": "https://gs.sysu.edu.cn/article/2392"
+        }
+      ]
+    }
+  ],
+  "patents": [],
   "experience": [
     {
       "period": {
