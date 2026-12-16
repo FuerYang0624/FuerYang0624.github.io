@@ -305,28 +305,30 @@ class Page:
         items = []
         for job in data['experience']:
             f = lambda k: self.field(k, job)
-            citation = ''
-            if job.get('paper'):
-                paper = next(p for p in data['publications'] if p['id'] == job['paper'])
-                citation = f' <a class="study-ref" href="#{valid_id(paper)}">{self.t("Yang et al.", "杨俯尔等")} ({paper["year"]})</a>'
-            labels = [f('position')]
+            unit = ''
             if job.get('unit'):
-                labels.append(self.institution(job['unit']))
+                unit = self.institution(job['unit'])
+            elif job.get('unitName'):
+                unit = f('unitName')
+            person = f('advisor')
             if job.get('group'):
-                labels.append(self.institution(job['group'], True))
-            position = ' <span aria-hidden="true">·</span> '.join(labels)
+                group = data['institutions'][job['group']]
+                person = f'<a href="{self.field("url", group)}" title="{self.field("name", group)}">{person}{icon("out")}</a>'
             items.append(f'''
       <li>
         <span class="period">{f("period")}</span>
         <div class="entry">
           <h3>{self.institution(job["institution"], True)}</h3>
-          <p class="position">{position}</p>
-          <p>{f("text")}{citation}</p>
+          <div class="unit">{unit}</div>
+        </div>
+        <div class="appointment">
+          <div class="position">{f("position")}</div>
+          <div class="advisor"><span>{f("advisorLabel")}</span> {person}</div>
         </div>
       </li>''')
         return f'''
 <section class="block shell" id="experience">
-  {self.title(self.t("Academic Journey", "学术经历"))}
+  {self.title(self.t("Academic Experience", "学术经历"))}
   <ol class="timeline">{"".join(items)}</ol>
 </section>'''
 
@@ -422,7 +424,7 @@ def main():
         url = inst['url']
         links.extend(url.values() if isinstance(url, dict) else [url])
     paper_ids = {paper['id'] for paper in data['publications']}
-    for item in data['experience'] + data.get('projects', []):
+    for item in data.get('projects', []):
         if item.get('paper') and item['paper'] not in paper_ids:
             raise ValueError('关联论文不存在 ' + item['paper'])
         if item.get('programUrl'):

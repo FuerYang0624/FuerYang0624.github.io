@@ -107,19 +107,19 @@
         "zh": "地震周期模拟"
       },
       "text": {
-        "en": "I simulate how stress changes over successive earthquakes to understand why some ruptures stop at fault segment boundaries and others cross them.",
-        "zh": "有些破裂止于断层分段边界，有些则跨段扩展。我用地震周期模拟研究应力变化在其中的作用。"
+        "en": "In our 3D simulations of northern Venezuela, oblique compression clamps the Boconó fault, and locking on the coastal fault slows the buildup of shear stress on Boconó. One rupture stops at the bend between the faults. After another loading cycle, the next rupture crosses it.",
+        "zh": "在委内瑞拉北部的三维模拟中，斜向挤压使 Boconó 断层更难滑动，沿海断层的震间闭锁又减缓了前者的剪应力积累。一次破裂止于两条断层之间的弯曲段。经过又一个周期的加载，下一次破裂越过了同一弯曲段。"
       }
     },
     {
       "id": "tsunami",
       "title": {
-        "en": "Tsunami modeling and SWOT",
-        "zh": "海啸模拟与 SWOT 卫星测高"
+        "en": "Tsunami modeling and source inversion",
+        "zh": "海啸模拟与震源反演"
       },
       "text": {
-        "en": "For the 2025 Kamchatka tsunami, I compare simulated waves with SWOT sea surface heights and DART pressure records to constrain shallow slip near the trench.",
-        "zh": "以 2025 年勘察加海啸为例，我将模拟结果与 SWOT 海面高度和 DART 深海压力记录对比，约束海沟附近的浅部滑动。"
+        "en": "I simulate the generation and propagation of the 2025 Kamchatka tsunami. My goal is to incorporate both DART bottom-pressure records and SWOT sea surface heights into finite-fault inversions to better resolve shallow slip near the trench.",
+        "zh": "我用正演模拟研究 2025 年勘察加地震海啸的产生与传播。下一步，我希望将 DART 海底压力记录和 SWOT 海面高度观测共同纳入有限断层震源反演，更好地约束海沟附近的浅部滑动。"
       }
     },
     {
@@ -335,84 +335,107 @@
     {
       "period": {
         "en": "Sep 2026 – Present",
-        "zh": "2026 年 9 月至今"
+        "zh": "2026.09 – 至今"
       },
       "position": {
         "en": "PhD Student in Geophysics",
         "zh": "地球物理学博士研究生"
       },
-      "text": {
-        "en": "My doctoral advisor is Prof. Kejie Chen.",
-        "zh": "导师为陈克杰老师。"
-      },
       "institution": "sustech",
       "unit": "ess",
-      "group": "chen"
+      "group": "chen",
+      "advisorLabel": {
+        "en": "Advisor",
+        "zh": "导师"
+      },
+      "advisor": {
+        "en": "Kejie Chen",
+        "zh": "陈克杰"
+      }
     },
     {
       "period": {
         "en": "Oct 2025 – Aug 2026",
-        "zh": "2025 年 10 月至 2026 年 8 月"
+        "zh": "2025.10 – 2026.08"
       },
       "position": {
         "en": "Visiting Scholar",
         "zh": "访问学者"
       },
-      "text": {
-        "en": "I began working with geodetic observations and seismic waveforms in Shenzhen.",
-        "zh": "在深圳访问期间，我开始接触大地测量和地震波形分析。"
-      },
       "institution": "sustech",
       "unit": "ess",
-      "group": "chen"
+      "group": "chen",
+      "advisorLabel": {
+        "en": "Host",
+        "zh": "访问导师"
+      },
+      "advisor": {
+        "en": "Kejie Chen",
+        "zh": "陈克杰"
+      }
     },
     {
       "period": {
         "en": "Through Oct 2025",
-        "zh": "至 2025 年 10 月"
+        "zh": "至 2025.10"
       },
       "position": {
+        "en": "Research collaboration",
+        "zh": "科研合作"
+      },
+      "institution": "cars",
+      "advisorLabel": {
+        "en": "Collaborator",
+        "zh": "合作者"
+      },
+      "advisor": {
+        "en": "Lei Duan",
+        "zh": "段磊"
+      },
+      "unitName": {
         "en": "Disaster Prevention Division · Beijing",
         "zh": "防灾事业部 · 北京"
-      },
-      "text": {
-        "en": "I worked with Lei Duan on deep learning methods for landslide research.",
-        "zh": "与段磊师兄一起，探索深度学习方法在滑坡研究中的应用。"
-      },
-      "institution": "cars"
+      }
     },
     {
       "period": {
         "en": "Sep 2022 – Jun 2025",
-        "zh": "2022 年 9 月至 2025 年 6 月"
+        "zh": "2022.09 – 2025.06"
       },
       "position": {
-        "en": "MSc in Geology · Active Tectonics",
-        "zh": "地质学硕士 · 活动构造"
-      },
-      "text": {
-        "en": "With Prof. Wenjun Zheng and Assoc. Prof. Dongli Zhang, I studied how folding along the Minle–Damaying fault deformed five river terraces in the northern Qilian Shan.",
-        "zh": "在郑文俊教授和张冬丽副教授指导下，我研究了祁连山北缘民乐—大马营断裂沿线童子坝河五级阶地的褶皱变形。"
+        "en": "MSc in Geology",
+        "zh": "地质学硕士"
       },
       "institution": "sysu",
       "unit": "sees",
-      "paper": "Yang2026Minle"
+      "advisorLabel": {
+        "en": "Advisors",
+        "zh": "导师"
+      },
+      "advisor": {
+        "en": "Wenjun Zheng and Dongli Zhang",
+        "zh": "郑文俊、张冬丽"
+      }
     },
     {
       "period": {
         "en": "Sep 2018 – Jun 2022",
-        "zh": "2018 年 9 月至 2022 年 6 月"
+        "zh": "2018.09 – 2022.06"
       },
       "position": {
         "en": "BSc in Geology",
         "zh": "地质学学士"
       },
-      "text": {
-        "en": "I trained in field geology and geological mapping. Prof. Yuxin Fan introduced me to sampling for low-temperature thermochronology.",
-        "zh": "我学习了野外地质调查与填图，并跟随范育新教授了解低温热年代学的野外采样。"
-      },
       "institution": "lzu",
-      "unit": "geology"
+      "unit": "geology",
+      "advisorLabel": {
+        "en": "Advisor",
+        "zh": "导师"
+      },
+      "advisor": {
+        "en": "Yuxin Fan",
+        "zh": "范育新"
+      }
     }
   ]
 }

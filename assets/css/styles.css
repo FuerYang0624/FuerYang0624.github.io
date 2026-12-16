@@ -80,9 +80,9 @@ h1 span{display:inline-block;font-size:.344em;font-weight:500;color:#35516b;marg
 .rule{height:1px;background:linear-gradient(90deg,#b6cfde,#e6edf2);flex:1}
 .inline,.links a,.paper-links{gap:7px;color:var(--accent);font-size:14px;font-weight:570;line-height:1.35}
 .inline:hover,.links a:hover,.paper-links>:is(a,details)>summary:hover,.paper-links a:hover{text-decoration:underline;text-underline-offset:4px}
-.position .institution,.contact-inner p a,.study-ref{text-decoration:underline;text-decoration-color:#96b6cc;text-underline-offset:.23em;text-decoration-thickness:1px}
-.institution:hover,.study-ref:hover,.program a:hover,.grant-meta a:hover{text-decoration:underline;text-underline-offset:.22em}
-.institution .out,.program .icon,.grant-meta .icon{width:.85em;height:.85em;margin-left:.18em;vertical-align:baseline;stroke-width:1.8;color:var(--accent)}
+.contact-inner p a,.advisor a{text-decoration:underline;text-decoration-color:#96b6cc;text-underline-offset:.23em;text-decoration-thickness:1px}
+.institution:hover,.advisor a:hover,.program a:hover,.grant-meta a:hover{text-decoration:underline;text-underline-offset:.22em}
+.institution .out,.advisor .out,.program .icon,.grant-meta .icon{width:.85em;height:.85em;margin-left:.18em;vertical-align:baseline;stroke-width:1.8;color:var(--accent)}
 .affiliation .lab{margin-top:4px;font-size:.9em;color:var(--accent);font-weight:550}
 #research .heading{margin-bottom:5px}
 .interest{display:grid;grid-template-columns:minmax(0,28%) minmax(0,1fr);gap:4%;align-items:baseline;padding:17px 0;scroll-margin-top:12px}
@@ -92,7 +92,6 @@ h1 span{display:inline-block;font-size:.344em;font-weight:500;color:#35516b;marg
 .interest p{font-size:clamp(16px,1.13vw,16.5px);line-height:1.65;letter-spacing:-.006em;text-wrap:balance;color:#283847}
 .interest .field-note{margin-top:5px;color:#425565}
 .interest:target{border-color:#40849e}
-.study-ref{font:550 .9em Inter,system-ui,sans-serif;color:var(--accent);white-space:nowrap}
 html[lang=zh-CN] .interest p{line-height:1.8;letter-spacing:.01em}
 html[lang=zh-CN] .interests .interest h3{font-family:var(--sans);font-size:clamp(17px,1.31vw,20px);line-height:1.45;font-weight:560;letter-spacing:.01em}
 
@@ -156,19 +155,23 @@ html[lang=zh-CN] .grant h3{font:580 clamp(17px,1.4vw,20px)/1.55 Inter,system-ui,
 [hidden]{display:none!important}
 
 /* Appointments, news and contact */
-.timeline{--offset:24%}
-.timeline li{grid-template-columns:var(--offset) 1fr;position:relative}
-.timeline li:not(:last-child):before{content:"";position:absolute;left:var(--offset);top:16px;background:#c1d4e2;width:1px;bottom:-16px}
+#experience .heading{margin-bottom:10px}
+.timeline li{grid-template-columns:minmax(166px,18%) 1.5fr 1fr;gap:2.5%;padding:14px 0}
+.timeline li+li{border-top:1px solid var(--rule)}
+.timeline li:last-child{padding-bottom:0}
 .period,time{color:var(--teal);font-size:15px;font-weight:560;letter-spacing:-.01em}
-.entry{position:relative;padding:0 0 32px 36px}
-.entry:before{content:"";position:absolute;top:10px;left:-5px;width:11px;height:11px;background:white;border-radius:50%;border:2px solid #568b91;box-sizing:border-box}
-.timeline li:first-child .entry:before{background:var(--warm);border-color:var(--warm);box-shadow:0 0 0 5px #fff1e7}
-.timeline li:last-child .entry{padding-bottom:0}
-.entry h3{font-size:23px;line-height:1.32}
-.entry p{max-width:84ch;color:var(--copy);font-size:16px;line-height:1.72}
-.entry .position{margin:5px 0 7px;font-size:14.5px;font-weight:530;color:var(--soft)}
-.entry .position span{margin:0 3px;color:#647989}
-.entry .position .institution{color:var(--accent)}
+.period{font-size:14.5px;line-height:1.45;font-variant-numeric:tabular-nums;white-space:nowrap}
+.entry h3{font-size:clamp(18px,1.38vw,20px);line-height:1.35;font-weight:565;letter-spacing:-.015em;text-wrap:pretty}
+.entry .icon,.advisor .icon{width:.8em;height:.8em}
+.unit,.advisor{font-size:14px;line-height:1.55;margin-top:4px;color:var(--soft)}
+.unit:empty{display:none}
+.unit a{color:var(--accent)}
+.advisor span{color:var(--soft);margin-right:.25em}
+.advisor{color:var(--copy)}
+.advisor a{color:var(--accent)}
+.position{color:var(--ink);font-size:16px;font-weight:550;line-height:1.45;letter-spacing:-.012em}
+html[lang=zh-CN] .entry h3{font-family:var(--sans);font-size:clamp(17px,1.25vw,19px);line-height:1.4;letter-spacing:.01em}
+html[lang=zh-CN] .position{letter-spacing:.01em}
 .news li{grid-template-columns:15% 1fr;border-bottom:1px solid var(--rule);padding:19px 0}
 .news li:first-child{padding-top:0}
 .news li:last-child{border:none}
@@ -189,11 +192,8 @@ footer .shell{padding-block:26px}
 html[lang=zh-CN] h1{letter-spacing:.025em;font-size:clamp(49px,4.65vw,70px)}
 html[lang=zh-CN] h1 span{letter-spacing:-.025em;vertical-align:.04em;font-weight:500;font-size:.46em}
 html[lang=zh-CN] :is(.brand,h2,h3):not([lang=en]){letter-spacing:.015em;font-weight:600}
-html[lang=zh-CN] .entry p{line-height:1.78}
 html[lang=zh-CN] h2{font-family:var(--sans);font-size:clamp(26px,2.05vw,32px);line-height:1.35}
-html[lang=zh-CN] .entry h3{font-family:var(--sans);font-size:clamp(18px,1.4vw,21px)}
 html[lang=zh-CN] .intro{padding-block:clamp(48px,4vw,70px);width:min(53%,600px)}
-html[lang=zh-CN] .period{font-size:14px}
 
 @media screen and (min-width:1700px){
   .range{object-position:50% 22%}
@@ -208,7 +208,6 @@ html[lang=zh-CN] .period{font-size:14px}
   .bio{max-width:29em}
   .landscape:after{background:linear-gradient(96deg,#ffffff 0%,#ffffff 25%,#fffffff7 33%,#ffffffe6 42%,#ffffffb3 49%,#ffffff33 62%,transparent 71%)}
   .range{width:84%;object-position:42% 30%}
-  .timeline{--offset:27%}
 }
 @media screen and (max-width:1030px){
   :root{--wrap:90%}
@@ -225,9 +224,6 @@ html[lang=zh-CN] .period{font-size:14px}
   .actions{gap:8px}
   .actions>a{padding-inline:10px;gap:6px;font-size:13.5px}
   .actions .icon{width:17px;height:17px}
-  .entry p{font-size:15px}
-  .entry{padding-left:26px}
-  .period{font-size:14px}
   .identity{gap:16px}
   h1{font-size:5.4vw}
   .headshot{width:10vw}
@@ -235,6 +231,12 @@ html[lang=zh-CN] .period{font-size:14px}
   .range{width:90%;object-position:18% 30%}
   .trace{width:48%;height:16%}
   .landscape:after{background:linear-gradient(96deg,#ffffff 0%,#ffffff 22%,#fffffff7 33%,#ffffffe6 44%,#ffffffbf 52%,#ffffff33 65%,transparent 76%)}
+}
+@media screen and (max-width:1100px){
+  .period{font-size:13.5px}
+  .unit,.advisor{font-size:13.5px}
+  .position{font-size:15px}
+  .timeline li{grid-template-columns:149px 1.45fr 1fr;gap:2%}
 }
 @media screen and (max-width:980px){
   :root{--bar:66px}
@@ -260,8 +262,13 @@ html[lang=zh-CN] .period{font-size:14px}
   .landscape:after{background:linear-gradient(95deg,#ffffff 0%,#ffffffee 34%,#ffffffe6 50%,#ffffff94 62%,transparent 80%)}
   .trace{width:42%}
   .affiliation{font-size:15px}
-  .timeline{--offset:30%}
-  .entry h3{font-size:20px}
+}
+@media screen and (max-width:900px){
+  .timeline li{grid-template-columns:155px minmax(0,1fr);gap:4px 16px}
+  .period{grid-row:span 2}
+  .appointment{grid-column:2;display:flex;align-items:baseline;gap:3px 16px;flex-wrap:wrap}
+  .position,.advisor{margin:0;font-size:14px}
+  .unit{margin-top:2px}
 }
 @media screen and (max-width:760px){
   :root{--wrap:89%}
@@ -279,9 +286,6 @@ html[lang=zh-CN] .period{font-size:14px}
   .grant-meta>span{flex-basis:100%}
   .grant-meta .grant-paper{flex-basis:100%;margin-top:5px}
   .grant h3{font-size:20px}
-  .entry .position{font-size:14px}
-  .entry .position a{display:inline}
-  .entry .position .institution:last-child:not(:only-of-type){white-space:nowrap}
   .intro,html[lang=zh-CN] .intro{width:100%;padding:36px 0 clamp(225px,48vw,310px)}
   .range{object-position:65% 20%}
   .landscape{inset:auto 0 0;height:clamp(245px,55vw,355px)}
@@ -322,14 +326,6 @@ html[lang=zh-CN] .period{font-size:14px}
   .paper-links .journal{flex-basis:100%;margin:0}
   .paper-links details[open] p{padding:7px 12px}
   .journal em{font-size:14px}
-  .timeline{--offset:5px}
-  .timeline li{display:block;padding-left:28px}
-  .entry{padding-left:0;padding-bottom:27px}
-  .entry:before{display:none}
-  .period{display:block;position:relative;margin-bottom:5px}
-  .period:before{position:absolute;content:"";width:8px;height:8px;border:2px solid #568b91;border-radius:50%;background:white;top:6px;left:-28px}
-  .timeline li:first-child .period:before{background:var(--accent);border-color:var(--accent)}
-  .timeline li:not(:last-child):before{top:12px;bottom:-12px}
   .news li{display:block}
   .news li{padding:14px 0;font-size:15px}
   .news time{display:block;font-size:14px;margin-bottom:5px}
@@ -339,6 +335,16 @@ html[lang=zh-CN] .period{font-size:14px}
   .contact-inner p{font-size:14px}
   .links{gap:14px 20px}
   .links a:has(.mail),.links .secondary{flex-basis:100%}
+}
+@media screen and (max-width:650px){
+  #experience .heading{margin-bottom:4px}
+  .timeline li{display:block;padding:14px 0}
+  .period{display:block;margin-bottom:4px;font-size:13.5px}
+  .entry h3{font-size:18px;text-wrap:balance}
+  .appointment{margin-top:5px;column-gap:14px;row-gap:2px}
+  .unit,.advisor{font-size:13.5px}
+  .position{font-size:14px}
+  .advisor span{margin-right:.12em}
 }
 @media screen and (max-width:535px){
   .actions{display:grid;grid-template-columns:1fr 1.12fr;gap:9px}
