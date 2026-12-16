@@ -84,6 +84,18 @@ def paper_date(p):
     return int(p['year']) * 100 + int(p.get('month', 0))
 
 
+def grant_start(item):
+    # Periods such as 2022–2025 and 2022.01–2025.12 sort by their start.
+    period = item['period']
+    start = re.search(r'(\d{4})(?:[./年-](\d{1,2})(?!\d))?', period['en'] if isinstance(period, dict) else str(period))
+    return int(start[1]) * 100 + int(start[2] or 0) if start else 0
+
+
+def numbered_rows(items, render):
+    # Assign numbers before filtering or sorting in the browser.
+    return [render(item, len(items) - i) for i, item in enumerate(items)]
+
+
 class Page:
     def __init__(self, lang):
         self.lang = lang
@@ -238,7 +250,7 @@ class Page:
   <div class="interests">{"".join(rows)}</div>
 </section>'''
 
-    def publication(self, p):
+    def publication(self, p, number):
         f = lambda k: self.field(k, p)
         # Keep each name and its trailing comma together on narrow screens.
         names = []
@@ -271,8 +283,11 @@ class Page:
             badges += f'<span class="byline">{self.t("Corresponding", "通讯作者")}</span>'
         badges_html = f'<div class="badges">{badges}</div>' if badges else ''
         return f'''
-    <article class="paper" id="{f("id")}" data-date="{paper_date(p)}" data-first="{int(first)}" data-corresponding="{int(corresponding)}">
-      <div class="year"><span class="year-num">{f('year')}{month_html}</span>{badges_html}</div>
+    <article class="paper" id="{f("id")}" aria-label="{self.t('Publication', '论文')} {number:02d}" data-date="{paper_date(p)}" data-first="{int(first)}" data-corresponding="{int(corresponding)}">
+      <div class="year">
+        <span class="output-index" aria-hidden="true">{number:02d}</span>
+        <span class="year-num">{f('year')}{month_html}</span>{badges_html}
+      </div>
       <div class="citation">
         <h3 lang="en"><a href="{url}" {NEW_TAB} title="{doi_label}">{f("title")}</a></h3>
         <p lang="en" class="authors">{authors}</p>
@@ -289,7 +304,7 @@ class Page:
       </div>
     </article>'''
 
-    def project(self, item):
+    def project(self, item, number):
         f = lambda k: self.field(k, item)
         program = f('program')
         if item.get('programUrl'):
@@ -299,10 +314,10 @@ class Page:
             paper = next(p for p in data['publications'] if p['id'] == item['paper'])
             paper_actions = f'<div class="grant-actions"><a class="chip grant-paper" href="#{valid_id(paper)}"><span>{self.t("Related paper", "相关论文")} · <em>{self.field("journal", paper)}</em></span>{icon("arrow")}</a></div>'
         return f'''
-    <article class="project grant" id="{valid_id(item)}">
+    <article class="project grant" id="{valid_id(item)}" aria-label="{self.t('Grant', '基金项目')} {number:02d}">
       <div class="grant-dates">
-        <span>{self.t("Grant period", "项目周期")}</span>
-        <strong>{f("period")}</strong>
+        <span class="output-index" aria-hidden="true">{number:02d}</span>
+        <strong title="{self.t("Grant period", "项目周期")}">{f("period")}</strong>
         <span class="grant-number">{self.t("No.", "编号")} {f("number")}</span>
       </div>
       <div class="citation">
@@ -335,21 +350,21 @@ class Page:
 
     def publications(self):
         papers = sorted(data['publications'], key=paper_date, reverse=True)
+        grants = sorted(data.get('projects', []), key=grant_start, reverse=True)
         first = sum(author_roles(p)[0] for p in papers)
         corresponding = sum(author_roles(p)[1] for p in papers)
-        groups = [('publications', self.t('Publications', '论文'), papers),
-                  ('projects', self.t('Grants', '基金项目'), data.get('projects', [])),
-                  ('patents', self.t('Patents', '专利'), data.get('patents', []))]
+        groups = [('publications', self.t('Publications', '论文'), numbered_rows(papers, self.publication)),
+                  ('projects', self.t('Grants', '基金项目'), numbered_rows(grants, self.project)),
+                  ('patents', self.t('Patents', '专利'), [self.patent(p) for p in data.get('patents', [])])]
         tabs, panels = [], []
-        for key, label, items in groups:
+        for key, label, rows in groups:
             if key != 'publications':
-                if not items:
+                if not rows:
                     continue
                 panels.append(f'<span class="output-anchor" id="{key}"></span>')
-            tabs.append(f'<a id="{key}-label" href="#{key}" aria-controls="{key}-list"><span class="tab-name">{label}</span> <span class="tab-count">{len(items)}</span></a>')
-            render = {'publications': self.publication, 'projects': self.project, 'patents': self.patent}[key]
+            tabs.append(f'<a id="{key}-label" href="#{key}" aria-controls="{key}-list"><span class="tab-name">{label}</span> <span class="tab-count">{len(rows)}</span></a>')
             title = '' if key == 'publications' else f'<noscript><h2>{label}</h2></noscript>'
-            panels.append(f'<div class="output-list" id="{key}-list" aria-labelledby="{key}-label" role="region">{title}{"".join(map(render, items))}</div>')
+            panels.append(f'<div class="output-list" id="{key}-list" aria-labelledby="{key}-label" role="region">{title}{"".join(rows)}</div>')
         return f'''
 <section class="block shell" id="publications">
   <div class="output-head">

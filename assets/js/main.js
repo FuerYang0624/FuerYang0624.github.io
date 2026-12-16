@@ -185,10 +185,10 @@ if (document.body.classList.contains('homepage')) {
     const order = sort.value;
     const priority = order === 'first' || order === 'corresponding';
     const matches = paper => role === 'all' || paper.dataset[role] === '1';
-    const sorted = papers.slice().sort((a, b) => {
-      const rank = priority ? b.dataset[order] - a.dataset[order] : 0;
-      return rank || (order === 'oldest' ? 1 : -1) * (a.dataset.date - b.dataset.date);
-    });
+    // The build already orders the full list newest first, including same-month ties.
+    const sorted = papers.slice();
+    if (order === 'oldest') sorted.reverse();
+    if (priority) sorted.sort((a, b) => b.dataset[order] - a.dataset[order]);
     for (const paper of sorted) paper.hidden = !matches(paper);
     lists[0].append(...sorted);
     const shown = sorted.filter(matches);

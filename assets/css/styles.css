@@ -797,9 +797,36 @@ html[lang="zh-CN"] .interests .interest h3 {
   border: 0;
   padding-bottom: 0;
 }
+.paper {
+  grid-template-columns: 9.0625rem minmax(0, 1fr);
+}
+.year,
+.grant-dates {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 10px;
+  color: var(--accent);
+  font: 600 1.0625rem/1.4 var(--heading);
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+/* Keep the sequence visually separate from the date and the official grant ID. */
+.output-index {
+  padding-inline-end: 9px;
+  border-inline-end: 1px solid var(--divider);
+  color: var(--teal);
+  font-size: 0.9375rem;
+  line-height: 1;
+  font-weight: 560;
+  letter-spacing: 0.025em;
+}
+.badges,
+.grant-number {
+  grid-column: 2;
+}
 .year-num {
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 .year-num .month {
   margin-left: 5px;
@@ -809,11 +836,6 @@ html[lang="zh-CN"] .interests .interest h3 {
 html[lang="zh-CN"] .year-num .month {
   font: inherit;
   margin-left: 0;
-}
-.year {
-  font: 600 1.0625rem/1.4 var(--heading);
-  color: var(--accent);
-  letter-spacing: -0.015em;
 }
 .byline, .status {
   display: block;
@@ -967,22 +989,16 @@ html[lang="zh-CN"] .year-num .month {
   margin: 5px 0 9px;
 }
 .grant {
-  grid-template-columns: var(--date-col) minmax(0, 1fr);
+  grid-template-columns: 11.25rem minmax(0, 1fr);
   gap: 3%;
   padding-block: calc(var(--row-pad) + 4px);
   align-items: start;
 }
 .grant-dates {
-  display: grid;
-  gap: 4px;
-  color: var(--ink);
-  font-size: 14px;
+  row-gap: 5px;
 }
 .grant-dates strong {
-  font-weight: 550;
-  font-size: 18px;
-  color: var(--ink);
-  letter-spacing: -0.02em;
+  font-weight: inherit;
 }
 .grant .program {
   max-width: none;
@@ -993,10 +1009,11 @@ html[lang="zh-CN"] .year-num .month {
 }
 .grant-number {
   display: block;
-  font-size: 13px;
-  font-weight: 600;
+  font: 540 13px/1.5 var(--heading);
   color: var(--teal);
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 .grant-actions {
   margin-left: auto;
@@ -1440,18 +1457,33 @@ html[lang="zh-CN"] .intro {
     object-position: 42% 30%;
   }
 }
+@media screen and (min-width: 761px) and (max-width: 1030px) {
+  /* Keep enough room for "Corresponding" across the whole list when present. */
+  .output-list:not(:has([data-corresponding="1"])) .paper {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+  }
+  .paper .authors {
+    text-wrap: pretty;
+  }
+}
 @media screen and (max-width: 1030px) {
   :root {
     --wrap: 90%;
+  }
+  .year,
+  .grant-dates {
+    font-size: 15px;
+    column-gap: 9px;
+  }
+  .output-index {
+    padding-inline-end: 8px;
+    font-size: 14px;
   }
   .grant-actions {
     margin-left: 0;
   }
   .grant-meta {
     gap: 6px 18px;
-  }
-  .grant-dates strong {
-    font-size: 16px;
   }
   #nav {
     gap: 18px;
@@ -1697,15 +1729,18 @@ html[lang="zh-CN"] .intro {
   #research .heading {
     margin-bottom: 0;
   }
+  .year,
   .grant-dates {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 12px;
-    margin-bottom: 5px;
+    align-items: center;
+    row-gap: 2px;
   }
-  .grant-dates strong {
-    font-size: 15px;
+  .year-num {
+    line-height: 24px;
+  }
+  .grant-dates {
+    margin-bottom: 5px;
   }
   .grant .program {
     font-size: 13.5px;
@@ -1840,6 +1875,7 @@ html[lang="zh-CN"] .intro {
   }
   .paper .paper-actions {
     grid-area: 1 / 2;
+    align-self: start;
     margin-block: -10px;
     margin-inline-end: -10px;
   }
@@ -1869,13 +1905,6 @@ html[lang="zh-CN"] .intro {
   .paper .journal em {
     font-size: inherit;
     line-height: inherit;
-  }
-  .year {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 12px;
-    align-items: center;
-    font-size: 15px;
   }
   .badges {
     display: flex;
