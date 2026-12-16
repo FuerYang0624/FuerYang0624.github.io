@@ -175,14 +175,13 @@ class Page:
         rows = []
         for topic in data['research']:
             key = valid_id(topic)
-            citation = ''
-            if topic.get('paper'):
-                paper = next(p for p in data['publications'] if p['id'] == topic['paper'])
-                citation = f' <a class="study-ref" href="#{valid_id(paper)}">{self.t("Yang et al.", "杨俯尔等")} ({paper["year"]})</a>'
+            note = ''
+            if topic.get('fieldNote'):
+                note = f'<p class="field-note">{self.field("fieldNote", topic)}</p>'
             rows.append(f'''
     <article id="{key}" class="interest">
       <h3>{self.field("title", topic)}</h3>
-      <p>{self.field("text", topic)}{citation}</p>
+      <div><p>{self.field("text", topic)}</p>{note}</div>
     </article>''')
         return f'''
 <section id="research" class="shell block">
@@ -306,6 +305,10 @@ class Page:
         items = []
         for job in data['experience']:
             f = lambda k: self.field(k, job)
+            citation = ''
+            if job.get('paper'):
+                paper = next(p for p in data['publications'] if p['id'] == job['paper'])
+                citation = f' <a class="study-ref" href="#{valid_id(paper)}">{self.t("Yang et al.", "杨俯尔等")} ({paper["year"]})</a>'
             labels = [f('position')]
             if job.get('unit'):
                 labels.append(self.institution(job['unit']))
@@ -318,7 +321,7 @@ class Page:
         <div class="entry">
           <h3>{self.institution(job["institution"], True)}</h3>
           <p class="position">{position}</p>
-          <p>{f("text")}</p>
+          <p>{f("text")}{citation}</p>
         </div>
       </li>''')
         return f'''
@@ -419,7 +422,7 @@ def main():
         url = inst['url']
         links.extend(url.values() if isinstance(url, dict) else [url])
     paper_ids = {paper['id'] for paper in data['publications']}
-    for item in data['research'] + data.get('projects', []):
+    for item in data['experience'] + data.get('projects', []):
         if item.get('paper') and item['paper'] not in paper_ids:
             raise ValueError('关联论文不存在 ' + item['paper'])
         if item.get('programUrl'):
