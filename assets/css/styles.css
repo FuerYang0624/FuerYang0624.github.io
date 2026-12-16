@@ -18,7 +18,8 @@
   --secondary: #354b5e;
   --rule: #dce6ed;
   --divider: #acc5d5;
-  --paper: #fff;
+  --paper-rgb: 255 255 255;
+  --paper: rgb(var(--paper-rgb));
   --sans:
     Arial, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
     system-ui, sans-serif;
@@ -138,7 +139,7 @@ ol {
   top: -100px;
   left: 1rem;
   z-index: 20;
-  background: #fff;
+  background: var(--paper);
   padding: 10px;
 }
 .skip:focus {
@@ -149,7 +150,7 @@ ol {
   box-shadow: 0 2px 9px #0d446509;
 }
 .bar {
-  background: #fff;
+  background: var(--paper);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -233,12 +234,45 @@ footer {
 .menu-toggle {
   display: none;
 }
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--navy);
+  outline-offset: 0;
+}
+.theme-toggle .icon {
+  width: 20px;
+  height: 20px;
+}
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  color: var(--accent);
+  background: var(--rule);
+}
+:root:not([data-theme="dark"]) .theme-toggle .sun,
+[data-theme="dark"] .theme-toggle .moon {
+  display: none;
+}
+/* Use the outer margin on wide screens, preserving the existing navigation. */
+@media screen and (min-width: 981px) {
+  .headinner {
+    position: relative;
+  }
+  .theme-toggle {
+    position: absolute;
+    left: calc(100% + clamp(4px, 1.4vw - 10px, 15px));
+  }
+}
 
 /* A bright western sky leaves room for the biography. */
 .hero {
   isolation: isolate;
   position: relative;
-  background: #ffffff;
+  background: var(--paper);
   overflow: hidden;
 }
 .landscape {
@@ -261,12 +295,12 @@ footer {
   inset: 0;
   background: linear-gradient(
     96deg,
-    #ffffff 0%,
-    #ffffff 22%,
-    #fffffff5 32%,
-    #ffffffea 40%,
-    #ffffffbf 47%,
-    #ffffff33 58%,
+    var(--paper) 0%,
+    var(--paper) 22%,
+    rgb(var(--paper-rgb) / 0.9608) 32%,
+    rgb(var(--paper-rgb) / 0.9176) 40%,
+    rgb(var(--paper-rgb) / 0.7490) 47%,
+    rgb(var(--paper-rgb) / 0.2000) 58%,
     transparent 68%
   );
 }
@@ -481,7 +515,7 @@ h1 span {
   background: #f4faff;
 }
 .actions > a.primary {
-  color: white;
+  color: var(--paper);
   border-color: var(--accent);
   background: var(--accent);
 }
@@ -901,7 +935,7 @@ html[lang="zh-CN"] .year-num .month {
   padding: 5px 10px;
   border-radius: 5px;
   background: var(--navy);
-  color: white;
+  color: var(--paper);
   font: 500 13px/1.5 var(--sans);
   overflow-wrap: anywhere;
 }
@@ -1057,9 +1091,10 @@ html[lang="zh-CN"] .grant h3 {
   margin: calc(-100% * 53 / 140) 0 0 calc(-100% * 115 / 140);
 }
 .mark-cars {
-  inset-inline-start: 0;
-  width: var(--mark-column);
-  height: calc(var(--mark-column) * 62 / 127);
+  --cars-width: var(--mark-column);
+  inset-inline-start: calc((var(--mark-column) - var(--cars-width)) / 2);
+  width: var(--cars-width);
+  height: calc(var(--cars-width) * 62 / 127);
 }
 .mark-cars img {
   height: 100%;
@@ -1356,11 +1391,11 @@ html[lang="zh-CN"] .intro {
   .landscape:after {
     background: linear-gradient(
       95deg,
-      #ffffff 22%,
-      #ffffff 32%,
-      #ffffffe8 40%,
-      #ffffffb0 47%,
-      #ffffff36 58%,
+      var(--paper) 22%,
+      var(--paper) 32%,
+      rgb(var(--paper-rgb) / 0.9098) 40%,
+      rgb(var(--paper-rgb) / 0.6902) 47%,
+      rgb(var(--paper-rgb) / 0.2118) 58%,
       transparent 68%
     );
   }
@@ -1391,12 +1426,12 @@ html[lang="zh-CN"] .intro {
   .landscape:after {
     background: linear-gradient(
       96deg,
-      #ffffff 0%,
-      #ffffff 25%,
-      #fffffff7 33%,
-      #ffffffe6 42%,
-      #ffffffb3 49%,
-      #ffffff33 62%,
+      var(--paper) 0%,
+      var(--paper) 25%,
+      rgb(var(--paper-rgb) / 0.9686) 33%,
+      rgb(var(--paper-rgb) / 0.9020) 42%,
+      rgb(var(--paper-rgb) / 0.7020) 49%,
+      rgb(var(--paper-rgb) / 0.2000) 62%,
       transparent 71%
     );
   }
@@ -1472,12 +1507,12 @@ html[lang="zh-CN"] .intro {
   .landscape:after {
     background: linear-gradient(
       96deg,
-      #ffffff 0%,
-      #ffffff 22%,
-      #fffffff7 33%,
-      #ffffffe6 44%,
-      #ffffffbf 52%,
-      #ffffff33 65%,
+      var(--paper) 0%,
+      var(--paper) 22%,
+      rgb(var(--paper-rgb) / 0.9686) 33%,
+      rgb(var(--paper-rgb) / 0.9020) 44%,
+      rgb(var(--paper-rgb) / 0.7490) 52%,
+      rgb(var(--paper-rgb) / 0.2000) 65%,
       transparent 76%
     );
   }
@@ -1518,11 +1553,14 @@ html[lang="zh-CN"] .intro {
     --bar: 66px;
   }
   .headinner {
-    gap: 16px;
+    gap: clamp(4px, 2vw, 14px);
   }
   .headinner > a.language {
     border: 0;
     padding-left: 0;
+    justify-content: center;
+    min-height: 40px;
+    min-width: 40px;
   }
   .menu-toggle {
     display: grid;
@@ -1543,7 +1581,7 @@ html[lang="zh-CN"] .intro {
     right: 0;
     top: 100%;
     height: auto;
-    background: white;
+    background: var(--paper);
     padding: 10px 5% 20px;
     box-shadow: 0 16px 18px #09294512;
     border-top: 1px solid var(--rule);
@@ -1586,10 +1624,10 @@ html[lang="zh-CN"] .intro {
   .landscape:after {
     background: linear-gradient(
       95deg,
-      #ffffff 0%,
-      #ffffffee 34%,
-      #ffffffe6 50%,
-      #ffffff94 62%,
+      var(--paper) 0%,
+      rgb(var(--paper-rgb) / 0.9333) 34%,
+      rgb(var(--paper-rgb) / 0.9020) 50%,
+      rgb(var(--paper-rgb) / 0.5804) 62%,
       transparent 80%
     );
   }
@@ -1702,7 +1740,7 @@ html[lang="zh-CN"] .intro {
     height: clamp(195px, 48vw, 305px);
   }
   .landscape:after {
-    background: linear-gradient(#ffffff, #ffffffdb 12%, #ffffff55 34%, transparent 58%);
+    background: linear-gradient(var(--paper), rgb(var(--paper-rgb) / 0.8588) 12%, rgb(var(--paper-rgb) / 0.3333) 34%, transparent 58%);
   }
   .trace {
     width: 96%;
@@ -1909,36 +1947,43 @@ html[lang="zh-CN"] .intro {
 @media screen and (max-width: 650px) {
   .timeline {
     --mark-column: 46px;
-    --seal-size: 38px;
-    --mark-gap: 9px;
+    --seal-size: 35px;
+    --mark-gap: 12px;
+  }
+  .mark-cars {
+    /* This wide logo needs a little more span than the round seals. */
+    --cars-width: 54px;
   }
   #experience .heading {
     margin-bottom: 4px;
   }
   .timeline li {
     display: block;
-    padding-block: 12px;
+    padding-block: 8px;
   }
   .period {
     display: block;
     padding-inline-start: var(--mark-indent);
-    margin-bottom: 4px;
-    font-size: 13.5px;
+    margin-bottom: 2px;
+    font-size: 12.5px;
+    line-height: 1.35;
   }
-  .entry h3 {
-    font-size: 18px;
+  #experience .entry h3 {
+    font-size: 16px;
+    line-height: 1.3;
   }
   .appointment {
-    margin-top: 5px;
-    column-gap: 14px;
-    row-gap: 2px;
+    margin-top: 3px;
+    gap: 1px 10px;
+  }
+  .unit {
+    margin-top: 1px;
   }
   .unit,
-  .advisor {
-    font-size: 14px;
-  }
+  .advisor,
   .position {
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.4;
   }
 }
 @media screen and (max-width: 535px) {
@@ -2012,6 +2057,13 @@ html[lang="zh-CN"] .intro {
   }
 }
 @media screen and (max-width: 350px) {
+  .language .icon {
+    display: none;
+  }
+  .headinner .brand {
+    gap: 6px;
+    font-size: 21px;
+  }
   .actions > a {
     font-size: 12.5px;
     gap: 6px;
@@ -2038,6 +2090,91 @@ html[lang="zh-CN"] .intro {
   }
   .paper-links {
     column-gap: 14px;
+  }
+}
+/* Night mode uses the same layout and keeps the trace above the dimmed photo. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper-rgb: 13 24 36;
+    --ink: #dbe5ed;
+    --navy: #eff6fc;
+    --accent: #8acdf9;
+    --teal: #7bd6c9;
+    --secondary: #aec2d3;
+    --rule: #263a4c;
+    --divider: #425b70;
+  }
+  [data-theme="dark"] .bar {
+    border-color: var(--rule);
+  }
+  [data-theme="dark"] #nav.open {
+    box-shadow: 0 1px var(--divider), 0 10px 20px #0004;
+  }
+  [data-theme="dark"] .brand img {
+    filter: brightness(1.8) contrast(.74);
+  }
+  [data-theme="dark"] .range {
+    filter: brightness(.64) saturate(.8);
+  }
+  [data-theme="dark"] .headshot {
+    border-color: #21394e;
+    box-shadow: 0 0 0 1px #45617b;
+    filter: brightness(.89);
+  }
+  [data-theme="dark"] .actions > a:not(.primary) {
+    border-color: var(--divider);
+    background: #162b3d;
+  }
+  [data-theme="dark"] .actions > a:not(.primary):hover {
+    border-color: var(--accent);
+    background: #1e394f;
+  }
+  [data-theme="dark"] .actions .scholar {
+    color: var(--accent);
+  }
+  [data-theme="dark"] .actions .bilibili {
+    color: #ff87ac;
+  }
+  [data-theme="dark"] .output-tabs a:not([aria-current], :hover),
+  [data-theme="dark"] .tools .down {
+    color: var(--secondary);
+  }
+  [data-theme="dark"] .headinner > a.language,
+  [data-theme="dark"] .tools label + label::before {
+    border-color: var(--divider);
+  }
+  [data-theme="dark"] .byline {
+    color: #ffba89;
+  }
+  [data-theme="dark"] .status {
+    background: #173738;
+    color: var(--teal);
+  }
+  [data-theme="dark"] .doi > circle {
+    fill: #112a3e;
+  }
+  [data-theme="dark"] .paper-actions .pdf-link {
+    color: #ff9595;
+  }
+  [data-theme="dark"] .paper-actions > a:hover {
+    background: var(--rule);
+  }
+  [data-theme="dark"] .doi-link:hover {
+    color: #b5e4ff;
+  }
+  /* Keep the institutional artwork in its original colors. */
+  [data-theme="dark"] .institution-mark {
+    border-radius: 50%;
+    background: #eff4f8;
+    box-shadow: 0 0 0 1px #eff4f8;
+  }
+  [data-theme="dark"] .mark-cars {
+    border-radius: 2px;
+    box-shadow: 0 0 0 2px #eff4f8;
+  }
+  [data-theme="dark"] #contact {
+    background: linear-gradient(108deg, #0b2031, #0f2c3e);
   }
 }
 @media (prefers-reduced-motion: reduce) {

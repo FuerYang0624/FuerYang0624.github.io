@@ -14,7 +14,7 @@ try:
     data = json.loads((ROOT / 'content.json').read_text(encoding='utf-8'))
 except json.JSONDecodeError as error:
     raise SystemExit(f'请检查 content.json 第 {error.lineno} 行，第 {error.colno} 列附近的标点。{error.msg}')
-files = {'.nojekyll', 'assets/css/styles.css', 'assets/js/main.js',
+files = {'.nojekyll', 'assets/css/styles.css', 'assets/js/main.js', 'assets/js/theme.js',
          'assets/images/range.webp', 'assets/images/mark.svg', 'assets/images/fuer-yang.webp',
          'assets/images/sustech.svg'}
 for family in ('inter', 'source-serif-4'):
@@ -29,6 +29,8 @@ def write(path, text):
 
 
 ICONS = {
+    'moon': '<path d="M20.9 14.2A9.2 9.2 0 0 1 9.8 3.1a9.2 9.2 0 1 0 11.1 11.1Z"/>',
+    'sun': '<circle cx="12" cy="12" r="4.25"/><path d="M12 1.75V4m0 16v2.25M1.75 12H4m16 0h2.25M4.75 4.75l1.6 1.6m11.3 11.3 1.6 1.6M4.75 19.25l1.6-1.6m11.3-11.3 1.6-1.6"/>',
     'language': '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M3 12h18"/>',
     'mail': '<rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/>',
     'scholar': '<path d="m1 8.5 11-6 11 6-11 6z" fill="currentColor"/><path d="M5 12v5c4 3.5 10 3.5 14 0v-5M22 9v7"/>',
@@ -112,6 +114,9 @@ class Page:
     <a class="brand" href="#home"><img src="{asset('assets/images/mark.svg')}" width="52" height="40" alt="">{self.name}</a>
     <nav id="nav" aria-label="{self.t('Main navigation', '主导航')}">{links}</nav>
     <a class="language" href="{self.other}" lang="{self.t('zh-CN','en')}" hreflang="{self.t('zh-CN','en')}">{icon('language')}{self.t('中文', 'English')}</a>
+    <button type="button" class="theme-toggle" hidden
+      data-dark="{self.t('Switch to dark mode', '切换到深色模式')}"
+      data-light="{self.t('Switch to light mode', '切换到浅色模式')}">{icon('moon')}{icon('sun')}</button>
     <button class="menu-toggle" aria-label="{self.t('Toggle menu', '切换菜单')}" aria-controls="nav" aria-expanded="false">{icon('menu')}{icon('close')}</button>
   </div>
 </header>'''
@@ -487,6 +492,7 @@ class Page:
   <title>{self.name} | {title}</title>
   <meta name="description" content="{self.name} · {self.field('role')} · {self.field('name', data['institutions']['sustech'])}. {self.field('intro')}">
   <meta name="theme-color" content="#ffffff">
+  <script src="{asset('assets/js/theme.js')}"></script>
   <link rel="icon" type="image/svg+xml" href="{asset('assets/images/mark.svg')}">
   <link rel="alternate" hreflang="{lang}" href="{self.path}">
   <link rel="alternate" hreflang="{alt}" href="{self.other}">
