@@ -33,13 +33,13 @@ function setupWaveform() {
   const credit = document.querySelector('.trace-credit');
   const sources = credit.querySelectorAll('.trace-source');
   const button = document.querySelector('.trace-toggle');
+  const nextButton = document.querySelector('.trace-next');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0;
   let paused = motion.matches;
   let visible = true;
 
-  plot.addEventListener('animationiteration', event => {
-    if (event.animationName !== 'draw-record') return;
+  function advance() {
     // Keep the current pair if the next records haven't loaded yet.
     for (let step = 1; step < images.length; step++) {
       const next = (current + step) % images.length;
@@ -47,8 +47,13 @@ function setupWaveform() {
       images[current].hidden = sources[current].hidden = true;
       images[next].hidden = sources[next].hidden = false;
       current = next;
-      break;
+      return true;
     }
+    return false;
+  }
+
+  plot.addEventListener('animationiteration', event => {
+    if (event.animationName === 'draw-record') advance();
   });
 
   function updateMotion() {
@@ -63,6 +68,15 @@ function setupWaveform() {
   button.addEventListener('click', () => {
     paused = !paused;
     updateMotion();
+  });
+  nextButton.addEventListener('click', () => {
+    if (!advance()) return;
+    // Reset both the reveal and the baseline. Paused records stay fully visible.
+    trace.classList.remove('replay');
+    if (!paused) {
+      void trace.offsetWidth;
+      updateMotion();
+    }
   });
   // Do not rotate a link away while a keyboard user is reading it.
   credit.addEventListener('focusin', updateMotion);
@@ -82,6 +96,7 @@ function setupWaveform() {
   }
   updateMotion();
   button.hidden = false;
+  nextButton.hidden = images.length < 2;
 }
 
 if (document.body.classList.contains('homepage')) {

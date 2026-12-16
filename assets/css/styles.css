@@ -316,14 +316,17 @@ footer {
   71%, 93% { clip-path: inset(0); opacity: 0; }
   100% { clip-path: inset(0); opacity: 1; }
 }
-.trace-credit {
+.trace-controls {
   position: absolute;
-  right: calc(clamp(14px, 2vw, 36px) + 48px);
+  right: clamp(6px, 1.2vw, 24px);
   bottom: 15px;
   display: flex;
-  gap: 7px;
   align-items: center;
   color: #fff;
+}
+.trace-credit {
+  margin-right: 8px;
+  gap: 7px;
   font: 500 12px/34px var(--heading);
   text-shadow: 0 1px 4px #02182d, 0 0 8px #02182d;
   white-space: nowrap;
@@ -342,29 +345,36 @@ footer {
 .trace-credit sub {
   line-height: 0;
 }
-.trace-toggle {
-  position: absolute;
-  right: clamp(14px, 2vw, 36px);
-  bottom: 15px;
+.trace-controls button {
+  display: grid;
+  place-items: center;
   width: 34px;
   height: 34px;
-  color: white;
   border-radius: 50%;
+}
+.trace-toggle {
   border: 1px solid #ffffff99;
   background: #09263f88;
-  line-height: 1;
 }
-.trace-toggle:hover,
-.trace-toggle:focus-visible {
+.trace-next {
+  color: #ffffffcf;
+}
+.trace-next .icon {
+  width: 17px;
+  height: 17px;
+  filter: drop-shadow(0 1px 2px #041d33);
+}
+.trace-controls button:is(:hover, :focus-visible) {
   color: white;
-  background: #0b3855;
-  border-color: white;
-  outline-color: white;
+  background: #09263fa6;
+}
+.trace-controls button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 1px;
 }
 .trace-toggle .icon {
   width: 16px;
   height: 16px;
-  vertical-align: top;
 }
 .trace-toggle:not(.paused) .play,
 .trace-toggle.paused .pause {
@@ -1404,6 +1414,9 @@ html[lang="zh-CN"] .intro {
   }
 }
 @media screen and (max-width: 980px) {
+  .trace-controls {
+    bottom: 5px;
+  }
   .trace-credit {
     font-size: 11px;
     gap: 5px;
@@ -1604,15 +1617,16 @@ html[lang="zh-CN"] .intro {
     bottom: 15%;
     height: 36%;
   }
-  .trace-toggle {
-    bottom: 8px;
-    right: 10px;
-    width: 32px;
-    height: 32px;
+  .trace-controls {
+    bottom: 6px;
+    right: 4px;
+  }
+  .trace-controls button {
+    width: 36px;
+    height: 36px;
   }
   .trace-credit {
-    right: 52px;
-    bottom: 8px;
+    margin-right: 6px;
     font-size: clamp(10px, 2.9vw, 12px);
     line-height: 32px;
   }
@@ -1928,8 +1942,7 @@ html[lang="zh-CN"] .intro {
   }
   .bar,
   .landscape,
-  .trace-credit,
-  .trace-toggle,
+  .trace-controls,
   .actions,
   .copy-btn,
   .back-top,

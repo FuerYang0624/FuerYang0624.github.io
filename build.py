@@ -44,6 +44,7 @@ ICONS = {
     'check': '<path d="M20 6 9 17l-5-5"/>',
     'pause': '<path d="M8 5v14M16 5v14" stroke-width="3.4"/>',
     'play': '<path d="M7 4l12 8-12 8z" fill="currentColor"/>',
+    'next': '<path d="m9 5 7 7-7 7" stroke-width="2.2"/>',
 }
 
 
@@ -155,6 +156,7 @@ class Page:
         label = self.t('Email', '邮箱')
         hint = self.t('Email — go to Contact and copy my university address', '邮箱，前往联系方式并复制学校邮箱')
         traces, credits = self.waveforms()
+        next_label = self.t('Next earthquake', '切换到下一场地震')
         email = f'<a class="primary" href="#contact" data-email-jump aria-label="{hint}" title="{hint}">{icon("mail")}{label}</a>' if data['email'] else ''
         return f'''
 <section id="home" class="hero">
@@ -184,10 +186,14 @@ class Page:
       </div>
     </div>
   </div>
-  <div class="trace-credit">{credits}</div>
-  <button class="trace-toggle" type="button" hidden
-          data-pause="{self.t('Pause seismic waveform', '暂停地震波动画')}"
-          data-play="{self.t('Play seismic waveform', '播放地震波动画')}">{icon('pause')}{icon('play')}</button>
+  <div class="trace-controls">
+    <div class="trace-credit" id="trace-credit">{credits}</div>
+    <button class="trace-toggle" type="button" hidden
+            data-pause="{self.t('Pause seismic waveform', '暂停地震波动画')}"
+            data-play="{self.t('Play seismic waveform', '播放地震波动画')}">{icon('pause')}{icon('play')}</button>
+    <button class="trace-next" type="button" hidden aria-label="{next_label}"
+            title="{next_label}" aria-describedby="trace-credit">{icon('next')}</button>
+  </div>
 </section>'''
 
     def research(self):

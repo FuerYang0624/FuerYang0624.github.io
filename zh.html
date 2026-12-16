@@ -10,9 +10,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg?v=87e7da93b5">
   <link rel="alternate" hreflang="zh-CN" href="zh.html">
   <link rel="alternate" hreflang="en" href="index.html">
-  <link rel="stylesheet" href="assets/css/styles.css?v=7bd487454c">
+  <link rel="stylesheet" href="assets/css/styles.css?v=92c73246a1">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "杨俯尔", "alternateName": "Fuer Yang", "jobTitle": "地球物理学博士研究生", "affiliation": {"@type": "CollegeOrUniversity", "name": "南方科技大学", "url": "https://www.sustech.edu.cn/"}, "email": "12631189@mail.sustech.edu.cn", "sameAs": ["https://scholar.google.com/citations?user=FidaXbUAAAAJ", "https://orcid.org/0009-0005-2289-1523", "https://space.bilibili.com/435787862", "https://github.com/FuerYang0624"], "knowsAbout": ["有限断层联合反演", "地震周期模拟", "海啸观测与震源反演", "活动断层与造山过程"]}</script>
-  <script defer src="assets/js/main.js?v=bc59345b6c"></script>
+  <script defer src="assets/js/main.js?v=8fe4d1c2ab"></script>
   <noscript><style>.menu-toggle,.copy-btn{display:none}.output-anchor{position:static;display:block}.output-list h2{padding-top:32px}@media(max-width:980px){.bar{position:static}.headinner{height:auto;flex-wrap:wrap;padding:12px 0}#nav{display:flex;flex-direction:row;flex-wrap:wrap;position:static;order:3;padding:4px 0 0;box-shadow:none;border:0;gap:0 18px;width:100%}#nav a{height:40px;border:0}}</style></noscript>
 </head>
 <body class="homepage" id="top">
@@ -55,7 +55,8 @@
       </div>
     </div>
   </div>
-  <div class="trace-credit">
+  <div class="trace-controls">
+    <div class="trace-credit" id="trace-credit">
     <span class="trace-source">
       <a href="https://earthquake.usgs.gov/earthquakes/eventpage/at00t06p1k/executive"
          title="2025-07-29">2025 勘察加地震 · M<sub>w</sub> 8.8</a>
@@ -77,9 +78,12 @@
       <a href="https://earthquake.usgs.gov/monitoring/operations/stations/IU/MAKZ/"
          title="哈萨克斯坦马坎奇台站 · 竖直分量 · 2026-10-22 14:32 – 15:21 UTC · 300×">IU.MAKZ.00.BHZ</a>
     </span></div>
-  <button class="trace-toggle" type="button" hidden
-          data-pause="暂停地震波动画"
-          data-play="播放地震波动画"><svg class="icon pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3.4"/></svg><svg class="icon play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l12 8-12 8z" fill="currentColor"/></svg></button>
+    <button class="trace-toggle" type="button" hidden
+            data-pause="暂停地震波动画"
+            data-play="播放地震波动画"><svg class="icon pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3.4"/></svg><svg class="icon play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l12 8-12 8z" fill="currentColor"/></svg></button>
+    <button class="trace-next" type="button" hidden aria-label="切换到下一场地震"
+            title="切换到下一场地震" aria-describedby="trace-credit"><svg class="icon next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke-width="2.2"/></svg></button>
+  </div>
 </section>
 <section id="research" class="shell block">
   <h2 class="heading">研究兴趣</h2>
