@@ -1729,17 +1729,37 @@ html[lang="zh-CN"] .intro {
   .tools select {
     min-height: 36px;
   }
-  .paper,
   .project {
     display: block;
     padding: var(--row-pad) 0;
   }
+  /* Share the date row with the actions and give the citation the full width. */
+  .paper {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 8px;
+  }
+  .paper .citation,
+  .paper .paper-meta {
+    display: contents;
+  }
+  .paper .paper-actions {
+    grid-area: 1 / 2;
+    margin-block: -9px;
+    margin-inline-end: -10px;
+  }
+  .paper :is(h3, .authors, .journal) {
+    grid-column: 1 / -1;
+  }
+  .paper h3 {
+    margin-top: 10px;
+  }
   .year {
     display: flex;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 2px 12px;
     align-items: center;
     font-size: 15px;
-    margin-bottom: 6px;
   }
   .badges {
     display: flex;
