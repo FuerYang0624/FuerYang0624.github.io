@@ -2,8 +2,6 @@
 import calendar
 import hashlib
 import json
-import math
-import random
 import re
 from datetime import date
 from html import escape
@@ -17,7 +15,7 @@ except json.JSONDecodeError as error:
     raise SystemExit(f'请检查 content.json 第 {error.lineno} 行，第 {error.colno} 列附近的标点。{error.msg}')
 files = {'.nojekyll', 'assets/css/styles.css', 'assets/js/main.js',
          'assets/images/range.webp', 'assets/images/mark.svg', 'assets/images/fuer-yang.webp',
-         'assets/images/sustech.svg'}
+         'assets/images/sustech.svg', 'assets/images/trace.svg'}
 for family in ('inter', 'source-serif-4'):
     files.update('assets/fonts/' + family + suffix for suffix in ('.woff2', '-LICENSE.txt'))
 
@@ -27,27 +25,6 @@ def write(path, text):
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text.strip() + '\n', encoding='utf-8')
     files.add(path)
-
-
-# An illustrative, deterministic trace. It is not a recording from a station.
-def waveform():
-    rand = random.Random(470)
-    values = []
-    for i in range(1350):
-        x = i / 1350
-        envelope = 1.8
-        for t, amplitude, decay in [(0.187, 18, 30), (0.276, 57, 14), (0.35, 31, 9),
-                                     (0.424, 21, 7), (0.59, 14, 11), (0.765, 32, 22)]:
-            if x > t:
-                envelope += amplitude * math.exp(-(x - t) * decay)
-        signal = (math.sin(i * .47 + math.sin(i * .31)) * .4 + math.sin(i * .87)
-                  * .2 + math.sin(i * .134) * .35 + rand.gauss(0, .36))
-        values.append(f'{i},{82 + max(-80, min(80, envelope * signal)):.1f}')
-    # Keep both ends on the centre line in the static fallback.
-    values[0] = '0,82'
-    values.append('1350,82')
-    write('assets/images/trace.svg', f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 164" preserveAspectRatio="none">
-<polyline fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" points="{' '.join(values)}"/></svg>''')
 
 
 ICONS = {
@@ -180,6 +157,12 @@ class Page:
         <a href="{self.field('bilibili')}">{icon('bilibili')}{self.t('Bilibili','哔哩哔哩')}</a>
       </div>
     </div>
+  </div>
+  <div class="trace-credit">
+    <a href="https://earthquake.usgs.gov/earthquakes/eventpage/at00t06p1k/executive">{self.t('2025 Kamchatka', '2025 勘察加地震')} · M<sub>w</sub> 8.8</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://earthquake.usgs.gov/monitoring/operations/stations/IU/MAJO/"
+       title="{self.t('Matsushiro, Japan · Vertical component', '日本松代台站 · 竖直分量')} · 2025-07-29 23:23 – 07-30 00:12 UTC · 300×">IU.MAJO.00.BHZ</a>
   </div>
   <button class="trace-toggle" type="button" hidden
           data-pause="{self.t('Pause seismic waveform', '暂停地震波动画')}"
@@ -492,7 +475,6 @@ def main():
             raise ValueError('论文署名标记应为 true 或 false ' + paper['id'])
         if not paper['doi'].startswith('10.') or '/' not in paper['doi']:
             raise ValueError('请填写 DOI 编号 ' + paper['id'])
-    waveform()
     pages = [Page(lang) for lang in ('en', 'zh')]
     rendered = {page.path: page.render() for page in pages}
     for name in files:
