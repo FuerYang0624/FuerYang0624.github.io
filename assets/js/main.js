@@ -1,5 +1,6 @@
 'use strict';
 
+const bar = document.querySelector('.bar');
 const menu = document.querySelector('#nav');
 const toggle = document.querySelector('.menu-toggle');
 const language = document.querySelector('a.language');
@@ -105,8 +106,45 @@ if (document.body.classList.contains('homepage')) {
     if (item?.matches('.paper, .project')) item.scrollIntoView();
   });
 
+  // One-click copy for contact email with file:// fallback.
+  for (const button of document.querySelectorAll('.copy-btn[data-copy]')) {
+    let timer = 0;
+    button.addEventListener('click', async () => {
+      const value = button.dataset.copy;
+      let ok = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(value);
+          ok = true;
+        }
+      } catch {}
+      if (!ok) {
+        const field = document.createElement('textarea');
+        field.value = value;
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+        document.body.appendChild(field);
+        field.focus({ preventScroll: true });
+        field.select();
+        field.setSelectionRange(0, value.length);
+        try { ok = document.execCommand('copy'); } catch {}
+        field.remove();
+      }
+      if (!ok) return;
+      const label = button.querySelector('span');
+      if (label) label.textContent = button.dataset.done || 'Copied';
+      button.classList.add('is-copied');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (label) label.textContent = button.dataset.label || 'Copy';
+        button.classList.remove('is-copied');
+      }, 2000);
+    });
+  }
+
   function selectSection() {
     scheduled = false;
+    if (bar) bar.classList.toggle('scrolled', window.scrollY > 12);
     const limit = Math.max(100, window.innerHeight * 0.2);
     let index = 0;
     sections.forEach((section, i) => {

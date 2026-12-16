@@ -43,7 +43,7 @@ def waveform():
                   * .2 + math.sin(i * .134) * .35 + rand.gauss(0, .36))
         values.append(f'{i},{82 + max(-80, min(80, envelope * signal)):.1f}')
     write('assets/images/trace.svg', f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 164" preserveAspectRatio="none">
-<polyline fill="none" stroke="#fff" stroke-width="1.55" stroke-linejoin="round" points="{' '.join(values)}"/></svg>''')
+<polyline fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" points="{' '.join(values)}"/></svg>''')
 
 
 ICONS = {
@@ -61,6 +61,8 @@ ICONS = {
     'download': '<path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/>',
     'menu': '<path d="M2 5h20M2 12h20M2 19h20"/>',
     'close': '<path d="M5 5l14 14M19 5 5 19"/>',
+    'copy': '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    'check': '<path d="M20 6 9 17l-5-5"/>',
 }
 
 
@@ -151,7 +153,7 @@ class Page:
     <div class="intro">
       <div class="identity">
         <div class="headshot"><img class="portrait" src="{asset('assets/images/fuer-yang.webp')}" width="128" height="128" alt="{self.name}" fetchpriority="high"></div>
-        <div>{self.identity()}
+        <div class="identity-text">{self.identity()}
           <p class="role">{self.field('role')}</p>
         </div>
       </div>
@@ -173,7 +175,7 @@ class Page:
 
     def research(self):
         rows = []
-        for topic in data['research']:
+        for index, topic in enumerate(data['research'], 1):
             key = valid_id(topic)
             text = self.field('text', topic)
             method = topic.get('methodLink')
@@ -186,8 +188,11 @@ class Page:
             note = f'<p>{self.field("note", topic)}</p>' if topic.get('note') else ''
             rows.append(f'''
     <article id="{key}" class="interest">
-      <h3>{self.field("title", topic)}</h3>
-      <div><p>{text}</p>{note}</div>
+      <div class="interest-head">
+        <span class="topic-index" aria-hidden="true">{index:02d}</span>
+        <h3>{self.field("title", topic)}</h3>
+      </div>
+      <div class="interest-body"><p>{text}</p>{note}</div>
     </article>''')
         return f'''
 <section id="research" class="shell block">
@@ -200,24 +205,29 @@ class Page:
         authors = ', '.join(f'<strong>{escape(a)}</strong>' if a == data['name']['en'] else escape(a) for a in p['authors'])
         issue = '(' + f('issue') + ')' if p.get('issue') else ''
         url = 'https://doi.org/' + f('doi')
-        edu = f'<a href="{f("feature")}">{self.t("University feature", "中大报道")}{icon("out")}</a>' if p.get('feature') else ''
+        edu = f'<a class="chip" href="{f("feature")}">{self.t("University feature", "中大报道")}{icon("out")}</a>' if p.get('feature') else ''
+        month_html = ''
+        if p.get('month'):
+            m = int(p['month'])
+            month_html = f'<span class="month">{self.t(calendar.month_abbr[m], f".{m:02d}")}</span>'
         first, corresponding = author_roles(p)
         badges = ''
         if first:
             badges += f'<span class="byline">{self.t("First author", "第一作者")}</span>'
         if corresponding:
             badges += f'<span class="byline">{self.t("Corresponding", "通讯作者")}</span>'
+        badges_html = f'<div class="badges">{badges}</div>' if badges else ''
         return f'''
     <article class="paper" id="{f("id")}" data-date="{paper_date(p)}" data-first="{int(first)}" data-corresponding="{int(corresponding)}">
-      <div class="year">{f('year')}{badges}</div>
+      <div class="year"><span class="year-num">{f('year')}{month_html}</span>{badges_html}</div>
       <div class="citation">
         <h3 lang="en"><a href="{url}">{f("title")}</a></h3>
         <p lang="en" class="authors">{authors}</p>
+        <p lang="en" class="journal"><em>{f("journal")}</em> {f("volume")}{issue}, {f("pages")}</p>
         <div class="paper-links">
-          <p lang="en" class="journal"><em>{f("journal")}</em> {f("volume")}{issue}, {f("pages")}</p>
-          <details><summary>{self.t('Summary', '中文导读')}{icon('down')}</summary><p>{f("summary")}</p></details>
-          <a href="{url}" aria-label="DOI {f("doi")}">DOI{icon("out")}</a>
-          <a download="{f("id")}.bib" href="citations/{f("id")}.bib" data-bib="{escape(bibtex(p))}">BibTeX{icon("download")}</a>{edu}
+          <details class="summary-toggle"><summary>{self.t('Summary', '中文导读')}{icon('down')}</summary><p>{f("summary")}</p></details>
+          <a class="chip" href="{url}" aria-label="DOI {f("doi")}">DOI{icon("out")}</a>
+          <a class="chip" download="{f("id")}.bib" href="citations/{f("id")}.bib" data-bib="{escape(bibtex(p))}">BibTeX{icon("download")}</a>{edu}
         </div>
       </div>
     </article>'''
@@ -227,24 +237,25 @@ class Page:
         program = f('program')
         if item.get('programUrl'):
             program = f'<a href="{f("programUrl")}">{program}{icon("out")}</a>'
-        paper_link = ''
+        paper_actions = ''
         if item.get('paper'):
             paper = next(p for p in data['publications'] if p['id'] == item['paper'])
-            paper_link = f'<a class="grant-paper" href="#{valid_id(paper)}">{self.t("Related paper", "相关论文")} · {self.field("journal", paper)}{icon("arrow")}</a>'
+            paper_actions = f'<div class="grant-actions"><a class="chip grant-paper" href="#{valid_id(paper)}"><span>{self.t("Related paper", "相关论文")} · <em>{self.field("journal", paper)}</em></span>{icon("arrow")}</a></div>'
         return f'''
     <article class="project grant" id="{valid_id(item)}">
       <div class="grant-dates">
         <span>{self.t("Grant period", "项目周期")}</span>
         <strong>{f("period")}</strong>
+        <span class="grant-number">{self.t("No.", "编号")} {f("number")}</span>
       </div>
       <div class="citation">
-        <p class="program">{program} <span class="grant-number">{self.t("No.", "编号")} {f("number")}</span></p>
+        <p class="program">{program}</p>
         <h3>{f("title")}</h3>
         <div class="grant-meta">
-          <span>{f("leadLabel")} <b>{f("lead")}</b></span>
-          <span>{self.t("My role", "本人角色")} <b>{f("role")}</b></span>
-          {paper_link}
+          <span class="meta-item"><span class="meta-label">{f("leadLabel")}</span><b>{f("lead")}</b></span>
+          <span class="meta-item"><span class="meta-label">{self.t("My role", "本人角色")}</span><b>{f("role")}</b></span>
         </div>
+        {paper_actions}
       </div>
     </article>'''
 
@@ -253,14 +264,15 @@ class Page:
         links = []
         for link in item.get('links', []):
             arrow = icon('arrow' if link['url'].startswith('#') else 'out')
-            links.append(f'<a href="{self.field("url", link)}">{self.field("label", link)}{arrow}</a>')
+            links.append(f'<a class="chip" href="{self.field("url", link)}">{self.field("label", link)}{arrow}</a>')
+        links_html = f'<div class="paper-links">{"".join(links)}</div>' if links else ''
         return f'''
     <article class="project" id="{f("id")}">
       <span class="status">{f("status")}</span>
       <div class="citation">
         <h3>{f("title")}</h3>
-        <p>{f("description")}</p>
-        <div class="paper-links">{"".join(links)}</div>
+        <p class="project-desc">{f("description")}</p>
+        {links_html}
       </div>
     </article>'''
 
@@ -323,13 +335,15 @@ class Page:
             items.append(f'''
       <li>
         <span class="period">{f("period")}</span>
-        <div class="entry">
-          <h3>{self.institution(job["institution"], True)}</h3>
-          <div class="unit">{unit}</div>
-        </div>
-        <div class="appointment">
-          <div class="position">{f("position")}</div>
-          <div class="advisor"><span>{f("advisorLabel")}</span> {person}</div>
+        <div class="exp-body">
+          <div class="entry">
+            <h3>{self.institution(job["institution"], True)}</h3>
+            <div class="unit">{unit}</div>
+          </div>
+          <div class="appointment">
+            <div class="position">{f("position")}</div>
+            <div class="advisor"><span class="meta-label">{f("advisorLabel")}</span>{person}</div>
+          </div>
         </div>
       </li>''')
         return f'''
@@ -343,12 +357,12 @@ class Page:
         for item in sorted(data['news'], key=lambda n: n['date'], reverse=True):
             stamp = item['date']
             when = date.fromisoformat(stamp + '-01')
-            label = self.t(f'{calendar.month_abbr[when.month]} {when.year}', f'{when.year} 年 {when.month} 月')
+            label = self.t(f'{calendar.month_abbr[when.month]} {when.year}', f'{when.year}.{when.month:02d}')
             sentence = self.field('text', item)
             if item.get('link'):
                 arrow = icon('arrow' if item['link'].startswith('#') else 'out')
-                sentence = f'<a href="{self.field("link", item)}"><span>{sentence}</span>{arrow}</a>'
-            items.append(f'<li><time datetime="{stamp}">{label}</time><div>{sentence}</div></li>')
+                sentence = f'<a class="news-link" href="{self.field("link", item)}">{sentence}{arrow}</a>'
+            items.append(f'<li><time datetime="{stamp}">{label}</time><div class="news-body">{sentence}</div></li>')
         return f'''
 <section class="block shell" id="news">
   {self.title(self.nav["news"])}
@@ -356,21 +370,27 @@ class Page:
 </section>'''
 
     def contact_links(self):
-        email = f'<a href="mailto:{self.field("email")}">{icon("mail")}{self.field("email")}</a>' if data['email'] else ''
+        emails = ''
+        if data['email']:
+            addr = self.field('email')
+            emails += f'<a class="primary" href="mailto:{addr}">{icon("mail")}{addr}</a>'
+            emails += f'<button type="button" class="copy-btn" data-copy="{addr}" data-label="{self.t("Copy", "复制邮箱")}" data-done="{self.t("Copied", "已复制")}" aria-label="{self.t("Copy email address", "复制主邮箱地址")}">{icon("copy")}{icon("check")}<span>{self.t("Copy", "复制邮箱")}</span></button>'
         if data.get('personalEmail'):
-            email += f'<a class="secondary" href="mailto:{self.field("personalEmail")}">{self.t("Personal", "个人邮箱")} · {self.field("personalEmail")}</a>'
-        links = [('Google Scholar', self.scholar), ('ORCID', self.field('orcid')),
+            personal = self.field('personalEmail')
+            emails += f'<a class="chip secondary" href="mailto:{personal}">{self.t("Personal", "个人邮箱")} · {personal}</a>'
+        links = [(self.t('Google Scholar', '谷歌学术'), self.scholar), ('ORCID', self.field('orcid')),
                  (self.t('Bilibili', '哔哩哔哩'), self.field('bilibili')), ('GitHub', self.field('github'))]
-        return '<div class="links">' + email + ''.join(f'<a href="{url}">{name}{icon("out")}</a>' for name, url in links) + '</div>'
+        profiles = ''.join(f'<a class="chip" href="{url}">{name}{icon("out")}</a>' for name, url in links)
+        email_row = f'<div class="links contact-emails">{emails}</div>' if emails else ''
+        return f'<div class="contact-groups">{email_row}<div class="links contact-profiles">{profiles}</div></div>'
 
     def contact(self):
         return f'''
 <section id="contact">
   <div class="shell contact-inner">
-    <div><h2>{self.nav["contact"]}</h2>
-      <p>{self.institution("ess")} · {self.institution("sustech")} · {self.field("location")}</p>
-      {self.contact_links()}
-    </div>
+    <h2>{self.nav["contact"]}</h2>
+    <p class="contact-meta"><span class="meta-seg">{self.institution("ess")}</span><span class="meta-seg">{self.institution("sustech")}</span><span class="meta-seg">{self.field("location")}</span></p>
+    {self.contact_links()}
   </div>
 </section>'''
 
@@ -395,14 +415,14 @@ class Page:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{self.name} | {title}</title>
   <meta name="description" content="{self.name} · {self.field('role')} · {self.field('name', data['institutions']['sustech'])}. {self.field('intro')}">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#fbfcfd">
   <link rel="icon" type="image/svg+xml" href="{asset('assets/images/mark.svg')}">
   <link rel="alternate" hreflang="{lang}" href="{self.path}">
   <link rel="alternate" hreflang="{alt}" href="{self.other}">
   <link rel="stylesheet" href="{asset('assets/css/styles.css')}">
   <script type="application/ld+json">{json.dumps(person, ensure_ascii=False).replace('<', '&lt;')}</script>
   <script defer src="{asset('assets/js/main.js')}"></script>
-  <noscript><style>.menu-toggle{{display:none}}.output-anchor{{position:static;display:block}}.output-list h2{{padding-top:32px}}@media(max-width:980px){{.bar{{position:static}}.headinner{{height:auto;flex-wrap:wrap;padding:12px 0}}#nav{{display:flex;flex-wrap:wrap;position:static;order:3;padding:0;box-shadow:none;gap:0 14px}}}}</style></noscript>
+  <noscript><style>.menu-toggle,.copy-btn{{display:none}}.output-anchor{{position:static;display:block}}.output-list h2{{padding-top:32px}}@media(max-width:920px){{.bar{{position:static}}.headinner{{height:auto;flex-wrap:wrap;padding:12px 0}}#nav{{display:flex;flex-direction:row;flex-wrap:wrap;position:static;order:3;padding:4px 0 0;box-shadow:none;border:0;gap:0 18px;width:100%}}#nav a{{height:40px;border:0}}}}</style></noscript>
 </head>
 <body class="homepage" id="top">
 {self.header()}
@@ -410,7 +430,7 @@ class Page:
 {body}
 </main>
 <footer><div class="shell"><span>© {date.today().year} {self.name}</span>
-  <a class="inline" href="#top">{self.t('Back to top', '返回顶部')}{icon('up')}</a>
+  <a class="back-top" href="#top">{self.t('Back to top', '返回顶部')}{icon('up')}</a>
 </div></footer>
 </body>
 </html>'''
