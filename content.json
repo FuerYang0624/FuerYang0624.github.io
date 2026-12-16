@@ -107,18 +107,14 @@
         "zh": "地震周期模拟"
       },
       "text": {
-        "en": "We simulate earthquake cycles with PyQuake3D, using a quasi-dynamic boundary element method in a 3D elastic half-space. We test how principal stress orientation, fault geometry and interseismic elastic interactions between faults affect whether a rupture cascades across multiple segments to produce a large earthquake.",
-        "zh": "我们采用 PyQuake3D 的三维准动态边界元法，在弹性半空间中模拟地震周期，研究主应力方向、断层几何以及断层在震间的弹性相互作用如何影响级联破裂与大地震的发生。"
-      },
-      "methodLink": {
-        "label": "PyQuake3D",
-        "url": "https://pyquake3d.readthedocs.io/en/latest/"
+        "en": "We use a quasi-dynamic boundary element method to simulate earthquake cycles in a 3D elastic half-space. We test how principal stress orientation, fault geometry and interseismic elastic interactions between faults affect whether a rupture cascades across multiple segments to produce a large earthquake.",
+        "zh": "我们用三维准动态边界元法模拟弹性半空间中的地震周期，研究主应力方向、断层几何和断层在震间的弹性相互作用如何影响级联破裂与大地震的发生。"
       }
     },
     {
       "id": "tsunami",
       "title": {
-        "en": "Tsunami observations and source inversion",
+        "en": "Tsunami source inversion",
         "zh": "海啸观测与震源反演"
       },
       "text": {
@@ -129,7 +125,7 @@
     {
       "id": "terraces",
       "title": {
-        "en": "Active faults and mountain building",
+        "en": "Faults and mountain building",
         "zh": "活动断层与造山过程"
       },
       "text": {

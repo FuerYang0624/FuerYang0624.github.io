@@ -16,7 +16,8 @@ try:
 except json.JSONDecodeError as error:
     raise SystemExit(f'请检查 content.json 第 {error.lineno} 行，第 {error.colno} 列附近的标点。{error.msg}')
 files = {'.nojekyll', 'assets/css/styles.css', 'assets/js/main.js',
-         'assets/images/range.webp', 'assets/images/mark.svg', 'assets/images/fuer-yang.webp'}
+         'assets/images/range.webp', 'assets/images/mark.svg', 'assets/images/fuer-yang.webp',
+         'assets/images/sustech.svg'}
 for family in ('inter', 'source-serif-4'):
     files.update('assets/fonts/' + family + suffix for suffix in ('.woff2', '-LICENSE.txt'))
 
@@ -36,12 +37,15 @@ def waveform():
         x = i / 1350
         envelope = 1.8
         for t, amplitude, decay in [(0.187, 18, 30), (0.276, 57, 14), (0.35, 31, 9),
-                                     (0.424, 21, 7), (0.59, 14, 11), (0.708, 6, 12)]:
+                                     (0.424, 21, 7), (0.59, 14, 11), (0.765, 32, 22)]:
             if x > t:
                 envelope += amplitude * math.exp(-(x - t) * decay)
         signal = (math.sin(i * .47 + math.sin(i * .31)) * .4 + math.sin(i * .87)
                   * .2 + math.sin(i * .134) * .35 + rand.gauss(0, .36))
         values.append(f'{i},{82 + max(-80, min(80, envelope * signal)):.1f}')
+    # Match both ends at the baseline so adjacent copies form a continuous trace.
+    values[0] = '0,82'
+    values.append('1350,82')
     write('assets/images/trace.svg', f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 164" preserveAspectRatio="none">
 <polyline fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" points="{' '.join(values)}"/></svg>''')
 
@@ -63,6 +67,8 @@ ICONS = {
     'close': '<path d="M5 5l14 14M19 5 5 19"/>',
     'copy': '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     'check': '<path d="M20 6 9 17l-5-5"/>',
+    'pause': '<path d="M8 5v14M16 5v14" stroke-width="3.4"/>',
+    'play': '<path d="M7 4l12 8-12 8z" fill="currentColor"/>',
 }
 
 
@@ -147,10 +153,16 @@ class Page:
     def hero(self):
         label = self.t('Email', '邮箱')
         hint = self.t('Email — go to Contact and copy my university address', '邮箱，前往联系方式并复制学校邮箱')
+        trace = asset('assets/images/trace.svg')
         email = f'<a class="primary" href="#contact" data-email-jump aria-label="{hint}" title="{hint}">{icon("mail")}{label}</a>' if data['email'] else ''
         return f'''
 <section id="home" class="hero">
-  <div class="landscape" aria-hidden="true"><img class="range" src="assets/images/range.webp" fetchpriority="high" alt=""><img class="trace" src="assets/images/trace.svg" alt=""></div>
+  <div class="landscape" aria-hidden="true">
+    <img class="range" src="assets/images/range.webp" fetchpriority="high" alt="">
+    <div class="trace">
+      <div class="trace-track"><img src="{trace}" alt=""><img src="{trace}" alt=""></div>
+    </div>
+  </div>
   <div class="shell">
     <div class="intro">
       <div class="identity">
@@ -173,11 +185,14 @@ class Page:
       </div>
     </div>
   </div>
+  <button class="trace-toggle" type="button" hidden
+          data-pause="{self.t('Pause seismic waveform', '暂停地震波动画')}"
+          data-play="{self.t('Play seismic waveform', '播放地震波动画')}">{icon('pause')}{icon('play')}</button>
 </section>'''
 
     def research(self):
         rows = []
-        for topic in data['research']:
+        for number, topic in enumerate(data['research'], start=1):
             key = valid_id(topic)
             text = self.field('text', topic)
             method = topic.get('methodLink')
@@ -190,6 +205,7 @@ class Page:
             note = f'<p>{self.field("note", topic)}</p>' if topic.get('note') else ''
             rows.append(f'''
     <article id="{key}" class="interest">
+      <span class="interest-index" aria-hidden="true">{number:02d}</span>
       <h3>{self.field("title", topic)}</h3>
       <div class="interest-body"><p>{text}</p>{note}</div>
     </article>''')
@@ -397,6 +413,7 @@ class Page:
         <h2 id="contact-title">{self.t("Contact", "联系方式")}</h2>{emails}
       </div>
       <div class="contact-meta">
+        <img class="university-seal" src="{asset('assets/images/sustech.svg')}" width="72" height="72" alt="">
         {self.institution("ess", True)}
         {self.institution("sustech", True)}
         <span>{self.field("location")}</span>
@@ -479,12 +496,12 @@ def main():
             raise ValueError('论文署名标记应为 true 或 false ' + paper['id'])
         if not paper['doi'].startswith('10.') or '/' not in paper['doi']:
             raise ValueError('请填写 DOI 编号 ' + paper['id'])
+    waveform()
     pages = [Page(lang) for lang in ('en', 'zh')]
     rendered = {page.path: page.render() for page in pages}
-    for name in files - {'assets/images/trace.svg'}:
+    for name in files:
         if not (ROOT / name).is_file():
             raise FileNotFoundError(name)
-    waveform()
     for p in data['publications']:
         write('citations/' + valid_id(p) + '.bib', bibtex(p))
     for path, html in rendered.items():

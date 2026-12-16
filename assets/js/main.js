@@ -25,6 +25,40 @@ document.addEventListener('keydown', event => {
   }
 });
 
+function setupWaveform() {
+  const track = document.querySelector('.trace-track');
+  const button = document.querySelector('.trace-toggle');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = motion.matches;
+  let visible = true;
+
+  function updateMotion() {
+    track.classList.toggle('running', visible && !document.hidden && !paused);
+    button.classList.toggle('paused', paused);
+    button.title = paused ? button.dataset.play : button.dataset.pause;
+    button.setAttribute('aria-label', button.title);
+  }
+
+  button.addEventListener('click', () => {
+    paused = !paused;
+    updateMotion();
+  });
+  motion.addEventListener?.('change', () => {
+    paused = motion.matches;
+    updateMotion();
+  });
+  document.addEventListener('visibilitychange', updateMotion);
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updateMotion();
+    });
+    observer.observe(track.parentElement);
+  }
+  updateMotion();
+  button.hidden = false;
+}
+
 if (document.body.classList.contains('homepage')) {
   // Chrome opens local file:// links as text. Use the same citation inline offline.
   if (location.protocol === 'file:') {
@@ -194,4 +228,5 @@ if (document.body.classList.contains('homepage')) {
   window.addEventListener('resize', update);
   window.addEventListener('load', update);
   window.addEventListener('hashchange', update);
+  setupWaveform();
 }
