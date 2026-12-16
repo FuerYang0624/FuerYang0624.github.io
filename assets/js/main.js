@@ -106,39 +106,59 @@ if (document.body.classList.contains('homepage')) {
     if (item?.matches('.paper, .project')) item.scrollIntoView();
   });
 
-  // One-click copy for contact email with file:// fallback.
-  for (const button of document.querySelectorAll('.copy-btn[data-copy]')) {
-    let timer = 0;
-    button.addEventListener('click', async () => {
-      const value = button.dataset.copy;
-      let ok = false;
+  const contact = document.getElementById('contact');
+  const copyButton = contact.querySelector('.copy-btn');
+  if (copyButton) {
+    const address = contact.querySelector('.email-address');
+    const status = contact.querySelector('.copy-status');
+    let timer;
+
+    function selectAddress() {
+      const range = document.createRange();
+      range.selectNodeContents(address);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+
+    async function copyEmail() {
+      // Start writing during the click, before a smooth scroll can finish.
+      let copied = false;
       try {
         if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(value);
-          ok = true;
+          await navigator.clipboard.writeText(address.textContent);
+          copied = true;
+        } else {
+          // Local previews and older browsers may lack the Clipboard API.
+          selectAddress();
+          copied = document.execCommand('copy');
+          if (copied) window.getSelection().removeAllRanges();
         }
-      } catch {}
-      if (!ok) {
-        const field = document.createElement('textarea');
-        field.value = value;
-        field.setAttribute('readonly', '');
-        field.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
-        document.body.appendChild(field);
-        field.focus({ preventScroll: true });
-        field.select();
-        field.setSelectionRange(0, value.length);
-        try { ok = document.execCommand('copy'); } catch {}
-        field.remove();
+      } catch {
+        // A browser that blocks writing should still allow a manual copy.
       }
-      if (!ok) return;
-      const label = button.querySelector('span');
-      if (label) label.textContent = button.dataset.done || 'Copied';
-      button.classList.add('is-copied');
+      if (!copied) selectAddress();
       clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (label) label.textContent = button.dataset.label || 'Copy';
-        button.classList.remove('is-copied');
-      }, 2000);
+      copyButton.classList.toggle('is-copied', copied);
+      status.classList.toggle('manual', !copied);
+      status.textContent = copied ? status.dataset.success : status.dataset.failure;
+      timer = setTimeout(() => {
+        status.textContent = '';
+        copyButton.classList.remove('is-copied');
+      }, copied ? 3500 : 8500);
+    }
+
+    copyButton.addEventListener('click', copyEmail);
+    document.querySelector('[data-email-jump]').addEventListener('click', event => {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const hash = event.currentTarget.hash;
+      if (location.hash !== hash) history.pushState(null, '', hash);
+      event.preventDefault();
+      address.parentElement.focus({ preventScroll: true });
+      copyEmail();
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      contact.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'start' });
+      update();
     });
   }
 

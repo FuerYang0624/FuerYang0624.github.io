@@ -133,8 +133,8 @@ class Page:
   </div>
 </header>'''
 
-    def title(self, text, link=''):
-        return f'<div class="heading"><h2>{text}</h2><span class="rule"></span>{link}</div>'
+    def title(self, text):
+        return f'<h2 class="heading">{text}</h2>'
 
     def identity(self):
         return f'<h1>{self.name} <span lang="{self.t("zh-CN","en")}">{escape(data["name"][self.t("zh", "en")])}</span></h1>'
@@ -145,7 +145,9 @@ class Page:
         return f'<a class="institution" href="{self.field("url", inst)}">{self.field("name", inst)}{arrow}</a>'
 
     def hero(self):
-        email = f'<a class="primary" href="mailto:{self.field("email")}" title="{self.field("email")}">{icon("mail")}{self.t("Email", "邮件")}</a>' if data['email'] else ''
+        label = self.t('Email', '邮箱')
+        hint = self.t('Email — go to Contact and copy my university address', '邮箱，前往联系方式并复制学校邮箱')
+        email = f'<a class="primary" href="#contact" data-email-jump aria-label="{hint}" title="{hint}">{icon("mail")}{label}</a>' if data['email'] else ''
         return f'''
 <section id="home" class="hero">
   <div class="landscape" aria-hidden="true"><img class="range" src="assets/images/range.webp" fetchpriority="high" alt=""><img class="trace" src="assets/images/trace.svg" alt=""></div>
@@ -366,30 +368,47 @@ class Page:
   <ol class="news">{"".join(items)}</ol>
 </section>'''
 
-    def contact_links(self):
+    def contact(self):
         emails = ''
         if data['email']:
             addr = self.field('email')
-            emails += f'<a class="primary" href="mailto:{addr}">{icon("mail")}{addr}</a>'
-            emails += f'<button type="button" class="copy-btn" data-copy="{addr}" data-label="{self.t("Copy", "复制邮箱")}" data-done="{self.t("Copied", "已复制")}" aria-label="{self.t("Copy email address", "复制邮箱地址")}">{icon("copy")}{icon("check")}<span>{self.t("Copy", "复制邮箱")}</span></button>'
+            copy_hint = self.t('Copy university email address', '复制学校邮箱')
+            emails = f'''
+        <div class="email-row">
+          <a class="primary" href="mailto:{addr}">{icon("mail")}<span class="email-address">{addr}</span></a>
+          <button type="button" class="copy-btn" aria-label="{copy_hint}" title="{copy_hint}">
+            {icon("copy")}{icon("check")}
+          </button>
+          <span class="copy-status" role="status" aria-atomic="true"
+                data-success="{self.t('Email address copied', '已复制学校邮箱')}"
+                data-failure="{self.t('Copy manually', '请手动复制')}"></span>
+        </div>'''
         if data.get('personalEmail'):
             personal = self.field('personalEmail')
-            emails += f'<a class="chip secondary" href="mailto:{personal}">{self.t("Personal", "个人邮箱")} · {personal}</a>'
+            emails += f'<p class="personal-email">{self.t("Personal", "个人邮箱")} · <a href="mailto:{personal}">{personal}</a></p>'
         links = [(self.t('Google Scholar', '谷歌学术'), self.scholar), ('ORCID', self.field('orcid')),
                  (self.t('Bilibili', '哔哩哔哩'), self.field('bilibili')), ('GitHub', self.field('github'))]
-        profiles = ''.join(f'<a class="chip" href="{url}">{name}{icon("out")}</a>' for name, url in links)
-        email_row = f'<div class="links contact-emails">{emails}</div>' if emails else ''
-        return f'<div class="contact-groups">{email_row}<div class="links contact-profiles">{profiles}</div></div>'
-
-    def contact(self):
+        profiles = ''.join(f'<a href="{url}">{name}{icon("out")}</a>' for name, url in links)
         return f'''
-<section id="contact">
-  <div class="shell contact-inner">
-    <h2>{self.nav["contact"]}</h2>
-    <p class="contact-meta"><span class="meta-seg">{self.institution("ess")}</span><span class="meta-seg">{self.institution("sustech")}</span><span class="meta-seg">{self.field("location")}</span></p>
-    {self.contact_links()}
+<footer id="contact" aria-labelledby="contact-title">
+  <div class="shell">
+    <div class="contact-inner">
+      <div class="contact-emails">
+        <h2 id="contact-title">{self.t("Contact", "联系方式")}</h2>{emails}
+      </div>
+      <div class="contact-meta">
+        {self.institution("ess", True)}
+        {self.institution("sustech", True)}
+        <span>{self.field("location")}</span>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span class="copyright">© {date.today().year} {self.name}</span>
+      <div class="links contact-profiles">{profiles}</div>
+      <a class="back-top" href="#top">{self.t('Back to top', '返回顶部')}{icon('up')}</a>
+    </div>
   </div>
-</section>'''
+</footer>'''
 
     def render(self):
         alt = self.t('zh-CN', 'en')
@@ -403,7 +422,7 @@ class Page:
             'email': data['email'], 'sameAs': [data[k] for k in ['scholar', 'orcid', 'bilibili', 'github']],
             'knowsAbout': [item['title'][self.lang] for item in data['research']]
         }
-        body = self.hero() + self.research() + self.publications() + self.experience() + self.news() + self.contact()
+        body = self.hero() + self.research() + self.publications() + self.experience() + self.news()
         return f'''<!doctype html>
 <!-- Generated by build.py. Edit content.json to update both languages. -->
 <html lang="{lang}">
@@ -426,9 +445,7 @@ class Page:
 <main id="main">
 {body}
 </main>
-<footer><div class="shell"><span>© {date.today().year} {self.name}</span>
-  <a class="back-top" href="#top">{self.t('Back to top', '返回顶部')}{icon('up')}</a>
-</div></footer>
+{self.contact()}
 </body>
 </html>'''
 

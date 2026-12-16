@@ -20,9 +20,11 @@
   --sans:
     Arial, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
     system-ui, sans-serif;
+  --heading: Inter, var(--sans);
   --serif: Georgia, Source, "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
   --bar: 72px;
-  --section-gap: clamp(34px, 2.8vw, 42px);
+  --section-gap: clamp(48px, 4.25vw, 68px);
+  --section-title: clamp(34px, 2.9vw, 42px);
   --row-pad: clamp(13px, 1.03vw, 16px);
   --date-col: clamp(156px, 15%, 180px);
   --wrap: min(84%, 1200px);
@@ -98,7 +100,7 @@ h1,
 h2,
 h3,
 .brand {
-  font-family: var(--serif);
+  font-family: var(--heading);
   font-weight: 580;
   color: var(--ink);
   line-height: 1.2;
@@ -109,7 +111,9 @@ h1,
   font-family: Source, var(--serif);
 }
 h2 {
-  font-size: clamp(30px, 2.4vw, 36px);
+  font-size: var(--section-title);
+  font-weight: 650;
+  letter-spacing: -0.036em;
 }
 h3 {
   font-size: 24px;
@@ -400,20 +404,28 @@ h1 span {
   color: var(--accent);
 }
 
-/* Research */
+/* Keep the rows close together and give each section room above its heading. */
+#research {
+  padding-top: clamp(32px, 3vw, 46px);
+}
 .block {
+  position: relative;
   padding-top: var(--section-gap);
 }
-.heading {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  margin-bottom: 4px;
+.block + .block::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--section-gap) * 0.53);
+  left: 0;
+  right: 0;
+  height: 3px;
+  background:
+    linear-gradient(var(--teal), var(--teal)) left center / clamp(36px, 4vw, 58px) 3px no-repeat,
+    linear-gradient(#b2cad3, #b2cad3) center / 100% 1px no-repeat;
+  pointer-events: none;
 }
-.rule {
-  height: 1px;
-  background: linear-gradient(90deg, #b6cfde, #e6edf2);
-  flex: 1;
+.heading {
+  margin-bottom: 6px;
 }
 .links a,
 .paper-links {
@@ -429,7 +441,6 @@ h1 span {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.contact-inner p a,
 .advisor a {
   text-decoration: underline;
   text-decoration-color: #96b6cc;
@@ -481,7 +492,7 @@ h1 span {
   font-size: clamp(19px, 1.43vw, 21px);
   font-weight: 600;
   line-height: 1.35;
-  letter-spacing: 0;
+  letter-spacing: -0.018em;
   text-wrap: pretty;
   color: var(--teal);
 }
@@ -519,9 +530,6 @@ html[lang="zh-CN"] .interests .interest h3 {
 }
 
 /* Publications, projects and optional patent records. */
-#publications {
-  position: relative;
-}
 .output-anchor {
   position: absolute;
   top: 0;
@@ -544,7 +552,7 @@ html[lang="zh-CN"] .interests .interest h3 {
 }
 .output-tabs {
   gap: clamp(20px, 2.4vw, 36px);
-  font-size: clamp(27px, 2.4vw, 36px);
+  font-size: var(--section-title);
 }
 .output-tabs a {
   gap: 10px;
@@ -781,7 +789,8 @@ details[open] .down {
   padding: 20px 0;
 }
 .project h3 {
-  font-family: var(--serif);
+  font-family: var(--heading);
+  letter-spacing: -0.018em;
   font-size: 22px;
 }
 .project p {
@@ -832,7 +841,7 @@ details[open] .down {
 }
 .grant h3 {
   font-size: clamp(20px, 1.55vw, 23px);
-  font-weight: 565;
+  font-weight: 610;
   line-height: 1.32;
   text-wrap: pretty;
   max-width: 78ch;
@@ -904,7 +913,7 @@ time {
 .entry h3 {
   font-size: clamp(18px, 1.32vw, 19px);
   line-height: 1.35;
-  font-weight: 565;
+  font-weight: 610;
   letter-spacing: -0.015em;
   text-wrap: pretty;
 }
@@ -984,113 +993,167 @@ html[lang="zh-CN"] .position {
   color: var(--accent);
 }
 
-/* The contact block follows the same baseline and column width as the dates. */
+/* Contact and site links share a single footer below the white reading area. */
 #contact {
-  margin-top: var(--section-gap);
+  --footer-accent: #9ce7dc;
+  margin-top: calc(var(--section-gap) * 0.8);
+  color: #fff;
+  background: linear-gradient(110deg, #0c2e49, #103d57 56%, #0a4851);
+  font-size: 14px;
+}
+#contact :focus-visible {
+  outline-color: var(--footer-accent);
+}
+#contact a {
+  color: inherit;
+}
+#contact a:hover {
+  color: var(--footer-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .contact-inner {
   display: grid;
-  grid-template-columns: var(--date-col) minmax(0, 1fr);
-  column-gap: 3%;
-  align-items: baseline;
-  border-top: 1px solid #bdd4e2;
-  padding-block: 25px 23px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 5%;
+  align-items: center;
+  padding-block: clamp(20px, 1.65vw, 26px);
 }
 .contact-inner h2 {
-  grid-row: span 2;
+  color: #fff;
+  margin-bottom: 6px;
 }
 .contact-meta {
-  font-size: 15px;
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-.meta-seg:last-child {
-  white-space: nowrap;
-}
-.meta-seg + .meta-seg::before {
-  content: " · ";
-  color: var(--teal);
-  margin-inline: 4px;
-}
-.contact-groups {
   display: grid;
-  gap: 6px;
-  margin-top: 10px;
+  justify-items: start;
+  gap: 4px;
+  padding-left: clamp(28px, 4vw, 60px);
+  border-left: 1px solid #ffffff42;
+  font: 16px/1.55 var(--sans);
 }
-.links {
+.contact-meta .institution {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  text-wrap: balance;
+}
+.contact-meta > span,
+.personal-email,
+.copyright {
+  color: #c7ddeb;
+}
+#contact .icon {
+  color: var(--footer-accent);
+}
+.email-row {
+  position: relative;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 20px;
+  gap: 6px 10px;
+  width: fit-content;
 }
-.links a {
-  gap: 5px;
-  min-height: 28px;
+.email-row .primary {
+  gap: 9px;
+  font: 600 clamp(18px, 1.4vw, 21px)/1.4 var(--sans);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-.contact-emails {
-  gap: 8px 12px;
+.email-address {
+  user-select: all;
+  -webkit-user-select: all;
 }
-.links .primary {
-  font-weight: 630;
-  font-size: 15px;
-}
-.links .secondary {
-  color: var(--ink);
-  font-weight: 460;
-}
-.links .mail {
-  width: 18px;
-  height: 18px;
+.personal-email {
+  margin-top: 4px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 .copy-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border: 1px solid #bad2e8;
+  width: 34px;
+  height: 34px;
+  color: #fff;
+  background: #ffffff0e;
+  border: 1px solid #ffffff66;
   border-radius: 6px;
-  min-height: 32px;
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 550;
-  margin-right: 7px;
+}
+.copy-btn:hover {
+  color: #fff;
+  background: #ffffff20;
 }
 .copy-btn .icon {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
 }
 .copy-btn:not(.is-copied) .check,
 .copy-btn.is-copied .copy {
   display: none;
 }
-.copy-btn.is-copied {
-  color: var(--teal);
-  border-color: #72b7b0;
+#contact .copy-btn.is-copied,
+#contact .is-copied .check {
+  color: #063d3c;
+  border-color: var(--footer-accent);
+  background-color: var(--footer-accent);
 }
-.copy-btn:hover {
-  background: #f0f8ff;
+.copy-status {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  max-width: 100%;
+  width: max-content;
+  font: 500 14px/1.4 var(--sans);
+  background: #fff;
+  color: #063d3c;
+  border-radius: 5px;
 }
-footer {
-  color: var(--ink);
-  font-size: 13.5px;
+.copy-status:not(:empty) {
+  padding: 6px 10px;
 }
-footer .shell {
+.footer-base, .contact-profiles, .back-top {
   display: flex;
   align-items: center;
+}
+.footer-base {
+  border-top: 1px solid #ffffff38;
+  padding-block: 6px;
   justify-content: space-between;
   gap: 20px;
-  padding-block: 15px;
-  border-top: 1px solid var(--rule);
+  font-size: 13.5px;
 }
-.back-top {
-  display: inline-flex;
-  align-items: center;
-  color: var(--accent);
+.contact-profiles {
+  gap: clamp(16px, 2vw, 30px);
+  flex-wrap: wrap;
+}
+.contact-profiles a, .back-top {
+  min-height: 34px;
   gap: 5px;
-  min-height: 32px;
+  font-weight: 520;
 }
-
+@media screen and (max-width: 1030px) {
+  .contact-inner {
+    grid-template-columns: minmax(370px, 1.1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .contact-meta {
+    padding-left: 24px;
+    font-size: 15px;
+  }
+  .email-row {
+    gap: 10px;
+  }
+  .email-row .primary {
+    font-size: 16px;
+  }
+  .footer-base {
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .contact-profiles a {
+    font-size: 13px;
+  }
+}
 html[lang="zh-CN"] h1 {
   letter-spacing: 0.025em;
   font-size: clamp(49px, 4.65vw, 70px);
@@ -1107,7 +1170,7 @@ html[lang="zh-CN"] :is(.brand, h2, h3):not([lang="en"]) {
 }
 html[lang="zh-CN"] h2 {
   font-family: var(--sans);
-  font-size: clamp(26px, 2.05vw, 32px);
+  font-size: clamp(30px, 2.45vw, 36px);
   line-height: 1.35;
 }
 html[lang="zh-CN"] .intro {
@@ -1402,7 +1465,7 @@ html[lang="zh-CN"] .intro {
 @media screen and (max-width: 760px) {
   :root {
     --wrap: 89%;
-    --section-gap: 29px;
+    --section-gap: 40px;
     --row-pad: 13px;
   }
   .interest {
@@ -1420,7 +1483,7 @@ html[lang="zh-CN"] .intro {
     line-height: 1.73;
   }
   html[lang="zh-CN"] h2 {
-    font-size: 24px;
+    font-size: 27px;
   }
   #research .heading {
     margin-bottom: 0;
@@ -1506,10 +1569,9 @@ html[lang="zh-CN"] .intro {
     gap: 6px;
   }
   h2 {
-    font-size: 30px;
+    font-size: 33px;
   }
   .heading {
-    gap: 14px;
     margin-bottom: 3px;
   }
   .output-head {
@@ -1518,7 +1580,7 @@ html[lang="zh-CN"] .intro {
     padding-bottom: 6px;
   }
   .output-tabs {
-    font-size: clamp(23px, 5.9vw, 29px);
+    font-size: clamp(23px, 6.7vw, 33px);
     border-bottom: 1px solid var(--rule);
     width: 100%;
     flex-wrap: wrap;
@@ -1610,43 +1672,34 @@ html[lang="zh-CN"] .intro {
     margin-bottom: 2px;
   }
   .contact-inner {
-    display: block;
-    padding-block: 20px;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 20px 0 8px;
   }
   .contact-meta {
-    font-size: 14px;
-    margin-top: 9px;
-  }
-  .contact-groups {
-    margin-top: 10px;
+    padding-left: 0;
+    border: 0;
     gap: 2px;
   }
-  .links {
-    gap: 3px 15px;
+  .footer-base {
+    padding: 0;
+    gap: 0;
+    border: 0;
   }
-  .links a {
-    min-height: 34px;
+  .contact-profiles {
+    order: -1;
+    width: 100%;
+    padding-bottom: 8px;
+    margin-bottom: 0;
+    border-bottom: 1px solid #ffffff38;
+    gap: 0 20px;
   }
-  .links .primary {
-    font-size: 14px;
-  }
-  .links .secondary {
-    font-size: 13px;
-  }
-  .contact-emails {
-    gap: 2px 9px;
+  .back-top {
+    min-height: 42px;
   }
   .copy-btn {
-    padding-inline: 7px;
-    font-size: 12.5px;
-    margin: 0;
-  }
-  .contact-profiles a {
-    font-size: 13px;
-  }
-  footer .shell {
-    padding-block: 11px;
-    font-size: 13px;
+    width: 38px;
+    height: 38px;
   }
 }
 @media screen and (max-width: 650px) {
@@ -1731,18 +1784,22 @@ html[lang="zh-CN"] .intro {
     grid-template-columns: auto 1fr;
     column-gap: 24px;
   }
-  .meta-seg {
-    display: block;
+  .email-row .primary {
+    font-size: clamp(14px, 4.25vw, 17px);
+    gap: 6px;
   }
-  .meta-seg + .meta-seg::before {
-    display: none;
+  .personal-email {
+    font-size: 13px;
+  }
+  .contact-meta {
+    font-size: 14px;
   }
   .bio {
     font-size: 16px;
     line-height: 1.62;
   }
   h2 {
-    font-size: 27px;
+    font-size: clamp(27px, 7.85vw, 33px);
   }
 }
 @media screen and (max-width: 405px) {
@@ -1750,15 +1807,6 @@ html[lang="zh-CN"] .intro {
     column-gap: 12px;
   }
   .paper-links a:not([download]) .icon {
-    display: none;
-  }
-}
-@media screen and (max-width: 380px) {
-  .copy-btn {
-    width: 36px;
-    min-height: 36px;
-  }
-  .copy-btn span {
     display: none;
   }
 }
@@ -1782,23 +1830,14 @@ html[lang="zh-CN"] .intro {
     font-size: 12px;
   }
   .output-tabs {
-    font-size: 21px;
-    gap: 14px;
-  }
-  .heading {
-    gap: 8px;
-  }
-  .links .primary {
-    font-size: 13px;
+    font-size: 22px;
+    gap: 12px;
   }
   .paper-links {
     column-gap: 9px;
   }
   .paper-links a .icon {
     display: none;
-  }
-  .heading .rule {
-    background: transparent;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1810,6 +1849,20 @@ html[lang="zh-CN"] .intro {
 }
 
 @media print {
+  .block + .block::before {
+    content: none;
+  }
+  #contact {
+    color: #000;
+    background: #fff;
+    break-inside: avoid;
+  }
+  .contact-meta > span, .personal-email, .copyright {
+    color: inherit;
+  }
+  .copy-status {
+    display: none;
+  }
   .bar,
   .landscape,
   .actions,
