@@ -11,9 +11,10 @@
   <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg?v=87e7da93b5">
   <link rel="alternate" hreflang="en" href="index.html">
   <link rel="alternate" hreflang="zh-CN" href="zh.html">
-  <link rel="stylesheet" href="assets/css/styles.css?v=426b084bcd">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Fuer Yang", "alternateName": "杨俯尔", "jobTitle": "PhD Student in Geophysics", "affiliation": {"@type": "CollegeOrUniversity", "name": "Southern University of Science and Technology", "url": "https://www.sustech.edu.cn/en/"}, "email": "12631189@mail.sustech.edu.cn", "sameAs": ["https://scholar.google.com/citations?user=FidaXbUAAAAJ", "https://orcid.org/0009-0005-2289-1523", "https://space.bilibili.com/435787862", "https://github.com/FuerYang0624"], "knowsAbout": ["Joint finite-fault inversion", "Earthquake cycle modeling", "Tsunami source inversion", "Faults and mountain building"]}</script>
-  <script defer src="assets/js/main.js?v=0b41e590c2"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=95d0babdf8">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Fuer Yang", "alternateName": "杨俯尔", "jobTitle": "PhD Student in Geophysics", "affiliation": {"@type": "CollegeOrUniversity", "name": "Southern University of Science and Technology", "url": "https://www.sustech.edu.cn/en/"}, "email": "12631189@mail.sustech.edu.cn", "sameAs": ["https://scholar.google.com/citations?user=FidaXbUAAAAJ", "https://www.researchgate.net/profile/Fuer-Yang", "https://orcid.org/0009-0005-2289-1523", "https://space.bilibili.com/435787862", "https://github.com/FuerYang0624"], "knowsAbout": ["Joint finite-fault inversion", "Earthquake cycle modeling", "Tsunami source inversion", "Faults and mountain building"]}</script>
+  <script defer src="assets/js/flight.js?v=c15c5f2d0b"></script>
+  <script defer src="assets/js/main.js?v=3e5d83e6d5"></script>
   <noscript><style>.menu-toggle,.copy-btn{display:none}.output-anchor{position:static;display:block}.output-list h2{padding-top:32px}@media(max-width:980px){.bar{position:static}.headinner{height:auto;flex-wrap:wrap;padding:12px 0}#nav{display:flex;flex-direction:row;flex-wrap:wrap;position:static;order:3;padding:4px 0 0;box-shadow:none;border:0;gap:0 18px;width:100%}#nav a{height:40px;border:0}}</style></noscript>
 </head>
 <body class="homepage" id="top">
@@ -35,6 +36,7 @@
 <section id="home" class="hero">
   <div class="landscape" aria-hidden="true">
     <img class="range" src="assets/images/range.webp" fetchpriority="high" alt="">
+    <canvas class="sky" aria-hidden="true"></canvas>
     <div class="trace"><div class="trace-plot"><img src="assets/images/trace.svg?v=da261358bc" alt=""><img src="assets/images/trace-venezuela.svg?v=23ce9ba868" alt="" hidden><img src="assets/images/trace-baqing.svg?v=713571f815" alt="" hidden></div></div>
   </div>
   <div class="shell">
@@ -48,12 +50,13 @@
       <div class="affiliation">
         <p><a class="institution" href="https://ess.sustech.edu.cn/">Department of Earth and Space Sciences</a></p>
         <p><a class="institution" href="https://www.sustech.edu.cn/en/">Southern University of Science and Technology</a></p>
-        <p class="lab"><a class="institution" href="https://faculty.sustech.edu.cn/?tagid=chenkj&amp;iscss=1&amp;snapid=1&amp;orderby=date&amp;go=2">Kejie Chen’s group<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p>
+        <p class="lab"><a class="institution" href="https://faculty.sustech.edu.cn/?tagid=chenkj&amp;iscss=1&amp;snapid=1&amp;orderby=date&amp;go=2">Kejie Chen’s group</a></p>
       </div>
       <p class="bio">I study earthquake rupture and tsunamis. I’m also interested in how slip during individual earthquakes contributes to mountain building over millions of years.</p>
       <div class="actions">
         <a class="primary" href="#contact" data-email-jump aria-label="Email — go to Contact and copy my university address" title="Email — go to Contact and copy my university address"><svg class="icon mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>Email</a>
-        <a href="https://scholar.google.com/citations?user=FidaXbUAAAAJ&amp;hl=en"><svg class="icon scholar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 8.5 11-6 11 6-11 6z" fill="currentColor"/><path d="M5 12v5c4 3.5 10 3.5 14 0v-5M22 9v7"/></svg>Google Scholar</a>
+        <a class="scholar-link" href="https://scholar.google.com/citations?user=FidaXbUAAAAJ&amp;hl=en"><svg class="icon scholar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 8.5 11-6 11 6-11 6z" fill="currentColor"/><path d="M5 12v5c4 3.5 10 3.5 14 0v-5M22 9v7"/></svg>Google Scholar</a>
+        <a href="https://www.researchgate.net/profile/Fuer-Yang" target="_blank" rel="noopener noreferrer"><svg class="icon researchgate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="4.5" fill="currentColor" stroke="none"/><path fill="white" stroke="none" fill-rule="evenodd" d="M4.4 7h5.5c5.2 0 5.6 5.3 1.2 6.3l3.4 4.8 1.5.3v.8h-3.4l-3.8-5.6h-1v4.5l1.7.3v.8H4.4v-.8l1.5-.3v-10l-1.5-.3zM7.8 8v4.6h1.5c3.4 0 3.5-4.6.1-4.6z"/><path stroke="white" stroke-width="1.25" d="M19.7 5.4a2.9 2.9 0 1 0 0 4.4V7.9h-1.9"/></svg>ResearchGate</a>
         <a href="https://orcid.org/0009-0005-2289-1523" aria-label="ORCID" title="ORCID"><svg class="icon orcid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" stroke="none"/><g stroke="white" stroke-width="1.65"><path d="M7.3 10v6.8M10.5 8v8.8h2.8a4.4 4.4 0 0 0 0-8.8z"/><circle cx="7.3" cy="7.4" r=".4"/></g></svg>ORCID</a>
         <a href="https://space.bilibili.com/435787862"><svg class="icon bilibili" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="4" stroke-width="2.2"/><path d="m7 2 4 4m6-4-4 4M8 12v3m8-3v3" stroke-width="2.4"/></svg>Bilibili</a>
       </div>
@@ -85,8 +88,8 @@
     <button class="trace-prev" type="button" hidden aria-label="Previous earthquake"
             title="Previous earthquake" aria-describedby="trace-credit"><svg class="icon next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke-width="2.2"/></svg></button>
     <button class="trace-toggle" type="button" hidden
-            data-pause="Pause seismic waveform"
-            data-play="Play seismic waveform"><svg class="icon pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3.4"/></svg><svg class="icon play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l12 8-12 8z" fill="currentColor"/></svg></button>
+            data-pause="Pause waveform and flight"
+            data-play="Play waveform and flight"><svg class="icon pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3.4"/></svg><svg class="icon play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l12 8-12 8z" fill="currentColor"/></svg></button>
     <button class="trace-next" type="button" hidden aria-label="Next earthquake"
             title="Next earthquake" aria-describedby="trace-credit"><svg class="icon next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke-width="2.2"/></svg></button>
   </div>
@@ -116,6 +119,14 @@
     </article></div>
 </section>
 <section class="block shell" id="publications">
+  <div class="section-rule" aria-hidden="true">
+    <svg viewBox="-88 -20 176 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path class="beds" d="M-88 0C-55 0-56-6-29-4M-88 0C-58 0-48 6-29 1M-64 3Q-42 10-29 6M88 0C55 0 56 6 29 4M88 0C58 0 48-6 29-1M64-3Q42-10 29-6"/>
+      
+      <path d="M14 5C17-6 9-15-1-15S-17-7-15 3C-13 13-3 17 5 12C12 8 12-3 5-7C-2-11-10-5-8 2C-7 8 1 9 4 4C7-1 1-6-3-2C-5 1-2 4 0 2M14 5Q11 5 9 3"/>
+      <path class="etch" d="M11 .5l3-1M10-3l3-2M8-6l2-4M5-8l1-5M1-9l-1-6M-2-8l-3-6M-5-7l-5-5M-7-4l-6-4M-8-1l-7-2M-8 2l-7 .5M-7 5l-6 3M-5 7l-4 5M-2 8l-2 6M1 7l2 6M4 5l4 4M6 2l4 1M5-1l4-2M3-3l1-4M0-4l-2-4M-3-2l-4-2M-4 1l-4 1M-2 3l-2 3"/>
+    </svg>
+  </div>
   <div class="output-head">
     <h2 class="output-tabs"><a id="publications-label" href="#publications" aria-controls="publications-list"><span class="tab-name">Publications</span> <span class="tab-count">4</span></a><a id="projects-label" href="#projects" aria-controls="projects-list"><span class="tab-name">Grants</span> <span class="tab-count">2</span></a></h2>
     <div class="tools" hidden>
@@ -225,7 +236,7 @@
         <span class="grant-number">No. 42174062</span>
       </div>
       <div class="citation">
-        <p class="program"><a href="https://www.nsfc.gov.cn/">National Natural Science Foundation of China (NSFC) · General Program<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p>
+        <p class="program"><a href="https://www.nsfc.gov.cn/">National Natural Science Foundation of China (NSFC) · General Program</a></p>
         <h3>Modeling 3D crustal and fault structure and strong ground motion propagation along active block boundaries</h3>
         <div class="grant-meta">
           <span class="meta-item"><span class="meta-label">Principal investigator</span><b>Dongli Zhang</b></span>
@@ -241,7 +252,7 @@
         <span class="grant-number">No. 2019QZKK0901</span>
       </div>
       <div class="citation">
-        <p class="program"><a href="https://www.sysu.edu.cn/info/2121/60152.htm">Second Tibetan Plateau Scientific Expedition and Research Program (STEP) · Task 9, Subject 1<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p>
+        <p class="program"><a href="https://www.sysu.edu.cn/info/2121/60152.htm">Second Tibetan Plateau Scientific Expedition and Research Program (STEP) · Task 9, Subject 1</a></p>
         <h3>Active faults and earthquake hazards</h3>
         <div class="grant-meta">
           <span class="meta-item"><span class="meta-label">Subject lead</span><b>Wenjun Zheng</b></span>
@@ -252,18 +263,26 @@
     </article></div>
 </section>
 <section class="block shell" id="experience">
+  <div class="section-rule" aria-hidden="true">
+    <svg viewBox="-88 -20 176 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path class="beds" d="M-88 0C-55 0-56-6-29-4M-88 0C-58 0-48 6-29 1M-64 3Q-42 10-29 6M88 0C55 0 56 6 29 4M88 0C58 0 48-6 29-1M64-3Q42-10 29-6"/>
+      
+      <path d="M-22 5L-13-4l3 2L0-13l9 11 4-4L23 5M-21 5C-10 5-6-5 0-5S9 7 21 5M-18 9C-7 9-6 0 0 0S8 11 18 9M-13 12C-7 12-3 5 0 5S8 13 13 12"/>
+      <path class="etch" d="M-6-6L-2-8 0-6 2-8 5-6M-13-4l3 5M13-6l2 7"/>
+    </svg>
+  </div>
   <h2 class="heading">Academic Experience</h2>
   <ol class="timeline">
       <li>
         <span class="period">Sep 2026 – Present</span>
         <div class="exp-body">
           <div class="entry">
-            <h3><a class="institution" href="https://www.sustech.edu.cn/en/"><span class="institution-mark mark-sustech"><img src="assets/images/sustech.svg?v=99ed08efb4" alt=""></span>Southern University of Science and Technology<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></h3>
+            <h3><a class="institution" href="https://www.sustech.edu.cn/en/"><span class="institution-mark mark-sustech"><img src="assets/images/sustech.svg?v=99ed08efb4" alt=""></span>Southern University of Science and Technology</a></h3>
             <div class="unit"><a class="institution" href="https://ess.sustech.edu.cn/">Department of Earth and Space Sciences</a></div>
           </div>
           <div class="appointment">
             <div class="position">PhD Student in Geophysics</div>
-            <div class="advisor"><span class="meta-label">Advisor</span><a href="https://faculty.sustech.edu.cn/?tagid=chenkj&amp;iscss=1&amp;snapid=1&amp;orderby=date&amp;go=2" title="Kejie Chen’s group">Kejie Chen<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+            <div class="advisor"><span class="meta-label">Advisor</span><a href="https://faculty.sustech.edu.cn/?tagid=chenkj&amp;iscss=1&amp;snapid=1&amp;orderby=date&amp;go=2" title="Kejie Chen’s group">Kejie Chen</a></div>
           </div>
         </div>
       </li>
@@ -271,12 +290,12 @@
         <span class="period">Oct 2025 – Aug 2026</span>
         <div class="exp-body">
           <div class="entry">
-            <h3><a class="institution" href="https://www.sustech.edu.cn/en/"><span class="institution-mark mark-sustech"><img src="assets/images/sustech.svg?v=99ed08efb4" alt=""></span>Southern University of Science and Technology<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></h3>
+            <h3><a class="institution" href="https://www.sustech.edu.cn/en/"><span class="institution-mark mark-sustech"><img src="assets/images/sustech.svg?v=99ed08efb4" alt=""></span>Southern University of Science and Technology</a></h3>
             <div class="unit"><a class="institution" href="https://ess.sustech.edu.cn/">Department of Earth and Space Sciences</a></div>
           </div>
           <div class="appointment">
             <div class="position">Visiting Scholar</div>
-            <div class="advisor"><span class="meta-label">Host</span><a href="https://faculty.sustech.edu.cn/?tagid=chenkj&amp;iscss=1&amp;snapid=1&amp;orderby=date&amp;go=2" title="Kejie Chen’s group">Kejie Chen<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+            <div class="advisor"><span class="meta-label">Host</span><a href="https://faculty.sustech.edu.cn/?tagid=chenkj&amp;iscss=1&amp;snapid=1&amp;orderby=date&amp;go=2" title="Kejie Chen’s group">Kejie Chen</a></div>
           </div>
         </div>
       </li>
@@ -284,12 +303,12 @@
         <span class="period">Through Oct 2025</span>
         <div class="exp-body">
           <div class="entry">
-            <h3><a class="institution" href="https://www.rails.cn/"><span class="institution-mark mark-cars"><img src="assets/images/cars.png?v=20a4a5f5b7" alt=""></span>China Academy of Railway Sciences<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></h3>
+            <h3><a class="institution" href="https://www.rails.cn/"><span class="institution-mark mark-cars"><img src="assets/images/cars.png?v=20a4a5f5b7" alt=""></span>China Academy of Railway Sciences</a></h3>
             <div class="unit">Disaster Prevention Division · Beijing</div>
           </div>
           <div class="appointment">
-            <div class="position">Research collaboration</div>
-            <div class="advisor"><span class="meta-label">Collaborator</span>Lei Duan</div>
+            <div class="position">Deep Learning for Landslide Research</div>
+            <div class="advisor"><span class="meta-label">Mentor</span>Lei Duan</div>
           </div>
         </div>
       </li>
@@ -297,12 +316,12 @@
         <span class="period">Sep 2022 – Jun 2025</span>
         <div class="exp-body">
           <div class="entry">
-            <h3><a class="institution" href="https://www.sysu.edu.cn/sysuen/"><span class="institution-mark mark-sysu"><img src="assets/images/sysu.png?v=6725f365b5" alt=""></span>Sun Yat-sen University<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></h3>
+            <h3><a class="institution" href="https://www.sysu.edu.cn/sysuen/"><span class="institution-mark mark-sysu"><img src="assets/images/sysu.png?v=6725f365b5" alt=""></span>Sun Yat-sen University</a></h3>
             <div class="unit"><a class="institution" href="https://gs.sysu.edu.cn/en/">School of Earth Sciences and Engineering</a></div>
           </div>
           <div class="appointment">
             <div class="position">MSc in Geology</div>
-            <div class="advisor"><span class="meta-label">Advisors</span>Wenjun Zheng and Dongli Zhang</div>
+            <div class="advisor"><span class="meta-label">Advisors</span><a href="https://gs.sysu.edu.cn/en/teacher/ZhengWenjun" target="_blank" rel="noopener noreferrer">Wenjun Zheng</a> and <a href="https://gs.sysu.edu.cn/en/teacher/ZhangDongli" target="_blank" rel="noopener noreferrer">Dongli Zhang</a></div>
           </div>
         </div>
       </li>
@@ -310,7 +329,7 @@
         <span class="period">Sep 2018 – Jun 2022</span>
         <div class="exp-body">
           <div class="entry">
-            <h3><a class="institution" href="https://www.lzu.edu.cn/"><span class="institution-mark mark-lzu"><img src="assets/images/lzu.png?v=27c554b3ca" alt=""></span>Lanzhou University<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></h3>
+            <h3><a class="institution" href="https://www.lzu.edu.cn/"><span class="institution-mark mark-lzu"><img src="assets/images/lzu.png?v=27c554b3ca" alt=""></span>Lanzhou University</a></h3>
             <div class="unit"><a class="institution" href="https://earth.lzu.edu.cn/">School of Earth Sciences</a></div>
           </div>
           <div class="appointment">
@@ -321,6 +340,16 @@
       </li></ol>
 </section>
 <section class="block shell" id="news">
+  <div class="section-rule" aria-hidden="true">
+    <svg viewBox="-88 -20 176 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path class="beds" d="M-88 0C-55 0-56-6-29-4M-88 0C-58 0-48 6-29 1M-64 3Q-42 10-29 6M88 0C55 0 56 6 29 4M88 0C58 0 48-6 29-1M64-3Q42-10 29-6"/>
+      
+      <g transform="rotate(24)">
+        <path d="M-12-2Q-12-16 0-16T12-2L8-4C10 5 5 16 0 16S-10 5-8-4ZM-8-4Q0-1 8-4M-4-3Q-4-13 0-13T4-3M-3-3Q-3 13 0 14Q3 13 3-3"/>
+        <path class="etch" d="M-10-6Q-8-11-6-9L-7-6ZM10-6Q8-11 6-9L7-6ZM-9 0Q-5-2-3 0H3Q5-2 9 0M-9 3Q-5 1-3 3H3Q5 1 9 3M-8 6Q-6 4-2 6H2Q6 4 8 6M-7 9Q-5 7-2 9H2Q5 7 7 9M-5 12Q0 10 5 12"/>
+      </g>
+    </svg>
+  </div>
   <h2 class="heading">News</h2>
   <ol class="news"><li><time datetime="2026-09">Sep 2026</time><div class="news-body"><a class="news-link" href="https://ess.sustech.edu.cn/Join-index-level-2026%E7%BA%A7%E5%8D%9A%E5%A3%AB-id-25-fid-8.html" target="_blank" rel="noopener noreferrer"><span>I started my PhD with Prof. Kejie Chen in the Department of Earth and Space Sciences at SUSTech.</span><svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></li><li><time datetime="2026-06">Jun 2026</time><div class="news-body"><a class="news-link" href="https://gs.sysu.edu.cn/article/2392" target="_blank" rel="noopener noreferrer"><span>Sun Yat-sen University featured our GSA Bulletin study of folded river terraces along the Minle–Damaying fault.</span><svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></li><li><time datetime="2026-04">Apr 2026</time><div class="news-body"><a class="news-link" href="https://doi.org/10.1016/j.palaeo.2026.113570" target="_blank" rel="noopener noreferrer"><span>Our paper on river profiles and uplift of the Bogda Mountains appeared in Palaeogeography, Palaeoclimatology, Palaeoecology.</span><svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></li><li><time datetime="2025-12">Dec 2025</time><div class="news-body"><a class="news-link" href="https://doi.org/10.1130/B38053.1" target="_blank" rel="noopener noreferrer"><span>My first-author paper on deformation along the Qilian Shan frontal thrust was published online in GSA Bulletin.</span><svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></li></ol>
 </section>
@@ -332,25 +361,26 @@
       <div class="contact-emails">
         <h2 id="contact-title">Contact</h2>
         <div class="email-row">
-          <a class="primary" href="mailto:12631189@mail.sustech.edu.cn"><svg class="icon mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg><span class="email-address">12631189@mail.sustech.edu.cn</span></a>
+          <span class="address-label">University</span>
+          <a class="primary" href="mailto:12631189@mail.sustech.edu.cn"><span class="email-address">12631189@mail.sustech.edu.cn</span></a>
           <button type="button" class="copy-btn" aria-label="Copy university email address" title="Copy university email address">
             <svg class="icon copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
           </button>
           <span class="copy-status" role="status" aria-atomic="true"
                 data-success="Email address copied"
                 data-failure="Copy manually"></span>
-        </div><p class="personal-email">Personal · <a href="mailto:yangfe0624@gmail.com">yangfe0624@gmail.com</a></p>
+        </div><p class="personal-email"><span class="address-label">Personal</span><a href="mailto:yangfe0624@gmail.com">yangfe0624@gmail.com</a></p>
       </div>
       <div class="contact-meta">
         <img class="university-seal" src="assets/images/sustech.svg?v=99ed08efb4" width="72" height="72" alt="">
-        <a class="institution" href="https://ess.sustech.edu.cn/">Department of Earth and Space Sciences<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-        <a class="institution" href="https://www.sustech.edu.cn/en/">Southern University of Science and Technology<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <a class="institution" href="https://ess.sustech.edu.cn/">Department of Earth and Space Sciences</a>
+        <a class="institution" href="https://www.sustech.edu.cn/en/">Southern University of Science and Technology</a>
         <span>Shenzhen, China</span>
       </div>
     </div>
     <div class="footer-base">
       <span class="copyright">© 2026 Fuer Yang</span>
-      <div class="links contact-profiles"><a href="https://scholar.google.com/citations?user=FidaXbUAAAAJ&amp;hl=en">Google Scholar<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="https://orcid.org/0009-0005-2289-1523">ORCID<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="https://space.bilibili.com/435787862">Bilibili<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="https://github.com/FuerYang0624">GitHub<svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+      <div class="links contact-profiles"><a href="https://scholar.google.com/citations?user=FidaXbUAAAAJ&amp;hl=en">Google Scholar</a><a href="https://orcid.org/0009-0005-2289-1523">ORCID</a><a href="https://space.bilibili.com/435787862">Bilibili</a><a href="https://github.com/FuerYang0624">GitHub</a></div>
       <a class="back-top" href="#top">Back to top<svg class="icon up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a>
     </div>
   </div>

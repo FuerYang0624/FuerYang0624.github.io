@@ -6,6 +6,7 @@
   "email": "12631189@mail.sustech.edu.cn",
   "personalEmail": "yangfe0624@gmail.com",
   "scholar": "https://scholar.google.com/citations?user=FidaXbUAAAAJ",
+  "researchgate": "https://www.researchgate.net/profile/Fuer-Yang",
   "orcid": "https://orcid.org/0009-0005-2289-1523",
   "bilibili": "https://space.bilibili.com/435787862",
   "github": "https://github.com/FuerYang0624",
@@ -401,13 +402,13 @@
         "zh": "至 2025.10"
       },
       "position": {
-        "en": "Research collaboration",
-        "zh": "科研合作"
+        "en": "Deep Learning for Landslide Research",
+        "zh": "基于深度学习的滑坡研究"
       },
       "institution": "cars",
       "advisorLabel": {
-        "en": "Collaborator",
-        "zh": "合作者"
+        "en": "Mentor",
+        "zh": "科研指导"
       },
       "advisor": {
         "en": "Lei Duan",
@@ -433,10 +434,22 @@
         "en": "Advisors",
         "zh": "导师"
       },
-      "advisor": {
-        "en": "Wenjun Zheng and Dongli Zhang",
-        "zh": "郑文俊、张冬丽"
-      }
+      "advisors": [
+        {
+          "name": {"en": "Wenjun Zheng", "zh": "郑文俊"},
+          "url": {
+            "en": "https://gs.sysu.edu.cn/en/teacher/ZhengWenjun",
+            "zh": "https://gs.sysu.edu.cn/teacher/ZhengWenjun"
+          }
+        },
+        {
+          "name": {"en": "Dongli Zhang", "zh": "张冬丽"},
+          "url": {
+            "en": "https://gs.sysu.edu.cn/en/teacher/ZhangDongli",
+            "zh": "https://gs.sysu.edu.cn/teacher/ZhangDongli"
+          }
+        }
+      ]
     },
     {
       "period": {

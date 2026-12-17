@@ -14,7 +14,7 @@ try:
     data = json.loads((ROOT / 'content.json').read_text(encoding='utf-8'))
 except json.JSONDecodeError as error:
     raise SystemExit(f'请检查 content.json 第 {error.lineno} 行，第 {error.colno} 列附近的标点。{error.msg}')
-files = {'.nojekyll', 'assets/css/styles.css', 'assets/js/main.js', 'assets/js/theme.js',
+files = {'.nojekyll', 'assets/css/styles.css', 'assets/js/main.js', 'assets/js/theme.js', 'assets/js/flight.js',
          'assets/images/range.webp', 'assets/images/mark.svg', 'assets/images/fuer-yang.webp',
          'assets/images/sustech.svg'}
 for family in ('inter', 'source-serif-4'):
@@ -34,6 +34,9 @@ ICONS = {
     'language': '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M3 12h18"/>',
     'mail': '<rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/>',
     'scholar': '<path d="m1 8.5 11-6 11 6-11 6z" fill="currentColor"/><path d="M5 12v5c4 3.5 10 3.5 14 0v-5M22 9v7"/>',
+    'researchgate': '<rect x="1" y="1" width="22" height="22" rx="4.5" fill="currentColor" stroke="none"/>'
+                    '<path fill="white" stroke="none" fill-rule="evenodd" d="M4.4 7h5.5c5.2 0 5.6 5.3 1.2 6.3l3.4 4.8 1.5.3v.8h-3.4l-3.8-5.6h-1v4.5l1.7.3v.8H4.4v-.8l1.5-.3v-10l-1.5-.3zM7.8 8v4.6h1.5c3.4 0 3.5-4.6.1-4.6z"/>'
+                    '<path stroke="white" stroke-width="1.25" d="M19.7 5.4a2.9 2.9 0 1 0 0 4.4V7.9h-1.9"/>',
     'orcid': '<circle cx="12" cy="12" r="11" fill="currentColor" stroke="none"/><g stroke="white" stroke-width="1.65"><path d="M7.3 10v6.8M10.5 8v8.8h2.8a4.4 4.4 0 0 0 0-8.8z"/><circle cx="7.3" cy="7.4" r=".4"/></g>',
     'bilibili': '<rect x="2" y="6" width="20" height="15" rx="4" stroke-width="2.2"/><path d="m7 2 4 4m6-4-4 4M8 12v3m8-3v3" stroke-width="2.4"/>',
     'arrow': '<path d="M4 12h16m-7-7 7 7-7 7"/>',
@@ -56,6 +59,31 @@ ICONS = {
     'play': '<path d="M7 4l12 8-12 8z" fill="currentColor"/>',
     'next': '<path d="m9 5 7 7-7 7" stroke-width="2.2"/>',
 }
+
+
+# Small field-sketch ornaments. Coordinates are centred on each section rule.
+SKETCHES = {
+    'ammonite': '''
+      <path d="M14 5C17-6 9-15-1-15S-17-7-15 3C-13 13-3 17 5 12C12 8 12-3 5-7C-2-11-10-5-8 2C-7 8 1 9 4 4C7-1 1-6-3-2C-5 1-2 4 0 2M14 5Q11 5 9 3"/>
+      <path class="etch" d="M11 .5l3-1M10-3l3-2M8-6l2-4M5-8l1-5M1-9l-1-6M-2-8l-3-6M-5-7l-5-5M-7-4l-6-4M-8-1l-7-2M-8 2l-7 .5M-7 5l-6 3M-5 7l-4 5M-2 8l-2 6M1 7l2 6M4 5l4 4M6 2l4 1M5-1l4-2M3-3l1-4M0-4l-2-4M-3-2l-4-2M-4 1l-4 1M-2 3l-2 3"/>''',
+    'fold': '''
+      <path d="M-22 5L-13-4l3 2L0-13l9 11 4-4L23 5M-21 5C-10 5-6-5 0-5S9 7 21 5M-18 9C-7 9-6 0 0 0S8 11 18 9M-13 12C-7 12-3 5 0 5S8 13 13 12"/>
+      <path class="etch" d="M-6-6L-2-8 0-6 2-8 5-6M-13-4l3 5M13-6l2 7"/>''',
+    'trilobite': '''
+      <g transform="rotate(24)">
+        <path d="M-12-2Q-12-16 0-16T12-2L8-4C10 5 5 16 0 16S-10 5-8-4ZM-8-4Q0-1 8-4M-4-3Q-4-13 0-13T4-3M-3-3Q-3 13 0 14Q3 13 3-3"/>
+        <path class="etch" d="M-10-6Q-8-11-6-9L-7-6ZM10-6Q8-11 6-9L7-6ZM-9 0Q-5-2-3 0H3Q5-2 9 0M-9 3Q-5 1-3 3H3Q5 1 9 3M-8 6Q-6 4-2 6H2Q6 4 8 6M-7 9Q-5 7-2 9H2Q5 7 7 9M-5 12Q0 10 5 12"/>
+      </g>'''
+}
+
+
+def divider(motif):
+    return f'''<div class="section-rule" aria-hidden="true">
+    <svg viewBox="-88 -20 176 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path class="beds" d="M-88 0C-55 0-56-6-29-4M-88 0C-58 0-48 6-29 1M-64 3Q-42 10-29 6M88 0C55 0 56 6 29 4M88 0C58 0 48-6 29-1M64-3Q42-10 29-6"/>
+      {SKETCHES[motif]}
+    </svg>
+  </div>'''
 
 
 def asset(path):
@@ -139,9 +167,8 @@ class Page:
     def identity(self):
         return f'<h1>{self.name} <span lang="{self.t("zh-CN","en")}">{escape(data["name"][self.t("zh", "en")])}</span></h1>'
 
-    def institution(self, key, show_arrow=False, show_logo=False):
+    def institution(self, key, show_logo=False):
         inst = data['institutions'][key]
-        arrow = icon('out') if show_arrow else ''
         mark = ''
         if show_logo and inst.get('logo'):
             filename = inst['logo']
@@ -150,7 +177,7 @@ class Page:
             path = 'assets/images/' + filename
             files.add(path)
             mark = f'<span class="institution-mark mark-{escape(key)}"><img src="{asset(path)}" alt=""></span>'
-        return f'<a class="institution" href="{self.field("url", inst)}">{mark}{self.field("name", inst)}{arrow}</a>'
+        return f'<a class="institution" href="{self.field("url", inst)}">{mark}{self.field("name", inst)}</a>'
 
     def waveforms(self):
         images, credits = [], []
@@ -189,6 +216,7 @@ class Page:
 <section id="home" class="hero">
   <div class="landscape" aria-hidden="true">
     <img class="range" src="assets/images/range.webp" fetchpriority="high" alt="">
+    <canvas class="sky" aria-hidden="true"></canvas>
     <div class="trace"><div class="trace-plot">{traces}</div></div>
   </div>
   <div class="shell">
@@ -202,12 +230,13 @@ class Page:
       <div class="affiliation">
         <p>{self.institution("ess")}</p>
         <p>{self.institution("sustech")}</p>
-        <p class="lab">{self.institution("chen", True)}</p>
+        <p class="lab">{self.institution("chen")}</p>
       </div>
       <p class="bio">{self.field('intro')}</p>
       <div class="actions">
         {email}
-        <a href="{self.scholar}">{icon('scholar')}{self.t('Google Scholar','谷歌学术')}</a>
+        <a class="scholar-link" href="{self.scholar}">{icon('scholar')}{self.t('Google Scholar','谷歌学术')}</a>
+        <a href="{self.field('researchgate')}" {NEW_TAB}>{icon('researchgate')}ResearchGate</a>
         <a href="{self.field('orcid')}" aria-label="ORCID" title="ORCID">{icon('orcid')}ORCID</a>
         <a href="{self.field('bilibili')}">{icon('bilibili')}{self.t('Bilibili','哔哩哔哩')}</a>
       </div>
@@ -218,8 +247,8 @@ class Page:
     <button class="trace-prev" type="button" hidden aria-label="{prev_label}"
             title="{prev_label}" aria-describedby="trace-credit">{icon('next')}</button>
     <button class="trace-toggle" type="button" hidden
-            data-pause="{self.t('Pause seismic waveform', '暂停地震波动画')}"
-            data-play="{self.t('Play seismic waveform', '播放地震波动画')}">{icon('pause')}{icon('play')}</button>
+            data-pause="{self.t('Pause waveform and flight', '暂停地震波和翼龙动画')}"
+            data-play="{self.t('Play waveform and flight', '播放地震波和翼龙动画')}">{icon('pause')}{icon('play')}</button>
     <button class="trace-next" type="button" hidden aria-label="{next_label}"
             title="{next_label}" aria-describedby="trace-credit">{icon('next')}</button>
   </div>
@@ -308,7 +337,7 @@ class Page:
         f = lambda k: self.field(k, item)
         program = f('program')
         if item.get('programUrl'):
-            program = f'<a href="{f("programUrl")}">{program}{icon("out")}</a>'
+            program = f'<a href="{f("programUrl")}">{program}</a>'
         paper_actions = ''
         if item.get('paper'):
             paper = next(p for p in data['publications'] if p['id'] == item['paper'])
@@ -367,6 +396,7 @@ class Page:
             panels.append(f'<div class="output-list" id="{key}-list" aria-labelledby="{key}-label" role="region">{title}{"".join(rows)}</div>')
         return f'''
 <section class="block shell" id="publications">
+  {divider('ammonite')}
   <div class="output-head">
     <h2 class="output-tabs">{"".join(tabs)}</h2>
     <div class="tools" hidden>
@@ -391,6 +421,27 @@ class Page:
   {"".join(panels)}
 </section>'''
 
+    def advisor_names(self, job):
+        if job.get('advisors'):
+            names = []
+            for advisor in job['advisors']:
+                name = self.field('name', advisor)
+                if advisor.get('url'):
+                    url = self.field('url', advisor)
+                    if not url.startswith('https://'):
+                        raise ValueError('请检查导师主页链接 ' + name)
+                    name = f'<a href="{url}" {NEW_TAB}>{name}</a>'
+                names.append(name)
+            if self.lang == 'en' and len(names) > 1:
+                return ', '.join(names[:-1]) + ' and ' + names[-1]
+            return '、'.join(names)
+
+        name = self.field('advisor', job)
+        if job.get('group'):
+            group = data['institutions'][job['group']]
+            return f'<a href="{self.field("url", group)}" title="{self.field("name", group)}">{name}</a>'
+        return name
+
     def experience(self):
         items = []
         for job in data['experience']:
@@ -400,26 +451,23 @@ class Page:
                 unit = self.institution(job['unit'])
             elif job.get('unitName'):
                 unit = f('unitName')
-            person = f('advisor')
-            if job.get('group'):
-                group = data['institutions'][job['group']]
-                person = f'<a href="{self.field("url", group)}" title="{self.field("name", group)}">{person}{icon("out")}</a>'
             items.append(f'''
       <li>
         <span class="period">{f("period")}</span>
         <div class="exp-body">
           <div class="entry">
-            <h3>{self.institution(job["institution"], show_arrow=True, show_logo=True)}</h3>
+            <h3>{self.institution(job["institution"], show_logo=True)}</h3>
             <div class="unit">{unit}</div>
           </div>
           <div class="appointment">
             <div class="position">{f("position")}</div>
-            <div class="advisor"><span class="meta-label">{f("advisorLabel")}</span>{person}</div>
+            <div class="advisor"><span class="meta-label">{f("advisorLabel")}</span>{self.advisor_names(job)}</div>
           </div>
         </div>
       </li>''')
         return f'''
 <section class="block shell" id="experience">
+  {divider('fold')}
   {self.title(self.t("Academic Experience", "学术经历"))}
   <ol class="timeline">{"".join(items)}</ol>
 </section>'''
@@ -438,6 +486,7 @@ class Page:
             items.append(f'<li><time datetime="{stamp}">{label}</time><div class="news-body">{sentence}</div></li>')
         return f'''
 <section class="block shell" id="news">
+  {divider('trilobite')}
   {self.title(self.nav["news"])}
   <ol class="news">{"".join(items)}</ol>
 </section>'''
@@ -449,7 +498,8 @@ class Page:
             copy_hint = self.t('Copy university email address', '复制学校邮箱')
             emails = f'''
         <div class="email-row">
-          <a class="primary" href="mailto:{addr}">{icon("mail")}<span class="email-address">{addr}</span></a>
+          <span class="address-label">{self.t("University", "学校邮箱")}</span>
+          <a class="primary" href="mailto:{addr}"><span class="email-address">{addr}</span></a>
           <button type="button" class="copy-btn" aria-label="{copy_hint}" title="{copy_hint}">
             {icon("copy")}{icon("check")}
           </button>
@@ -459,10 +509,10 @@ class Page:
         </div>'''
         if data.get('personalEmail'):
             personal = self.field('personalEmail')
-            emails += f'<p class="personal-email">{self.t("Personal", "个人邮箱")} · <a href="mailto:{personal}">{personal}</a></p>'
+            emails += f'<p class="personal-email"><span class="address-label">{self.t("Personal", "个人邮箱")}</span><a href="mailto:{personal}">{personal}</a></p>'
         links = [(self.t('Google Scholar', '谷歌学术'), self.scholar), ('ORCID', self.field('orcid')),
                  (self.t('Bilibili', '哔哩哔哩'), self.field('bilibili')), ('GitHub', self.field('github'))]
-        profiles = ''.join(f'<a href="{url}">{name}{icon("out")}</a>' for name, url in links)
+        profiles = ''.join(f'<a href="{url}">{name}</a>' for name, url in links)
         return f'''
 <footer id="contact" aria-labelledby="contact-title">
   <div class="shell">
@@ -472,8 +522,8 @@ class Page:
       </div>
       <div class="contact-meta">
         <img class="university-seal" src="{asset('assets/images/sustech.svg')}" width="72" height="72" alt="">
-        {self.institution("ess", True)}
-        {self.institution("sustech", True)}
+        {self.institution("ess")}
+        {self.institution("sustech")}
         <span>{self.field("location")}</span>
       </div>
     </div>
@@ -494,7 +544,7 @@ class Page:
             'alternateName': data['name'][alt[:2]], 'jobTitle': data['role'][self.lang],
             'affiliation': {'@type': 'CollegeOrUniversity', 'name': data['institutions']['sustech']['name'][self.lang],
                             'url': data['institutions']['sustech']['url'][self.lang]},
-            'email': data['email'], 'sameAs': [data[k] for k in ['scholar', 'orcid', 'bilibili', 'github']],
+            'email': data['email'], 'sameAs': [data[k] for k in ['scholar', 'researchgate', 'orcid', 'bilibili', 'github']],
             'knowsAbout': [item['title'][self.lang] for item in data['research']]
         }
         body = self.hero() + self.research() + self.publications() + self.experience() + self.news()
@@ -513,6 +563,7 @@ class Page:
   <link rel="alternate" hreflang="{alt}" href="{self.other}">
   <link rel="stylesheet" href="{asset('assets/css/styles.css')}">
   <script type="application/ld+json">{json.dumps(person, ensure_ascii=False).replace('<', '&lt;')}</script>
+  <script defer src="{asset('assets/js/flight.js')}"></script>
   <script defer src="{asset('assets/js/main.js')}"></script>
   <noscript><style>.menu-toggle,.copy-btn{{display:none}}.output-anchor{{position:static;display:block}}.output-list h2{{padding-top:32px}}@media(max-width:980px){{.bar{{position:static}}.headinner{{height:auto;flex-wrap:wrap;padding:12px 0}}#nav{{display:flex;flex-direction:row;flex-wrap:wrap;position:static;order:3;padding:4px 0 0;box-shadow:none;border:0;gap:0 18px;width:100%}}#nav a{{height:40px;border:0}}}}</style></noscript>
 </head>

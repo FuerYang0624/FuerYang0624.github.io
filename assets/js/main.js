@@ -27,6 +27,7 @@ document.addEventListener('keydown', event => {
 
 // The plot's animation is the only clock for both the record and its sources.
 function setupWaveform() {
+  const fly = window.createFlight?.(document.querySelector('.sky'));
   const trace = document.querySelector('.trace');
   const plot = trace.querySelector('.trace-plot');
   const images = plot.querySelectorAll('img');
@@ -59,6 +60,7 @@ function setupWaveform() {
 
   function updateMotion() {
     const running = visible && !document.hidden && !paused && !credit.contains(document.activeElement);
+    fly?.(running);
     if (running) trace.classList.add('replay');
     trace.classList.toggle('running', running);
     button.classList.toggle('paused', paused);
@@ -100,6 +102,19 @@ function setupWaveform() {
   updateMotion();
   button.hidden = false;
   prevButton.hidden = nextButton.hidden = images.length < 2;
+}
+
+// Draw each geological detail once, leaving a quiet rule during reading.
+function setupDividers() {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('revealed');
+      observer.unobserve(entry.target);
+    }
+  });
+  document.querySelectorAll('.section-rule').forEach(rule => observer.observe(rule));
 }
 
 function setupDoiLinks() {
@@ -328,4 +343,5 @@ if (document.body.classList.contains('homepage')) {
   window.addEventListener('load', update);
   window.addEventListener('hashchange', update);
   setupWaveform();
+  setupDividers();
 }
