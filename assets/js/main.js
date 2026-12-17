@@ -25,6 +25,60 @@ document.addEventListener('keydown', event => {
   }
 });
 
+// Use elapsed time in the recording, independent of the playback speed.
+function setupRecordViewer(dialog, currentIndex, onChange, updateMotion) {
+  const open = document.querySelector('.trace-inspect');
+  if (!dialog?.showModal) return;
+  const options = dialog.querySelectorAll('.record-choices button');
+  const records = dialog.querySelectorAll('.record');
+  const sliders = [...records].map(record => {
+    const input = record.querySelector('input');
+    const clock = record.querySelector('.record-time bdi');
+    const start = Date.parse(record.dataset.start);
+    function showTime() {
+      const time = new Date(start + 1000 * input.valueAsNumber).toISOString();
+      const text = time.slice(0, 10) + ' ' + time.slice(11, 19) + ' UTC';
+      clock.textContent = text;
+      input.setAttribute('aria-valuetext', text);
+      input.parentElement.style.setProperty('--cursor', (100 * input.valueAsNumber / input.max) + '%');
+    }
+    input.addEventListener('input', showTime);
+    showTime();
+    return input;
+  });
+
+  function selectRecord(index) {
+    if (index !== currentIndex()) onChange(index);
+    options.forEach((option, i) => {
+      option.setAttribute('aria-pressed', String(i === index));
+      records[i].hidden = i !== index;
+    });
+  }
+  options.forEach((option, index) => {
+    option.addEventListener('click', () => selectRecord(index));
+  });
+  function inspect(index) {
+    selectRecord(index);
+    dialog.showModal();
+    updateMotion();
+    sliders[index].focus({preventScroll: true});
+  }
+  open.addEventListener('click', () => inspect(currentIndex()));
+  for (const link of document.querySelectorAll('.record-link')) {
+    link.disabled = false;
+    link.title = link.getAttribute('aria-label');
+    link.addEventListener('click', () => inspect(Number(link.dataset.record)));
+  }
+  dialog.addEventListener('close', updateMotion);
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+  open.hidden = false;
+}
+
 // The plot's animation is the only clock for both the record and its sources.
 function setupWaveform() {
   const fly = window.createFlight?.(document.querySelector('.sky'));
@@ -36,20 +90,25 @@ function setupWaveform() {
   const button = document.querySelector('.trace-toggle');
   const prevButton = document.querySelector('.trace-prev');
   const nextButton = document.querySelector('.trace-next');
+  const dialog = document.getElementById('record-view');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0;
   let paused = motion.matches;
   let visible = true;
 
+  function display(index) {
+    if (!images[index].complete || !images[index].naturalWidth) return false;
+    images[current].hidden = sources[current].hidden = true;
+    images[index].hidden = sources[index].hidden = false;
+    current = index;
+    return true;
+  }
+
   function advance(direction = 1) {
     // Keep the current pair if the next records haven't loaded yet.
     for (let step = 1; step < images.length; step++) {
       const next = (current + direction * step + images.length) % images.length;
-      if (!images[next].complete || !images[next].naturalWidth) continue;
-      images[current].hidden = sources[current].hidden = true;
-      images[next].hidden = sources[next].hidden = false;
-      current = next;
-      return true;
+      if (display(next)) return true;
     }
     return false;
   }
@@ -59,7 +118,7 @@ function setupWaveform() {
   });
 
   function updateMotion() {
-    const running = visible && !document.hidden && !paused && !credit.contains(document.activeElement);
+    const running = visible && !document.hidden && !paused && !dialog.open && !credit.contains(document.activeElement);
     fly?.(running);
     if (running) trace.classList.add('replay');
     trace.classList.toggle('running', running);
@@ -72,8 +131,7 @@ function setupWaveform() {
     paused = !paused;
     updateMotion();
   });
-  function changeRecord(direction) {
-    if (!advance(direction)) return;
+  function restart() {
     // Reset both the reveal and the baseline. Paused records stay fully visible.
     trace.classList.remove('replay');
     if (!paused) {
@@ -81,8 +139,9 @@ function setupWaveform() {
       updateMotion();
     }
   }
-  prevButton.addEventListener('click', () => changeRecord(-1));
-  nextButton.addEventListener('click', () => changeRecord(1));
+  prevButton.addEventListener('click', () => advance(-1) && restart());
+  nextButton.addEventListener('click', () => advance(1) && restart());
+  setupRecordViewer(dialog, () => current, index => display(index) && restart(), updateMotion);
   // Do not rotate a link away while a keyboard user is reading it.
   credit.addEventListener('focusin', updateMotion);
   credit.addEventListener('focusout', updateMotion);
@@ -100,6 +159,13 @@ function setupWaveform() {
     observer.observe(trace);
   }
   updateMotion();
+  // Start partway into the first record, with the main arrivals already in view.
+  // Subsequent records and manual selections draw from the first sample.
+  if (!paused && trace.getAnimations) {
+    for (const animation of trace.getAnimations({subtree: true})) {
+      animation.currentTime = 4200;
+    }
+  }
   button.hidden = false;
   prevButton.hidden = nextButton.hidden = images.length < 2;
 }
@@ -182,6 +248,8 @@ if (document.body.classList.contains('homepage')) {
 
   const links = Array.from(menu.querySelectorAll('a'));
   const sections = links.map(link => document.querySelector(link.hash));
+  const research = document.getElementById('research');
+  const news = document.getElementById('news');
   let active = -1;
   let scheduled = false;
 
@@ -313,9 +381,11 @@ if (document.body.classList.contains('homepage')) {
   function selectSection() {
     scheduled = false;
     if (bar) bar.classList.toggle('scrolled', window.scrollY > 12);
-    const limit = Math.max(100, window.innerHeight * 0.2);
+    const limit = Math.max(bar.offsetHeight + 30, window.innerHeight * 0.2);
     let index = 0;
+    const sharedRow = Math.abs(research.getBoundingClientRect().top - news.getBoundingClientRect().top) < 2;
     sections.forEach((section, i) => {
+      if (sharedRow && section === news && location.hash !== '#news') return;
       if (section.getBoundingClientRect().top < limit) index = i;
     });
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 3) {
@@ -339,9 +409,9 @@ if (document.body.classList.contains('homepage')) {
   }
   selectSection();
   window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('hashchange', update);
   window.addEventListener('resize', update);
   window.addEventListener('load', update);
-  window.addEventListener('hashchange', update);
   setupWaveform();
   setupDividers();
 }

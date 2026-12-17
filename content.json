@@ -120,8 +120,8 @@
     "zh": "中国 · 深圳"
   },
   "intro": {
-    "en": "I study earthquake rupture and tsunamis. I’m also interested in how slip during individual earthquakes contributes to mountain building over millions of years.",
-    "zh": "我研究地震破裂与海啸，也关注历次地震引起的形变如何在百万年尺度上累积并塑造山脉。"
+    "en": "I study how earthquake ruptures spread between faults and what tsunamis reveal about slip beneath the seafloor. In the Qilian Shan, I use river terraces to trace how faulting builds mountains.",
+    "zh": "我研究地震破裂如何跨越多条断层，也尝试用海啸观测反演海底断层的滑动过程。在祁连山，我通过河流阶地的变形研究断层活动与山体隆升的关系。"
   },
   "research": [
     {
@@ -131,9 +131,13 @@
         "zh": "有限断层联合反演"
       },
       "text": {
-        "en": "We jointly invert NISAR and Sentinel-1 radar data, GNSS displacements, and recordings of seismic body and surface waves to reconstruct fault geometry and rupture histories in northern Venezuela and Baqing, Tibet.",
-        "zh": "我们联合反演 NISAR 和哨兵一号（Sentinel-1）的雷达形变观测、GNSS 位移以及体波和面波波形，重建委内瑞拉北部和西藏巴青地震的断层几何与破裂过程。"
-      }
+        "en": "We reconstruct fault geometry and rupture histories for earthquakes in northern Venezuela and Baqing, Tibet. Our joint inversions combine NISAR and Sentinel-1 radar data, GNSS displacements, and body and surface waveforms.",
+        "zh": "针对委内瑞拉北部和西藏巴青地震，我们联合反演 NISAR 和 Sentinel-1 雷达观测、GNSS 位移以及体波和面波波形，重建发震断层的几何形态与破裂过程。"
+      },
+      "recordLinks": [
+        {"id": "trace-venezuela", "label": {"en": "northern Venezuela", "zh": "委内瑞拉北部"}},
+        {"id": "trace-baqing", "label": {"en": "Baqing, Tibet", "zh": "西藏巴青"}}
+      ]
     },
     {
       "id": "cycle",
@@ -142,8 +146,8 @@
         "zh": "地震周期模拟"
       },
       "text": {
-        "en": "We simulate earthquake cycles in a 3D elastic half-space using a quasi-dynamic boundary element method. We test how principal stress orientation, fault geometry and interseismic elastic interactions between faults influence whether rupture cascades across segments to produce a large earthquake.",
-        "zh": "我们用三维准动态边界元法模拟弹性半空间中的地震周期，研究主应力方向、断层几何和不同断层在震间的弹性相互作用如何影响多段级联破裂与大地震的发生。"
+        "en": "Why do some ruptures stop at a fault bend while others cross it? We simulate earthquake cycles in a 3D elastic half-space using a quasi-dynamic boundary element method. We test how principal stress orientation, fault geometry and interseismic elastic interactions affect cascading rupture.",
+        "zh": "为什么有些破裂止于断层弯曲处，另一些却能越过它？我们在三维弹性半空间中用准动态边界元法模拟地震周期，研究主应力方向、断层几何和断层之间的震间弹性相互作用如何影响多段级联破裂。"
       }
     },
     {
@@ -153,9 +157,12 @@
         "zh": "海啸观测与震源反演"
       },
       "text": {
-        "en": "We aim to refine the rupture history of the 2025 Kamchatka earthquake by jointly inverting DART bottom-pressure records and SWOT sea surface heights. We model tsunami dispersion to test how well short waves trailing the main crest constrain shallow slip near the trench.",
-        "zh": "我们希望将 SWOT 海面高度观测与 DART 海底压力记录结合，更精确地反演 2025 年勘察加地震的破裂过程。我们用正演模拟研究海啸频散，检验主波峰后的短波能否约束海沟附近的浅部滑动。"
-      }
+        "en": "We aim to combine DART seafloor pressure records with SWOT sea surface heights to refine the rupture model of the 2025 Kamchatka earthquake. We model wave dispersion to test whether short waves behind the main crest can resolve shallow slip near the trench.",
+        "zh": "我们希望在 DART 海底压力记录的基础上加入 SWOT 海面高度观测，改进对 2025 年勘察加地震破裂过程的反演。通过模拟海啸频散，我们检验主波峰后的短波能否约束海沟附近的浅部滑动。"
+      },
+      "recordLinks": [
+        {"id": "trace", "label": {"en": "2025 Kamchatka earthquake", "zh": "2025 年勘察加地震"}}
+      ]
     },
     {
       "id": "terraces",
@@ -164,12 +171,20 @@
         "zh": "活动断层与造山过程"
       },
       "text": {
-        "en": "I generate digital elevation models (DEMs) from UAV surveys and work with Quaternary dating methods, including OSL, radiocarbon (¹⁴C) and cosmogenic exposure dating. I’m interested in paleoseismic trench interpretation and have visited trenches along the Haiyuan, North Qilian Shan and Heli Shan faults.",
-        "zh": "我用无人机航测数据生成数字高程模型（DEM），熟悉光释光（OSL）、¹⁴C 和宇宙成因核素暴露测年等第四纪测年方法。我对古地震探槽解译很感兴趣，曾在海原断裂、祁连山北缘断裂和合黎山断裂现场观摩。"
+        "en": "We mapped five terraces along the Tongziba River in the eastern Qilian Shan. Folding of the terraces suggests that measuring the fault scarp alone can underestimate shortening across the Minle–Damaying fault.",
+        "zh": "我们测绘了祁连山东段童子坝河的五级河流阶地。阶地的褶皱变形表明，仅测量断层陡坎可能低估民乐—大马营断裂的地壳缩短速率。"
+      },
+      "paperLink": {
+        "id": "Yang2026Minle",
+        "label": {"en": "five terraces along the Tongziba River", "zh": "童子坝河的五级河流阶地"}
+      },
+      "noteTitle": {
+        "en": "Field methods and dating",
+        "zh": "野外调查与测年方法"
       },
       "note": {
-        "en": "I also study how low-temperature thermochronology records rock cooling and exhumation, and what these histories reveal about mountain uplift over millions of years.",
-        "zh": "我也关注如何利用低温热年代学重建岩石冷却与剥露历史，理解百万年尺度的山体隆升。"
+        "en": "I build digital elevation models (DEMs) from UAV surveys and work with optically stimulated luminescence (OSL), radiocarbon (¹⁴C) and cosmogenic exposure dating. I’m interested in paleoseismic trench interpretation and have visited trenches on the Haiyuan, North Qilian Shan and Heli Shan faults. I also explore how low-temperature thermochronology constrains exhumation and mountain uplift over millions of years.",
+        "zh": "我用无人机航测数据生成数字高程模型（DEM），熟悉光释光（OSL）、¹⁴C 和宇宙成因核素暴露测年等第四纪测年方法。我曾在海原断裂、祁连山北缘断裂和合黎山断裂现场观摩古地震探槽，对如何从地层证据识别古地震很感兴趣。我也关注如何利用低温热年代学研究岩石剥露与百万年尺度的山体隆升。"
       }
     }
   ],
@@ -177,8 +192,8 @@
     {
       "date": "2026-09",
       "text": {
-        "en": "I started my PhD with Prof. Kejie Chen in the Department of Earth and Space Sciences at SUSTech.",
-        "zh": "我在南方科技大学地球与空间科学系开始博士阶段的研究，导师为陈克杰老师。"
+        "en": "I started my PhD in geophysics with Prof. Kejie Chen at SUSTech.",
+        "zh": "我在南方科技大学开始攻读地球物理学博士学位，导师为陈克杰教授。"
       },
       "link": "https://ess.sustech.edu.cn/Join-index-level-2026%E7%BA%A7%E5%8D%9A%E5%A3%AB-id-25-fid-8.html"
     },
@@ -186,23 +201,23 @@
       "date": "2026-06",
       "text": {
         "en": "Sun Yat-sen University featured our GSA Bulletin study of folded river terraces along the Minle–Damaying fault.",
-        "zh": "中山大学报道了我们在 GSA Bulletin 上发表的研究，介绍如何用褶皱变形的河流阶地估算民乐—大马营断裂的变形速率。"
+        "zh": "中山大学报道了我们利用河流阶地褶皱研究民乐—大马营断裂变形速率的工作。"
       },
       "link": "https://gs.sysu.edu.cn/article/2392"
     },
     {
       "date": "2026-04",
       "text": {
-        "en": "Our paper on river profiles and uplift of the Bogda Mountains appeared in Palaeogeography, Palaeoclimatology, Palaeoecology.",
-        "zh": "我们关于博格达山河流地貌与阶段性隆升的研究刊于 Palaeogeography, Palaeoclimatology, Palaeoecology。"
+        "en": "Our study of 61 catchments in the Bogda Mountains links changes in river profiles to two phases of uplift.",
+        "zh": "我们发表了博格达山河流地貌研究。对 61 个流域的分析揭示了山体的两期隆升。"
       },
       "link": "https://doi.org/10.1016/j.palaeo.2026.113570"
     },
     {
       "date": "2025-12",
       "text": {
-        "en": "My first-author paper on deformation along the Qilian Shan frontal thrust was published online in GSA Bulletin.",
-        "zh": "我的第一作者论文在 GSA Bulletin 在线发表，研究祁连山前缘逆冲断裂的变形速率。"
+        "en": "My first-author paper appeared online in GSA Bulletin. From two folded terraces, we estimated a shortening rate of about 1.9 mm/yr across the Minle–Damaying fault.",
+        "zh": "我的第一作者论文在 GSA Bulletin 在线发表。我们分别利用童子坝河 T4 和 T5 两级阶地估算民乐—大马营断裂的缩短速率，结果均约为 1.9 毫米/年。"
       },
       "link": "https://doi.org/10.1130/B38053.1"
     }

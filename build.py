@@ -10,13 +10,15 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 ROOT = Path(__file__).resolve().parent
 NEW_TAB = 'target="_blank" rel="noopener noreferrer"'
+HOME_URL = 'https://fueryang0624.github.io/'
+RECORD_MINUTES = 49
 try:
     data = json.loads((ROOT / 'content.json').read_text(encoding='utf-8'))
 except json.JSONDecodeError as error:
     raise SystemExit(f'请检查 content.json 第 {error.lineno} 行，第 {error.colno} 列附近的标点。{error.msg}')
 files = {'.nojekyll', 'assets/css/styles.css', 'assets/js/main.js', 'assets/js/theme.js', 'assets/js/flight.js',
          'assets/images/range.webp', 'assets/images/mark.svg', 'assets/images/fuer-yang.webp',
-         'assets/images/sustech.svg'}
+         'assets/images/sustech.svg', 'assets/images/contours.svg'}
 for family in ('inter', 'source-serif-4'):
     files.update('assets/fonts/' + family + suffix for suffix in ('.woff2', '-LICENSE.txt'))
 
@@ -29,6 +31,9 @@ def write(path, text):
 
 
 ICONS = {
+    'pin': '<path d="M20 10.1c0 5.8-8 12-8 12s-8-6.2-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
+    'expand': '<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',
+    'group': '<circle cx="9" cy="8" r="3.6"/><path d="M2 20v-1.6c0-3 2.5-4.5 7-4.5s7 1.5 7 4.5V20M15 4.6a3.6 3.6 0 0 1 0 6.8m3 3.1c2.5.6 4 1.9 4 4.1V20"/>',
     'moon': '<path d="M20.9 14.2A9.2 9.2 0 0 1 9.8 3.1a9.2 9.2 0 1 0 11.1 11.1Z"/>',
     'sun': '<circle cx="12" cy="12" r="4.25"/><path d="M12 1.75V4m0 16v2.25M1.75 12H4m16 0h2.25M4.75 4.75l1.6 1.6m11.3 11.3 1.6 1.6M4.75 19.25l1.6-1.6m11.3-11.3 1.6-1.6"/>',
     'language': '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M3 12h18"/>',
@@ -134,8 +139,8 @@ class Page:
         self.scholar = escape(data['scholar'] + self.t('&hl=en', '&hl=zh-CN'))
         self.nav = {
             'home': self.t('Home', '首页'), 'research': self.t('Research', '研究方向'),
-            'publications': self.t('Publications &amp; Grants', '科研成果'), 'experience': self.t('Experience', '学术经历'),
-            'news': self.t('News', '动态'), 'contact': self.t('Contact', '联系')
+            'news': self.t('News', '动态'), 'publications': self.t('Publications &amp; Grants', '科研成果'),
+            'experience': self.t('Experience', '学术经历'), 'contact': self.t('Contact', '联系')
         }
 
     def t(self, en, zh):
@@ -177,10 +182,10 @@ class Page:
             path = 'assets/images/' + filename
             files.add(path)
             mark = f'<span class="institution-mark mark-{escape(key)}"><img src="{asset(path)}" alt=""></span>'
-        return f'<a class="institution" href="{self.field("url", inst)}">{mark}{self.field("name", inst)}</a>'
+        return f'<a class="institution" href="{self.field("url", inst)}" {NEW_TAB}>{mark}{self.field("name", inst)}</a>'
 
     def waveforms(self):
-        images, credits = [], []
+        images, credits, choices, records = [], [], [], []
         component = self.t('Vertical component', '竖直分量')
         for i, record in enumerate(data['waveforms']):
             path = f"assets/images/{valid_id(record)}.svg"
@@ -188,34 +193,75 @@ class Page:
             hidden = ' hidden' if i else ''
             images.append(f'<img src="{asset(path)}" alt=""{hidden}>')
             station = self.field('station', record)
+            event = self.field('event', record)
+            magnitude = f'M<sub>w</sub> {self.field("mw", record)}'
             start = datetime.fromisoformat(record['startUTC'])
-            end = start + timedelta(minutes=49)
+            end = start + timedelta(minutes=RECORD_MINUTES)
             finish = end.strftime('%H:%M' if start.date() == end.date() else '%m-%d %H:%M')
             times = f'{start:%Y-%m-%d %H:%M} – {finish} UTC'
             title = f'{start:%Y-%m-%d}'
+            detail = ''
             if 'detail' in record:
                 title += ' · ' + self.field('detail', record)
+                detail = f'<p class="record-detail">{self.field("detail", record)}</p>'
+            usgs = f'https://earthquake.usgs.gov/earthquakes/eventpage/{self.field("usgs", record)}/executive'
+            site = f'https://earthquake.usgs.gov/monitoring/operations/stations/IU/{station}/'
+            description = self.t(f'{RECORD_MINUTES}-minute vertical seismogram of the {event} earthquake at {station}.',
+                                 f'{event}在 {station} 台站的 {RECORD_MINUTES} 分钟竖直分量记录。')
+            raw = ('https://service.earthscope.org/fdsnws/dataselect/1/query?net=IU'
+                   f'&amp;sta={station}&amp;loc=00&amp;cha=BHZ&amp;starttime={start.isoformat()}&amp;endtime={end.isoformat()}')
             credits.append(f'''
     <span class="trace-source"{hidden}>
-      <a href="https://earthquake.usgs.gov/earthquakes/eventpage/{self.field('usgs', record)}/executive"
-         title="{title}">{start.year} {self.field('event', record)} · M<sub>w</sub> {self.field('mw', record)}</a>
+      <a href="{usgs}" {NEW_TAB} title="{title}">{start.year} {event} {magnitude}</a>
       <span aria-hidden="true">·</span>
-      <a href="https://earthquake.usgs.gov/monitoring/operations/stations/IU/{station}/"
-         title="{self.field('site', record)} · {component} · {times} · 300×">IU.{station}.00.BHZ</a>
+      <a href="{site}" {NEW_TAB} title="{self.field('site', record)} · {component} · {times} · 300×">IU.{station}.00.BHZ</a>
     </span>''')
-        return ''.join(images), ''.join(credits)
+            choices.append(f'<button type="button" aria-controls="record-{i}">{event}</button>')
+            records.append(f'''
+    <section class="record" id="record-{i}" data-start="{start.isoformat()}Z"{hidden}>
+      <div class="record-heading">
+        <h3>{event} · {magnitude}</h3>
+        <a href="{site}" {NEW_TAB}>{self.field('site', record)} · IU.{station}.00.BHZ {icon("out")}</a>
+      </div>
+      {detail}
+      <div class="record-window">
+        <div class="record-time"><span>{component} · 40 Hz</span><bdi>{start:%Y-%m-%d %H:%M:%S} UTC</bdi></div>
+        <div class="record-plot" style="--duration:{RECORD_MINUTES}">
+          <img alt="{description}" src="{asset(path)}">
+          <input type="range" min="0" max="{RECORD_MINUTES * 60}" value="0" step="1"
+                 aria-label="{self.t('Time within the recording', '记录中的时刻')}" aria-describedby="record-help">
+        </div>
+        <div class="record-ticks" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>{RECORD_MINUTES} {self.t('min', '分')}</span></div>
+      </div>
+      <div class="record-sources">
+        <a href="{usgs}" {NEW_TAB}>{self.t("USGS event", "USGS 地震信息")} {icon("out")}</a>
+        <a href="{raw}" {NEW_TAB}>EarthScope · MiniSEED {icon("out")}</a>
+      </div>
+    </section>''')
+        viewer = f'''
+<dialog id="record-view" aria-labelledby="record-title">
+  <div class="record-top">
+    <h2 id="record-title">{self.t("Seismograms", "地震记录")}</h2>
+    <form method="dialog"><button aria-label="{self.t('Close', '关闭')}" autofocus>{icon('close')}</button></form>
+  </div>
+  <div class="record-choices" role="group" aria-label="{self.t('Earthquake', '选择地震')}">{''.join(choices)}</div>
+  {''.join(records)}
+  <p id="record-help">{self.t("Drag across the trace or use the arrow keys to read the time in UTC. Each 49-minute record is scaled to its own peak. Heights cannot be compared between events.", "拖动波形上的标线或使用方向键查看 UTC 时刻。每段记录长 49 分钟，按各自的峰值缩放，波形高度不能跨事件比较。")}</p>
+</dialog>'''
+        return ''.join(images), ''.join(credits), viewer
 
     def hero(self):
         label = self.t('Email', '邮箱')
         hint = self.t('Email — go to Contact and copy my university address', '邮箱，前往联系方式并复制学校邮箱')
-        traces, credits = self.waveforms()
+        traces, credits, viewer = self.waveforms()
+        inspect = self.t("Explore the seismograms", "查看完整地震记录")
         prev_label = self.t('Previous earthquake', '切换到上一场地震')
         next_label = self.t('Next earthquake', '切换到下一场地震')
         email = f'<a class="primary" href="#contact" data-email-jump aria-label="{hint}" title="{hint}">{icon("mail")}{label}</a>' if data['email'] else ''
         return f'''
 <section id="home" class="hero">
   <div class="landscape" aria-hidden="true">
-    <img class="range" src="assets/images/range.webp" fetchpriority="high" alt="">
+    <img class="range" src="{asset('assets/images/range.webp')}" fetchpriority="high" alt="">
     <canvas class="sky" aria-hidden="true"></canvas>
     <div class="trace"><div class="trace-plot">{traces}</div></div>
   </div>
@@ -230,43 +276,68 @@ class Page:
       <div class="affiliation">
         <p>{self.institution("ess")}</p>
         <p>{self.institution("sustech")}</p>
-        <p class="lab">{self.institution("chen")}</p>
+        <p class="lab"><span>{icon("group")}{self.institution("chen")}</span><span>{icon("pin")}{self.field("location")}</span></p>
       </div>
       <p class="bio">{self.field('intro')}</p>
       <div class="actions">
         {email}
-        <a class="scholar-link" href="{self.scholar}">{icon('scholar')}{self.t('Google Scholar','谷歌学术')}</a>
+        <a class="scholar-link" href="{self.scholar}" {NEW_TAB}>{icon('scholar')}{self.t('Google Scholar','谷歌学术')}</a>
         <a href="{self.field('researchgate')}" {NEW_TAB}>{icon('researchgate')}ResearchGate</a>
-        <a href="{self.field('orcid')}" aria-label="ORCID" title="ORCID">{icon('orcid')}ORCID</a>
-        <a href="{self.field('bilibili')}">{icon('bilibili')}{self.t('Bilibili','哔哩哔哩')}</a>
+        <a href="{self.field('orcid')}" {NEW_TAB} aria-label="ORCID" title="ORCID">{icon('orcid')}ORCID</a>
+        <a href="{self.field('bilibili')}" {NEW_TAB}>{icon('bilibili')}{self.t('Bilibili','哔哩哔哩')}</a>
       </div>
     </div>
   </div>
-  <div class="trace-controls">
+  <div class="trace-strip">
     <div class="trace-credit" id="trace-credit">{credits}</div>
-    <button class="trace-prev" type="button" hidden aria-label="{prev_label}"
+    <div class="trace-controls">
+      <button class="trace-prev" type="button" hidden aria-label="{prev_label}"
             title="{prev_label}" aria-describedby="trace-credit">{icon('next')}</button>
-    <button class="trace-toggle" type="button" hidden
+      <button class="trace-toggle" type="button" hidden
             data-pause="{self.t('Pause waveform and flight', '暂停地震波和翼龙动画')}"
             data-play="{self.t('Play waveform and flight', '播放地震波和翼龙动画')}">{icon('pause')}{icon('play')}</button>
-    <button class="trace-next" type="button" hidden aria-label="{next_label}"
+      <button class="trace-next" type="button" hidden aria-label="{next_label}"
             title="{next_label}" aria-describedby="trace-credit">{icon('next')}</button>
+    </div>
+    <button class="trace-inspect" type="button" hidden aria-label="{inspect}" title="{inspect}" aria-haspopup="dialog" aria-controls="record-view">{icon('expand')}</button>
   </div>
-</section>'''
+</section>
+{viewer}'''
 
     def research(self):
         rows = []
+        traces = {row['id']: i for i, row in enumerate(data['waveforms'])}
         for number, topic in enumerate(data['research'], start=1):
             key = valid_id(topic)
             text = self.field('text', topic)
+            # Match references against plain text before inserting any markup.
+            references = {}
             method = topic.get('methodLink')
             if method:
                 label = self.field('label', method)
-                if label not in text or not method['url'].startswith('https://'):
+                if not method['url'].startswith('https://'):
                     raise ValueError('请检查研究方法名称与官网链接 ' + key)
-                link = f'<a class="method" href="{self.field("url", method)}">{label}</a>'
-                text = text.replace(label, link, 1)
+                references[label] = f'<a class="method" href="{self.field("url", method)}" {NEW_TAB}>{label}</a>'
+            paper = topic.get('paperLink')
+            if paper:
+                label = self.field('label', paper)
+                references[label] = f'<a class="research-paper" href="#{valid_id(paper)}">{label}</a>'
+            for ref in topic.get('recordLinks', []):
+                if ref['id'] not in traces:
+                    raise ValueError('研究介绍中的地震记录不存在 ' + ref['id'])
+                label = self.field('label', ref)
+                hint = self.t('View seismogram', '查看地震记录') + ' · ' + label
+                references[label] = (f'<button type="button" class="record-link" disabled data-record="{traces[ref["id"]]}" '
+                                     f'aria-label="{hint}" aria-haspopup="dialog" aria-controls="record-view">{label}</button>')
+            if references:
+                for label in references:
+                    if not label or label not in text:
+                        raise ValueError(f'请核对研究介绍 {key} 的链接文字 {label}（{self.lang}）')
+                pattern = '|'.join(re.escape(label) for label in references)
+                text = re.sub(pattern, lambda match: references[match.group()], text)
             note = f'<p>{self.field("note", topic)}</p>' if topic.get('note') else ''
+            if note and topic.get('noteTitle'):
+                note = f'<details><summary>{self.field("noteTitle", topic)}{icon("down")}</summary>{note}</details>'
             rows.append(f'''
     <article id="{key}" class="interest">
       <span class="interest-index" aria-hidden="true">{number:02d}</span>
@@ -274,7 +345,7 @@ class Page:
       <div class="interest-body"><p>{text}</p>{note}</div>
     </article>''')
         return f'''
-<section id="research" class="shell block">
+<section id="research" class="topics">
   {self.title(self.t("Research Interests", "研究兴趣"))}
   <div class="interests">{"".join(rows)}</div>
 </section>'''
@@ -337,7 +408,7 @@ class Page:
         f = lambda k: self.field(k, item)
         program = f('program')
         if item.get('programUrl'):
-            program = f'<a href="{f("programUrl")}">{program}</a>'
+            program = f'<a href="{f("programUrl")}" {NEW_TAB}>{program}</a>'
         paper_actions = ''
         if item.get('paper'):
             paper = next(p for p in data['publications'] if p['id'] == item['paper'])
@@ -439,7 +510,7 @@ class Page:
         name = self.field('advisor', job)
         if job.get('group'):
             group = data['institutions'][job['group']]
-            return f'<a href="{self.field("url", group)}" title="{self.field("name", group)}">{name}</a>'
+            return f'<a href="{self.field("url", group)}" {NEW_TAB} title="{self.field("name", group)}">{name}</a>'
         return name
 
     def experience(self):
@@ -485,11 +556,19 @@ class Page:
                 sentence = f'<a class="news-link" href="{self.field("link", item)}" {target}><span>{sentence}</span>{arrow}</a>'
             items.append(f'<li><time datetime="{stamp}">{label}</time><div class="news-body">{sentence}</div></li>')
         return f'''
-<section class="block shell" id="news">
-  {divider('trilobite')}
-  {self.title(self.nav["news"])}
-  <ol class="news">{"".join(items)}</ol>
+<section id="news">
+  <div class="news-heading">{self.title(self.t("Recent News", "近期动态"))}{divider('trilobite')}</div>
+  <ol class="news">{"".join(items[:4])}</ol>
+  {self.older_news(items[4:])}
 </section>'''
+
+    def older_news(self, items):
+        if not items:
+            return ''
+        return f'''<details class="news-archive">
+    <summary>{self.t("Earlier news", "更早的动态")} ({len(items)}) {icon("down")}</summary>
+    <ol class="news">{''.join(items)}</ol>
+  </details>'''
 
     def contact(self):
         emails = ''
@@ -512,7 +591,7 @@ class Page:
             emails += f'<p class="personal-email"><span class="address-label">{self.t("Personal", "个人邮箱")}</span><a href="mailto:{personal}">{personal}</a></p>'
         links = [(self.t('Google Scholar', '谷歌学术'), self.scholar), ('ORCID', self.field('orcid')),
                  (self.t('Bilibili', '哔哩哔哩'), self.field('bilibili')), ('GitHub', self.field('github'))]
-        profiles = ''.join(f'<a href="{url}">{name}</a>' for name, url in links)
+        profiles = ''.join(f'<a href="{url}" {NEW_TAB}>{name}</a>' for name, url in links)
         return f'''
 <footer id="contact" aria-labelledby="contact-title">
   <div class="shell">
@@ -536,18 +615,20 @@ class Page:
 </footer>'''
 
     def render(self):
-        alt = self.t('zh-CN', 'en')
         lang = self.t('en', 'zh-CN')
         title = self.t('Earthquake Geodesy & Seismology', '地震大地测量与地震学')
         person = {
             '@context': 'https://schema.org', '@type': 'Person', 'name': data['name'][self.lang],
-            'alternateName': data['name'][alt[:2]], 'jobTitle': data['role'][self.lang],
+            'alternateName': data['name'][self.t('zh', 'en')], 'jobTitle': data['role'][self.lang],
             'affiliation': {'@type': 'CollegeOrUniversity', 'name': data['institutions']['sustech']['name'][self.lang],
                             'url': data['institutions']['sustech']['url'][self.lang]},
             'email': data['email'], 'sameAs': [data[k] for k in ['scholar', 'researchgate', 'orcid', 'bilibili', 'github']],
             'knowsAbout': [item['title'][self.lang] for item in data['research']]
         }
-        body = self.hero() + self.research() + self.publications() + self.experience() + self.news()
+        overview = f'<div class="shell block overview">{self.research()}{self.news()}</div>'
+        body = self.hero() + overview + self.publications() + self.experience()
+        url = HOME_URL + ('' if self.lang == 'en' else self.path)
+        description = f'{self.name} · {self.field("role")} · {self.field("name", data["institutions"]["sustech"])}. {self.field("intro")}'
         return f'''<!doctype html>
 <!-- Generated by build.py. Edit content.json to update both languages. -->
 <html lang="{lang}">
@@ -555,12 +636,19 @@ class Page:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{self.name} | {title}</title>
-  <meta name="description" content="{self.name} · {self.field('role')} · {self.field('name', data['institutions']['sustech'])}. {self.field('intro')}">
+  <meta name="description" content="{description}">
+  <link rel="canonical" href="{url}">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="{self.name} | {title}">
+  <meta property="og:description" content="{description}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{HOME_URL}assets/images/range.webp">
   <meta name="theme-color" content="#ffffff">
   <script src="{asset('assets/js/theme.js')}"></script>
   <link rel="icon" type="image/svg+xml" href="{asset('assets/images/mark.svg')}">
-  <link rel="alternate" hreflang="{lang}" href="{self.path}">
-  <link rel="alternate" hreflang="{alt}" href="{self.other}">
+  <link rel="alternate" hreflang="en" href="{HOME_URL}">
+  <link rel="alternate" hreflang="zh-CN" href="{HOME_URL}zh.html">
+  <link rel="alternate" hreflang="x-default" href="{HOME_URL}">
   <link rel="stylesheet" href="{asset('assets/css/styles.css')}">
   <script type="application/ld+json">{json.dumps(person, ensure_ascii=False).replace('<', '&lt;')}</script>
   <script defer src="{asset('assets/js/flight.js')}"></script>
@@ -578,6 +666,9 @@ class Page:
 
 
 def main():
+    traces = [valid_id(record) for record in data['waveforms']]
+    if not traces or len(set(traces)) != len(traces):
+        raise ValueError('请至少保留一条地震记录，且每条记录的 id 必须唯一')
     records = data.get('projects', []) + data.get('patents', [])
     keys = [valid_id(o) for o in data['research'] + data['publications'] + records]
     keys.extend(Page('en').nav)
@@ -591,6 +682,10 @@ def main():
         url = inst['url']
         links.extend(url.values() if isinstance(url, dict) else [url])
     paper_ids = {paper['id'] for paper in data['publications']}
+    for topic in data['research']:
+        ref = topic.get('paperLink')
+        if ref and ref['id'] not in paper_ids:
+            raise ValueError('研究介绍中的关联论文不存在 ' + ref['id'])
     for item in data.get('projects', []):
         if item.get('paper') and item['paper'] not in paper_ids:
             raise ValueError('关联论文不存在 ' + item['paper'])

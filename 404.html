@@ -1,39 +1,44 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Page not found | Fuer Yang</title>
-<meta name="theme-color" content="#ffffff">
-<script>if(location.hostname.endsWith('.github.io')){const base=document.createElement('base');base.href='/';document.head.append(base)}</script>
-<script src="./assets/js/theme.js"></script>
-<style>
-  @font-face{font-family:"Inter";src:url(./assets/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
-  @font-face{font-family:"Source Serif 4";src:url(./assets/fonts/source-serif-4.woff2) format("woff2");font-weight:200 900;font-display:swap}
-  *,*::before,*::after{box-sizing:border-box}
-  body{margin:0;display:grid;place-items:center;min-height:100vh;background:#fff;color:#000;font:17px/1.6 Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  main{width:min(88%,520px);padding:40px 0}
-  .kicker{font-size:14px;font-weight:600;letter-spacing:.06em;color:#006761;text-transform:uppercase}
-  h1{font:600 clamp(34px,5vw,50px)/1.15 "Source Serif 4",Georgia,"Songti SC",serif;color:#000;letter-spacing:-.02em;margin:12px 0 14px}
-  p{margin:0 0 28px;color:#000;font-size:18px}
-  .links{display:flex;flex-wrap:wrap;gap:12px}
-  a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:8px;font-size:15.5px;font-weight:550;line-height:1.3;text-decoration:none;border:1px solid #c4d2df;background:#fff;color:#005ea8}
-  a:first-child{background:#005ea8;border-color:#005ea8;color:#fff}
-  a:hover{background:#e6f0f8;border-color:#b6cee3}
-  a:first-child:hover{background:#0a385d;border-color:#0a385d}
-  @media screen {
-    [data-theme="dark"]{color-scheme:dark}
-    [data-theme="dark"] body{background:#0d1824;color:#eff6fc}
-    [data-theme="dark"] :is(h1,p){color:inherit}
-    [data-theme="dark"] .kicker{color:#7bd6c9}
-    [data-theme="dark"] a{background:#162b3d;color:#8acdf9;border-color:#425b70}
-    [data-theme="dark"] a:hover{border-color:#8acdf9}
-    [data-theme="dark"] a:first-child{background:#8acdf9;color:#0d1824}
-    [data-theme="dark"] a:first-child:hover{background:#eff6fc}
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff">
+  <title>Page not found | Fuer Yang</title>
+  <script>
+    // GitHub Pages also serves this file at nested paths. Local previews stay relative.
+    if (location.hostname.endsWith('.github.io')) {
+      const base = document.createElement('base');
+      base.href = '/';
+      document.head.append(base);
+    }
+  </script>
+  <script src="./assets/js/theme.js"></script>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/mark.svg">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+  <style>
+    body { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; }
+    main { width: min(88%, 500px); padding-block: 32px; }
+    .brand { display: inline-flex; margin: 0 0 32px; }
+    .status-code { color: var(--teal); font: 600 17px/1.5 var(--heading); letter-spacing: .1em; }
+    h1 { white-space: normal; font-size: clamp(35px, 7vw, 55px); margin: 7px 0 12px; }
+    nav { display: flex; align-items: center; gap: 24px; margin-top: 28px; }
+    nav a { color: var(--accent); font: 560 16px/44px var(--heading); }
+    nav a:first-child { color: var(--paper); background: var(--accent); padding-inline: 20px; border-radius: 6px; }
+    nav a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  </style>
 </head>
-<body><main><div class="kicker">404 · Fuer Yang</div><h1>Page not found</h1>
-<p lang="zh-CN">没有找到这个页面。</p>
-<div class="links"><a href="./index.html">Home</a><a lang="zh-CN" href="./zh.html">中文主页</a></div>
-</main></body></html>
+<body>
+  <main>
+    <a class="brand" href="./index.html"><img src="./assets/images/mark.svg" width="52" height="40" alt="">Fuer Yang</a>
+    <div class="status-code">404</div>
+    <h1>Page not found</h1>
+    <p lang="zh-CN">没有找到这个页面。</p>
+    <nav aria-label="Home">
+      <a href="./index.html">Home</a>
+      <a lang="zh-CN" href="./zh.html">中文主页</a>
+    </nav>
+  </main>
+</body>
+</html>
