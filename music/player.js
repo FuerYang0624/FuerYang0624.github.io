@@ -16,7 +16,7 @@
   let trackURL = '';
   let notice = '';
   const featured = window.AttuneSuite.map((s, i) => ({
-    ...s, src:s.key + '.mp3', cover:s.key, seal:['壹', '贰', '叁'][i],
+    ...s, src:s.key + '.mp3?v=river3', cover:s.key, seal:['壹', '贰', '叁'][i],
   }));
   const tracks = featured.slice();
   let current = tracks[0];
@@ -68,7 +68,7 @@
     $('lang').textContent = t('中文', 'EN');
     $('lang').lang = t('zh-CN', 'en');
     $('home').href = 'https://fueryang0624.github.io/' + t('', 'zh.html');
-    $('guide').href = 'https://github.com/FuerYang0624/Attune/blob/main/' + t('README_EN.md', 'README.md');
+    $('install').href = 'https://github.com/FuerYang0624/Attune/blob/main/' + t('README_EN.md', 'README.md');
     label($('previous'), t('Previous track', '上一首'));
     label($('next'), t('Next track', '下一首'));
     label($('repeat'), t('Repeat track', '单曲循环'));
@@ -223,13 +223,15 @@
       return;
     }
     const max = Math.max(...peaks, .0001);
+    // The three orchestral tracks sustain high peaks. Expand their visual contrast.
+    const exponent = current.cover ? 3.9 : .68;
     const bars = Math.min(peaks.length, Math.floor(width / 4));
     ctx.lineCap = 'round';
     ctx.lineWidth = Math.max(2, width / bars * .57);
     for (let i = 0; i < bars; i++) {
       const x = width * (i + .5) / bars;
       const amplitude = peaks[Math.floor(i * peaks.length / bars)];
-      const h = Math.max(1.5, Math.pow(amplitude / max, .68) * (height / 2 - 3));
+      const h = Math.max(1.5, Math.pow(amplitude / max, exponent) * (height / 2 - 3));
       ctx.strokeStyle = x <= now ? accent : rest;
       ctx.beginPath(); ctx.moveTo(x, height / 2 - h); ctx.lineTo(x, height / 2 + h); ctx.stroke();
     }

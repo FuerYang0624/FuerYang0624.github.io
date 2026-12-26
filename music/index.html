@@ -10,14 +10,14 @@
   <title>Attune · 知音 — Fuer Yang</title>
   <link rel="icon" href="attune.png">
   <meta name="referrer" content="no-referrer">
-  <link rel="stylesheet" href="player.css?v=trio">
-  <link rel="stylesheet" href="library.css?v=trio">
-  <script defer src="tracks.js?v=trio"></script>
-  <script defer src="classics.js?v=trio"></script>
-  <script defer src="files.js?v=trio"></script>
-  <script defer src="online.js?v=trio"></script>
-  <script defer src="library.js?v=trio"></script>
-  <script defer src="player.js?v=trio"></script>
+  <link rel="stylesheet" href="player.css?v=river3">
+  <link rel="stylesheet" href="library.css?v=river3">
+  <script defer src="tracks.js?v=river3"></script>
+  <script defer src="classics.js?v=river3"></script>
+  <script defer src="files.js?v=river3"></script>
+  <script defer src="online.js?v=river3"></script>
+  <script defer src="library.js?v=river3"></script>
+  <script defer src="player.js?v=river3"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -40,17 +40,62 @@
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 14A9.5 9.5 0 0 1 10 3 9.5 9.5 0 1 0 21 14Z"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/></symbol>
+    <symbol id="os-mac" viewBox="0 0 32 32">
+      <path d="M16 8.4Q16 3 22.3 1.7C22.6 5.2 19.1 8.8 16 8.4ZM26.2 11.9C21.3 15 21.8 21 27.3 23.1C25.2 28 22 31.6 19.4 30Q16.5 28.4 13.5 30C9.2 32.5 4.2 23 4.2 17.8C4.2 11.6 8.9 7.5 13.8 9.4Q16 10.5 17.9 9.5Q23 7.4 26.2 11.9Z"/>
+    </symbol>
+    <symbol id="os-windows" viewBox="0 0 32 32">
+      <path d="M3 3h12v12H3zM17 3h12v12H17zM3 17h12v12H3zM17 17h12v12H17z"/>
+    </symbol>
+    <symbol id="os-android" viewBox="0 0 32 32">
+      <path d="M6 5l4 7m16-7-4 7" stroke="currentColor" stroke-width="2"/>
+      <path fill-rule="evenodd" d="M1 24a15 15 0 0 1 30 0ZM8.8 16.3a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9Zm14.4 0a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9Z"/>
+    </symbol>
+    <symbol id="os-linux" viewBox="0 0 32 32">
+      <path d="M9 12Q8 1 16 1q8 0 7 11c0 3 7 8 5 13Q26 30 16 30T4 25c-2-6 5-10 5-13"/>
+      <g fill="#fffdf3"><ellipse cx="13.2" cy="9" rx="2" ry="3"/><ellipse cx="18.8" cy="9" rx="2" ry="3"/><path d="M11.6 13q4.4-2 8.8 0C22 17 26 25 21 27q-5 2-10 0c-5-2-1-10 .6-14"/></g>
+      <ellipse cx="13.7" cy="9.4" rx=".9" ry="1.5"/><ellipse cx="18.3" cy="9.4" rx=".9" ry="1.5"/>
+      <path fill="#e99d28" d="M11 12q5-4 10 0-5 6-10 0M3 26l4-4q2-1 6 6c1 4-2 3-10 1q-2-1 0-3m26 0-4-4q-2-1-6 6c-1 4 2 3 10 1q2-1 0-3"/>
+    </symbol>
   </svg>
   <header><div class="wrap bar">
     <a id="home" href="https://fueryang0624.github.io/"><svg><use href="#i-back"/></svg><span data-zh="杨俯尔">Fuer Yang</span></a>
     <span class="slash">/</span><span class="section" data-zh="音乐">Music</span>
     <nav>
-      <a href="#downloads"><svg><use href="#i-download"/></svg><span data-zh="下载客户端">Get the app</span></a>
+      <a id="install" href="https://github.com/FuerYang0624/Attune/blob/main/README_EN.md" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-book"/></svg><span id="guide" data-zh="安装说明">Install guide</span></a>
       <button id="lang" lang="zh-CN">中文</button>
       <button id="theme" class="round" aria-label="Dark mode"><svg><use href="#i-moon"/></svg></button>
     </nav>
   </div></header>
   <main class="wrap">
+    <section id="downloads" aria-labelledby="download-title">
+      <div class="download-label">
+        <h2 id="download-title" data-zh="下载知音">Get Attune</h2>
+        <a href="https://github.com/FuerYang0624/Attune/releases/latest" target="_blank" rel="noopener noreferrer"><span data-zh="最新版本">Latest release</span><svg aria-hidden="true"><use href="#i-out"/></svg></a>
+      </div>
+      <div class="platforms">
+        <a class="mac" title="macOS 15+ · Apple silicon · DMG" href="https://github.com/FuerYang0624/Attune/releases/latest/download/Attune-macOS-arm64.dmg">
+          <svg aria-hidden="true" class="os"><use href="#os-mac"/></svg>
+          <span>macOS<small>15+ · ARM64<span class="wide"> · DMG</span></small></span>
+          <svg aria-hidden="true" class="save"><use href="#i-download"/></svg>
+        </a>
+        <a class="windows" href="https://github.com/FuerYang0624/Attune/releases/latest/download/Attune-Windows-x64.exe">
+          <svg aria-hidden="true" class="os"><use href="#os-windows"/></svg>
+          <span>Windows<small>10 / 11 · x64<span class="wide"> · EXE</span></small></span>
+          <svg aria-hidden="true" class="save"><use href="#i-download"/></svg>
+        </a>
+        <a class="android" href="https://github.com/FuerYang0624/Attune/releases/latest/download/Attune-Android.apk">
+          <svg aria-hidden="true" class="os"><use href="#os-android"/></svg>
+          <span>Android<small><span class="wide" data-zh="手机与平板 · ">Mobile · </span>APK</small></span>
+          <svg aria-hidden="true" class="save"><use href="#i-download"/></svg>
+        </a>
+        <a class="linux" href="https://github.com/FuerYang0624/Attune/releases/latest/download/Attune-Linux-x86_64.tar.gz">
+          <svg aria-hidden="true" class="os"><use href="#os-linux"/></svg>
+          <span>Linux<small>x86_64<span class="wide"> · tar.gz</span></small></span>
+          <svg aria-hidden="true" class="save"><use href="#i-download"/></svg>
+        </a>
+      </div>
+    </section>
     <section class="deck" aria-labelledby="brand">
       <div class="art">
         <div class="vinyl"><div></div></div>
@@ -68,7 +113,7 @@
           <canvas id="wave" aria-hidden="true"></canvas>
           <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Seek">
         </div>
-        <div class="times"><span id="elapsed">0:00</span><span id="duration">3:35</span></div>
+        <div class="times"><span id="elapsed">0:00</span><span id="duration">3:00</span></div>
         <div class="controls">
           <button id="shuffle" class="round" aria-label="Shuffle" aria-pressed="false"><svg><use href="#i-shuffle"/></svg></button>
           <button id="previous" class="round flip" aria-label="Previous"><svg><use href="#i-next"/></svg></button>
@@ -99,23 +144,13 @@
         <h2 id="about-title" data-zh="何以知音">A listening companion</h2>
         <p data-zh="伯牙鼓琴，志在高山，子期听出了山的巍峨。琴声一转，他又听出了水的浩荡。两人之间，隔着七根弦，山水却是同一幅。">As Bo Ya played the qin, Zhong Ziqi heard the mountains his friend imagined. When the music turned, he heard the rush of water. Across seven strings, the two friends shared a landscape.</p>
         <blockquote><span data-zh="惟江上之清风，与山间之明月。">Only the breeze on the river and the moon among the hills.</span><cite data-zh="苏轼《赤壁赋》">Su Shi, Ode to the Red Cliff</cite></blockquote>
-        <p class="credit" data-zh="开篇三曲由 AI 生成，取意高山流水与赤壁月夜。">Three AI-generated instrumentals trace the journey from the mountains to a moonlit river.</p>
         <a href="https://github.com/FuerYang0624/Attune" target="_blank" rel="noopener noreferrer"><span data-zh="在 GitHub 查看项目">View on GitHub</span><svg><use href="#i-out"/></svg></a>
       </section>
     </div>
-    <section id="downloads" aria-labelledby="download-title">
-      <div class="heading"><h2 id="download-title" data-zh="下载客户端">Get the app</h2>
-        <a href="https://github.com/FuerYang0624/Attune/releases/latest" target="_blank" rel="noopener noreferrer"><span data-zh="最新版本">Latest release</span><svg><use href="#i-out"/></svg></a>
-      </div>
-      <p data-zh="用客户端管理本地曲库、导入歌单或同步收藏。iPhone 和 iPad 可直接使用本页。">Manage a library, import playlists and sync favorites in the app. On iPhone and iPad, use this page in Safari.</p>
-      <div class="platforms">
-        <a href="https://github.com/FuerYang0624/Attune/releases/latest/download/Attune-macOS-arm64.dmg">macOS<small>Apple silicon · 15+ · DMG</small><svg><use href="#i-download"/></svg></a>
-        <a href="https://github.com/FuerYang0624/Attune/releases/latest/download/Attune-Windows-x64.exe">Windows<small>10 / 11 · x64 · EXE</small><svg><use href="#i-download"/></svg></a>
-        <a href="https://github.com/FuerYang0624/Attune/releases/latest/download/Attune-Android.apk">Android<small>APK</small><svg><use href="#i-download"/></svg></a>
-        <a href="https://github.com/FuerYang0624/Attune/releases/latest/download/Attune-Linux-x86_64.tar.gz">Linux<small>x86_64 · tar.gz</small><svg><use href="#i-download"/></svg></a>
-      </div>
-      <p class="small"><span data-zh="Mac 版尚未经过 Apple 公证。">The Mac app is not notarized by Apple. </span> <a id="guide" href="https://github.com/FuerYang0624/Attune/blob/main/README_EN.md" target="_blank" rel="noopener noreferrer" data-zh="安装说明">Installation guide</a></p>
-    </section>
+    <footer>
+      <span data-zh="iPhone 和 iPad 可直接用 Safari 播放。">On iPhone and iPad, play in Safari.</span>
+      <span data-zh="Mac 版尚未经过 Apple 公证。">The Mac app is not notarized by Apple.</span>
+    </footer>
   </main>
   <dialog id="library-dialog" aria-labelledby="library-title">
     <div class="library-inner">
