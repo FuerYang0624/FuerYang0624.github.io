@@ -25,7 +25,12 @@ for family in ('inter', 'source-serif-4'):
 
 
 # Committed snapshot for GitHub Pages. Only explicit local sync reads the sibling repo.
-MUSIC = ('index.html', 'player.css', 'player.js', 'cover.svg', 'attune.png', 'first-light.mp3')
+MUSIC = (
+    'index.html', 'player.css', 'player.js', 'tracks.js', 'attune.png',
+    'library.css', 'library.js', 'files.js', 'online.js', 'classics.js',
+    'mountains.svg', 'waters.svg', 'moon.svg',
+    'mountains.mp3', 'waters.mp3', 'moon.mp3',
+)
 
 
 def include_music(sync=False):
@@ -35,7 +40,7 @@ def include_music(sync=False):
         resources = {}
         for name in MUSIC:
             path = source / name
-            if path.resolve() != path or not path.is_file():
+            if path.resolve() != path or not path.is_file() or not path.stat().st_size:
                 raise ValueError('请检查知音网页版源码 ' + str(path))
             resources[name] = path.read_bytes()
         if destination.is_symlink():
@@ -773,13 +778,14 @@ def main(sync_music=False):
     upload = ROOT / 'Fuer-Yang-website.zip'
     with ZipFile(upload.with_suffix('.tmp'), 'w', compression=ZIP_DEFLATED) as package:
         for name in sorted(files):
-            # The journal PDFs are already compressed.
-            package.write(ROOT / name, name, compress_type=ZIP_STORED if name.endswith('.pdf') else ZIP_DEFLATED)
+            # MP3s and journal PDFs are compressed. Keep audio seekable in the preview.
+            compression = ZIP_STORED if name.endswith(('.pdf', '.mp3')) else ZIP_DEFLATED
+            package.write(ROOT / name, name, compress_type=compression)
     upload.with_suffix('.tmp').replace(upload)
     print(f'Updated {len(files)} files. Upload archive: {upload.name}')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--sync-music', action='store_true', help='先从 ../Attune/web-player 同步六个公开文件')
+    parser.add_argument('--sync-music', action='store_true', help='先从 ../Attune/web-player 同步清单中的公开文件')
     main(parser.parse_args().sync_music)

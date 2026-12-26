@@ -15,15 +15,14 @@
   let played = [];
   let trackURL = '';
   let notice = '';
-  const demo = {
-    duration: 40,
-    // Peak envelope of the shipped recording, normalized into 120 time bins.
-    peaks: [681, 401, 359, 139, 123, 56, 106, 510, 422, 338, 415, 490, 306, 108, 222, 193, 253, 427, 337, 306, 477, 298, 288, 320, 220, 189, 256, 487, 500, 526, 407, 286, 159, 89, 187, 118, 78, 74, 78, 589, 388, 243, 210, 203, 117, 102, 454, 316, 413, 434, 563, 462, 191, 188, 129, 224, 500, 411, 426, 417, 364, 186, 203, 166, 109, 101, 431, 410, 492, 387, 372, 280, 257, 227, 177, 105, 90, 2, 685, 443, 348, 344, 432, 589, 232, 157, 314, 250, 499, 556, 426, 354, 336, 200, 279, 208, 93, 499, 354, 260, 160, 181, 502, 423, 250, 101, 291, 358, 242, 117, 81, 65, 68, 63, 45, 49, 44, 41, 0, 0],
-  };
-  const tracks = [demo];
-  let current = demo;
+  const featured = window.AttuneSuite.map((s, i) => ({
+    ...s, src:s.key + '.mp3', cover:s.key, seal:['壹', '贰', '叁'][i],
+  }));
+  const tracks = featured.slice();
+  let current = tracks[0];
   let selection = 0;
-  const title = item => item === demo ? t('First Light', '山湖初晓') : item.title;
+  const title = item => item.zh ? t(item.en, item.zh) : item.title;
+  const playable = item => Boolean(item.file || item.src);
   const clock = n => Number.isFinite(n) ? Math.floor(n / 60) + ':' +
     String(Math.floor(n % 60)).padStart(2, '0') : '–:––';
   const label = (el, text) => {
@@ -55,11 +54,12 @@
 
   function showNotice(key) {
     notice = key;
+    $('start-listening').hidden = key !== 'blocked';
     $('notice').textContent = ({
       empty: t('Choose a supported audio file, such as MP3 or WAV.', '请选择浏览器支持的音频，例如 MP3 或 WAV。'),
       duplicate: t('These files are already in the queue.', '这些文件已在队列中。'),
       failed: t('Unable to play this track. Try another file or the desktop app.', '这首歌无法播放，请换个文件或使用桌面版。'),
-      blocked: t('Press play to start listening.', '请点击播放。')
+      missing: t('Select the audio files along with the playlist.', '请同时选入歌单和对应的音频文件。')
     })[key] || '';
   }
   function renderText() {
@@ -75,6 +75,7 @@
     label($('shuffle'), t('Shuffle', '随机播放'));
     label($('seek'), t('Seek', '播放进度'));
     label($('volume'), t('Volume', '音量'));
+    library.translate();
     showNotice(notice);
     setTheme(root.dataset.theme);
     renderTrack();
@@ -92,11 +93,14 @@
 
   function renderTrack() {
     $('title').textContent = $('title').title = title(current);
-    $('artist').textContent = current === demo
-      ? t('Piano & cello · AI-generated sample', '钢琴与大提琴 · AI 生成试听曲')
+    $('artist').textContent = current.lineZh ? t(current.lineEn, current.lineZh)
       : current.artist || t('Local audio', '本地音乐');
     document.title = title(current) + ' · Attune 知音';
-    document.querySelector('.art').style.setProperty('--hue', (current.color || 0) + 'deg');
+    root.dataset.scene = current.cover || 'guest';
+    const image = (current.cover || 'moon') + '.svg';
+    const cover = document.querySelector('.sleeve img');
+    if (cover.getAttribute('src') !== image) cover.src = image;
+    $('seal').textContent = current.seal || '音';
   }
   function syncPlay() {
     const playing = !audio.paused && !audio.ended;
@@ -117,6 +121,12 @@
       const choose = document.createElement('button');
       choose.className = 'select';
       choose.innerHTML = '<span class="index"></span><span class="track"></span><span class="length"></span>';
+      if (item.cover) {
+        const art = document.createElement('img');
+        art.alt = '';
+        art.src = item.cover + '.svg';
+        choose.querySelector('.index').after(art);
+      }
       choose.querySelector('.track').textContent = title(item);
       choose.querySelector('.length').textContent = clock(item.duration);
       label(choose, t('Play ', '播放 ') + title(item));
@@ -127,7 +137,13 @@
       } else {
         choose.querySelector('.index').textContent = String(index + 1).padStart(2, '0');
       }
+      if (!playable(item)) {
+        choose.classList.add('pending');
+        choose.querySelector('.length').textContent = t('Link audio', '关联音频');
+        label(choose, t('Link local audio to ', '关联本地音频 ') + title(item));
+      }
       choose.onclick = () => {
+        if (!playable(item)) return library.attach(item);
         if (current === item) toggle();
         else {
           load(item, true);
@@ -135,7 +151,9 @@
         }
       };
       li.append(choose);
-      if (item !== demo) {
+      if (item.source) li.append(library.link(item));
+      // Keep a playable item selected even when only unmatched listings remain.
+      if (item !== current || tracks.some(entry => entry !== item && playable(entry))) {
         const remove = document.createElement('button');
         remove.className = 'remove round';
         remove.innerHTML = '<svg aria-hidden="true"><use href="#i-close"/></svg>';
@@ -144,7 +162,10 @@
           const resume = !audio.paused;
           tracks.splice(index, 1);
           played = played.filter(entry => entry !== item);
-          if (item === current) load(tracks[index] || tracks.at(-1), resume && tracks.length > 1, false);
+          if (item === current) {
+            const next = tracks.slice(index).find(playable) || tracks.filter(playable).at(-1);
+            load(next, resume, false);
+          }
           else renderQueue();
           (queue.children[index] || queue.lastElementChild).querySelector('.select').focus({preventScroll:true});
         };
@@ -255,7 +276,7 @@
     if (trackURL) URL.revokeObjectURL(trackURL);
     current = item;
     trackURL = item.file ? URL.createObjectURL(item.file) : '';
-    audio.src = trackURL || 'first-light.mp3';
+    audio.src = trackURL || item.src;
     showNotice('');
     renderTrack();
     renderQueue();
@@ -265,18 +286,20 @@
     if (autoplay) play();
   }
   function move(step, automatic = false) {
-    if (shuffle && tracks.length > 1) {
+    const ready = tracks.filter(playable);
+    if (shuffle && ready.length > 1) {
       if (step < 0 && played.length) return load(played.pop(), true, false);
-      const others = tracks.filter(t => t !== current);
+      const others = ready.filter(item => item !== current);
       return load(others[Math.floor(Math.random() * others.length)], true);
     }
-    const index = tracks.indexOf(current) + step;
-    if (automatic && index >= tracks.length) { syncPlay(); return; }
-    load(tracks[(index + tracks.length) % tracks.length], true);
+    const index = ready.indexOf(current) + step;
+    if (automatic && index >= ready.length) { syncPlay(); return; }
+    load(ready[(index + ready.length) % ready.length], true);
   }
   audio.onended = () => move(1, true);
   audio.onerror = () => { showNotice('failed'); syncPlay(); };
   audio.onpause = audio.onplay = syncPlay;
+  $('start-listening').onclick = play;
   $('play').onclick = toggle;
   $('next').onclick = () => move(1);
   $('previous').onclick = () => move(-1);
@@ -309,6 +332,7 @@
   audio.volume = .8;
   if (audio.volume === 1) $('volume').hidden = true; // System volume only, e.g. iOS.
   document.addEventListener('keydown', event => {
+    if ($('library-dialog').open) return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('button,a,input')) return;
     if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) toggle(); }
     if (['ArrowLeft', 'ArrowRight'].includes(event.code) && Number.isFinite(audio.duration)) {
@@ -316,26 +340,32 @@
     }
   });
 
-  function addFiles(files) {
-    const seen = new Set(tracks.map(item => item.key));
-    let first, duplicate = false;
-    for (const file of files) {
-      if (!file.size || !(file.type.startsWith('audio/') || /\.(mp3|m4a|flac|wav|ogg|aac|opus|oga|aiff?|webm)$/i.test(file.name))) continue;
-      const key = JSON.stringify([file.name, file.size, file.lastModified]);
-      if (seen.has(key)) { duplicate = true; continue; }
-      const base = file.name.replace(/\.[^.]+$/, '') || file.name;
-      const parts = base.split(' - ');
-      const artist = parts.length > 1 ? parts.shift() : '';
-      const item = {file, key, artist, title:parts.join(' - ') || base, color:(tracks.length * 57) % 360};
-      tracks.push(item);
-      seen.add(key);
-      first ||= item;
+  function enqueue(items, immediate = false) {
+    const byKey = new Map(tracks.map(item => [item.key, item]));
+    const byFile = new Map(tracks.filter(item => item.file).map(item => [item.file, item]));
+    const added = [];
+    let first;
+    for (const item of items) {
+      const existing = byKey.get(item.key) || byFile.get(item.file);
+      if (!existing) {
+        tracks.push(item);
+        added.push(item);
+        byKey.set(item.key, item);
+        if (item.file) byFile.set(item.file, item);
+      }
+      if (playable(existing || item)) first ||= existing || item;
     }
-    if (first) load(first, true);
-    else showNotice(duplicate ? 'duplicate' : 'empty');
+    if (immediate && first) load(first, true);
+    else {
+      renderQueue();
+      if (added.length) queue.scrollTop = queue.scrollHeight;
+    }
+    return added;
   }
-  $('add').onclick = () => $('files').click();
-  $('files').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+
+  const library = window.createAttuneLibrary({
+    $, t, title, clock, label, featured, tracks, playable, enqueue, showNotice,
+  });
   window.addEventListener('dragover', e => {
     if (e.dataTransfer.types.includes('Files')) {
       e.preventDefault(); $('drop').hidden = false;
@@ -344,10 +374,10 @@
   window.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').hidden = true; });
   window.addEventListener('drop', e => {
     e.preventDefault(); $('drop').hidden = true;
-    if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+    if (e.dataTransfer.files.length) library.importFiles([...e.dataTransfer.files]);
   });
 
   readTheme();
-  load(demo, false);
+  load(featured[0], true);
   renderText();
 })();

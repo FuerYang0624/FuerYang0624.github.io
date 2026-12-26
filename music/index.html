@@ -5,15 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#faf9f5">
-  <meta name="description" content="Attune · 知音 — A personal music player by Fuer Yang. Listen to First Light or play local audio privately in your browser.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; media-src 'self' blob:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Attune · 知音 — A personal music player by Fuer Yang. Three pieces inspired by Bo Ya, Zhong Ziqi and Su Shi. Explore music and playlists or play your own files.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://itunes.apple.com https://api.audius.co; media-src 'self' blob: https://archive.org https://*.archive.org; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Attune · 知音 — Fuer Yang</title>
   <link rel="icon" href="attune.png">
-  <link rel="stylesheet" href="player.css">
-  <script defer src="player.js"></script>
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="player.css?v=trio">
+  <link rel="stylesheet" href="library.css?v=trio">
+  <script defer src="tracks.js?v=trio"></script>
+  <script defer src="classics.js?v=trio"></script>
+  <script defer src="files.js?v=trio"></script>
+  <script defer src="online.js?v=trio"></script>
+  <script defer src="library.js?v=trio"></script>
+  <script defer src="player.js?v=trio"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 10h18"/></symbol>
+    <symbol id="i-notes" viewBox="0 0 24 24"><path d="M8 17V6l12-3v12M8 10l12-3"/><ellipse cx="5" cy="18" rx="3" ry="2.4"/><ellipse cx="17" cy="16" rx="3" ry="2.4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h17M3 11h9M3 17h6m9 0V10l4-1"/><ellipse cx="15" cy="18" rx="3" ry="2.5"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4q0-2.5 2.2-1.3l13 8q2 1.3 0 2.6l-13 8Q6 22.5 6 20Z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7.5 5v14m9-14v14"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" d="M5 5v14l10-7Z"/><path stroke-width="3" d="M19 5v14"/></symbol>
@@ -41,22 +52,23 @@
   </div></header>
   <main class="wrap">
     <section class="deck" aria-labelledby="brand">
-      <div class="art" aria-hidden="true">
+      <div class="art">
         <div class="vinyl"><div></div></div>
-        <div class="sleeve"><img src="cover.svg" alt=""><span>ATTUNE</span></div>
+        <div class="sleeve" aria-hidden="true"><img src="mountains.svg" alt=""><span>ATTUNE</span><b id="seal">壹</b></div>
+        <button id="start-listening" hidden><svg><use href="#i-play"/></svg><span data-zh="轻点开听">Start listening</span></button>
       </div>
       <div class="player">
         <h1 id="brand"><img alt="" src="attune.png" width="34" height="34"> Attune <span>知音</span></h1>
         <div class="details" aria-live="polite" aria-atomic="true">
-          <h2 id="title">First Light</h2>
-          <p id="artist">Piano &amp; cello · AI-generated sample</p>
+          <h2 id="title">High Mountains</h2>
+          <p id="artist"></p>
         </div>
         <audio id="audio" preload="metadata"></audio>
         <div class="progress">
           <canvas id="wave" aria-hidden="true"></canvas>
           <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Seek">
         </div>
-        <div class="times"><span id="elapsed">0:00</span><span id="duration">0:40</span></div>
+        <div class="times"><span id="elapsed">0:00</span><span id="duration">3:35</span></div>
         <div class="controls">
           <button id="shuffle" class="round" aria-label="Shuffle" aria-pressed="false"><svg><use href="#i-shuffle"/></svg></button>
           <button id="previous" class="round flip" aria-label="Previous"><svg><use href="#i-next"/></svg></button>
@@ -68,19 +80,26 @@
       </div>
     </section>
     <noscript>Enable JavaScript to play music. 请开启 JavaScript 以使用播放器。</noscript>
+    <div class="ripple" aria-hidden="true"><svg viewBox="0 0 150 32">
+      <path d="M2 21q26-2 42-7l12-8 9 6 12-10 12 12 9-5 11 8 39 4M12 24q37-2 48-9l6 2 9-7 8 8 13-2 19 7M44 26q31-7 53-3m-37 6q12-3 20-2"/>
+      <circle cx="100" cy="5" r="3" fill="currentColor" stroke="none"/>
+    </svg></div>
     <div class="columns">
       <section class="library" aria-labelledby="queue-title">
-        <div class="heading"><h2 id="queue-title" data-zh="播放队列">Queue</h2><span id="count">01</span>
+        <div class="heading"><h2 id="queue-title" data-zh="播放队列">Queue</h2><span id="count">03</span>
           <button id="add"><svg><use href="#i-plus"/></svg><span data-zh="添加音乐">Add music</span></button>
-          <input id="files" type="file" accept="audio/*,.mp3,.m4a,.flac,.wav,.ogg,.aac,.opus,.oga,.aif,.aiff,.webm" multiple hidden>
+          <input id="files" type="file" accept="audio/*,.mp3,.m4a,.flac,.wav,.ogg,.aac,.opus,.oga,.aif,.aiff,.webm,.m3u,.m3u8,.json" multiple hidden>
         </div>
         <p id="notice" role="status"></p>
+        <input type="file" hidden id="attach" accept="audio/*,.mp3,.m4a,.wav,.flac,.opus,.ogg">
         <ol id="queue"></ol>
-        <div class="footnote"><svg><use href="#i-lock"/></svg><span data-zh="可以直接拖入音频。文件只在本页播放，刷新后清空。">Drop audio here. Files stay on your device and clear on reload.</span></div>
+        <div class="footnote"><svg><use href="#i-lock"/></svg><span data-zh="可拖入音乐或歌单。本地文件不上传，刷新后恢复初始三曲。">Drop files or playlists here. Local files stay private. Reload to reset the queue.</span></div>
       </section>
       <section class="about" aria-labelledby="about-title">
-        <h2 id="about-title" data-zh="关于知音">About Attune</h2>
-        <p data-zh="做研究之余，我喜欢听歌。收藏的歌散落在硬盘和不同平台，我就写了知音，把它们放在一起听。这里是它的网页版，欢迎带一首自己的歌来。">I like to listen to music when I take a break from research. My collection was scattered across hard drives and streaming services, so I built Attune to bring it together. Try the browser player with a song of your own.</p>
+        <h2 id="about-title" data-zh="何以知音">A listening companion</h2>
+        <p data-zh="伯牙鼓琴，志在高山，子期听出了山的巍峨。琴声一转，他又听出了水的浩荡。两人之间，隔着七根弦，山水却是同一幅。">As Bo Ya played the qin, Zhong Ziqi heard the mountains his friend imagined. When the music turned, he heard the rush of water. Across seven strings, the two friends shared a landscape.</p>
+        <blockquote><span data-zh="惟江上之清风，与山间之明月。">Only the breeze on the river and the moon among the hills.</span><cite data-zh="苏轼《赤壁赋》">Su Shi, Ode to the Red Cliff</cite></blockquote>
+        <p class="credit" data-zh="开篇三曲由 AI 生成，取意高山流水与赤壁月夜。">Three AI-generated instrumentals trace the journey from the mountains to a moonlit river.</p>
         <a href="https://github.com/FuerYang0624/Attune" target="_blank" rel="noopener noreferrer"><span data-zh="在 GitHub 查看项目">View on GitHub</span><svg><use href="#i-out"/></svg></a>
       </section>
     </div>
@@ -98,6 +117,34 @@
       <p class="small"><span data-zh="Mac 版尚未经过 Apple 公证。">The Mac app is not notarized by Apple. </span> <a id="guide" href="https://github.com/FuerYang0624/Attune/blob/main/README_EN.md" target="_blank" rel="noopener noreferrer" data-zh="安装说明">Installation guide</a></p>
     </section>
   </main>
+  <dialog id="library-dialog" aria-labelledby="library-title">
+    <div class="library-inner">
+      <div class="heading">
+        <h2 id="library-title" data-zh="添加音乐">Add music</h2>
+        <button id="close-library" class="round" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <form id="search-form" role="search">
+        <svg><use href="#i-search"/></svg>
+        <input type="search" id="search" maxlength="100" autocomplete="off" autofocus>
+        <button id="online-search" type="submit" data-zh="在线搜索">Search online</button>
+      </form>
+      <div class="library-tools">
+        <div class="kind" role="group">
+          <button id="songs" aria-pressed="true" data-zh="歌曲">Songs</button>
+          <button id="lists" aria-pressed="false" data-zh="歌单">Playlists</button>
+        </div>
+        <button id="open-files"><svg><use href="#i-notes"/></svg><span data-zh="选文件">Files</span></button>
+        <button id="open-folder"><svg><use href="#i-folder"/></svg><span data-zh="选目录">Folder</span></button>
+        <input type="file" hidden id="folder" multiple webkitdirectory>
+      </div>
+      <div id="results"></div>
+      <div class="library-bottom">
+        <p id="result-note" role="status"></p>
+        <p id="library-help" data-zh="可选音频、M3U 或知音 JSON 歌单。在线搜索会向 Apple 或 Audius 发送关键词。标有「需关联音频」的歌曲请配对本地文件。">Choose audio, M3U or Attune JSON playlists. Online searches send your query to Apple or Audius. Link local audio to catalog listings.</p>
+        <button id="done" data-zh="返回播放队列">Back to queue</button>
+      </div>
+    </div>
+  </dialog>
   <div id="drop" hidden data-zh="松开以添加到队列">Drop to add to the queue</div>
 </body>
 </html>
