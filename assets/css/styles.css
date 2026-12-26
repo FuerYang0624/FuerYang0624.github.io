@@ -149,6 +149,8 @@ img { display: block; max-width: 100%; height: auto; }
   height: 100%;
 }
 #nav a { display: grid; align-items: center; position: relative; height: 100%; }
+#nav .music-link { display: flex; gap: .32em; }
+#nav .music { width: 1.1em; height: 1.1em; color: var(--teal); }
 #nav a::after {
   content: "";
   position: absolute;
@@ -187,6 +189,8 @@ img { display: block; max-width: 100%; height: auto; }
 .menu-toggle, .menu-toggle[aria-expanded="false"] .close, .menu-toggle[aria-expanded="true"] .menu { display: none; }
 @media screen and (max-width: 1030px) {
   :root { --wrap: 90%; }
+}
+@media screen and (max-width: 1090px) {
   #nav { gap: 16px; }
   .brand { font-size: 23px; }
   .headinner > .language { margin-left: 16px; padding-left: 15px; }
@@ -201,6 +205,8 @@ img { display: block; max-width: 100%; height: auto; }
     position: absolute;
     inset: 100% 0 auto;
     height: auto;
+    max-height: calc(100dvh - var(--bar));
+    overflow-y: auto;
     background: var(--paper);
     padding: 10px 5% 20px;
     border-block: 1px solid var(--rule);
@@ -335,7 +341,7 @@ h1 span:lang(en) { letter-spacing: -.028em; font-size: .49em; vertical-align: .0
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  max-width: 562px;
+  max-width: 598px;
   justify-content: space-between;
   margin-top: 22px;
   gap: 8px;
@@ -346,7 +352,7 @@ h1 span:lang(en) { letter-spacing: -.028em; font-size: .49em; vertical-align: .0
   align-items: center;
   min-height: 42px;
   gap: 6px;
-  font: 550 clamp(13px, 1.055vw, 14.5px)/1.3 var(--heading);
+  font: 550 clamp(13px, 1vw, 14px)/1.3 var(--heading);
   color: var(--navy);
   white-space: nowrap;
 }
@@ -503,7 +509,6 @@ h1 span:lang(en) { letter-spacing: -.028em; font-size: .49em; vertical-align: .0
   }
 }
 @media screen and (min-width: 1141px) and (max-width: 1300px) {
-  .actions { max-width: 44vw; }
   .landscape::after {
     background:
       linear-gradient(97deg, var(--paper) 28%, rgb(var(--paper-rgb) / .94) 42%, rgb(var(--paper-rgb) / .82) 50%, transparent 69%),
@@ -544,13 +549,12 @@ h1 span:lang(en) { letter-spacing: -.028em; font-size: .49em; vertical-align: .0
   .trace-source { font-size: 11.5px; gap: 5px; }
   .trace-strip button { width: 37px; height: 37px; }
 }
-@media screen and (max-width: 560px), screen and (min-width: 761px) and (max-width: 944px) {
+@media screen and (max-width: 630px), screen and (min-width: 761px) and (max-width: 1200px) {
   .actions {
     display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr;
+    grid-template-columns: .85fr 1.1fr 1.05fr;
     gap: clamp(6px, 2vw, 9px);
   }
-  .actions .scholar-link { grid-column: span 2; }
   .actions > a {
     font-size: clamp(12px, 3.4vw, 14px);
     min-height: 41px;
@@ -565,6 +569,11 @@ h1 span:lang(en) { letter-spacing: -.028em; font-size: .49em; vertical-align: .0
     border-color: var(--accent);
     text-decoration: none;
   }
+}
+@media screen and (max-width: 450px) {
+  .actions { grid-template-columns: .8fr .96fr 1.24fr; }
+  .actions > a.primary { padding: 0 5px; }
+  .actions .scholar-prefix { display: none; }
 }
 @media screen and (max-width: 500px), screen and (min-width: 761px) and (max-width: 1010px) {
   .trace-source {

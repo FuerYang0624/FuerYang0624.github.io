@@ -1,4 +1,5 @@
 """Regenerate the static site and a clean upload archive. Python 3.9+, no packages."""
+import argparse
 import calendar
 import hashlib
 import json
@@ -23,6 +24,37 @@ for family in ('inter', 'source-serif-4'):
     files.update('assets/fonts/' + family + suffix for suffix in ('.woff2', '-LICENSE.txt'))
 
 
+# Committed snapshot for GitHub Pages. Only explicit local sync reads the sibling repo.
+MUSIC = ('index.html', 'player.css', 'player.js', 'cover.svg', 'attune.png', 'first-light.mp3')
+
+
+def include_music(sync=False):
+    destination = ROOT / 'music'
+    if sync:
+        source = ROOT.parent / 'Attune' / 'web-player'
+        resources = {}
+        for name in MUSIC:
+            path = source / name
+            if path.resolve() != path or not path.is_file():
+                raise ValueError('请检查知音网页版源码 ' + str(path))
+            resources[name] = path.read_bytes()
+        if destination.is_symlink():
+            raise ValueError('music 目录不能是符号链接')
+        destination.mkdir(exist_ok=True)
+        for name, content in resources.items():
+            path = destination / name
+            if path.resolve() != path:
+                raise ValueError('目标文件不能是符号链接 ' + name)
+            if not path.exists() or path.read_bytes() != content:
+                path.write_bytes(content)
+                print('Updated music/' + name)
+    for name in MUSIC:
+        path = destination / name
+        if path.resolve() != path or not path.is_file() or not path.stat().st_size:
+            raise ValueError('音乐页面缺少资源 ' + name)
+        files.add('music/' + name)
+
+
 def write(path, text):
     target = ROOT / path
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -43,6 +75,8 @@ ICONS = {
                     '<path fill="white" stroke="none" fill-rule="evenodd" d="M4.4 7h5.5c5.2 0 5.6 5.3 1.2 6.3l3.4 4.8 1.5.3v.8h-3.4l-3.8-5.6h-1v4.5l1.7.3v.8H4.4v-.8l1.5-.3v-10l-1.5-.3zM7.8 8v4.6h1.5c3.4 0 3.5-4.6.1-4.6z"/>'
                     '<path stroke="white" stroke-width="1.25" d="M19.7 5.4a2.9 2.9 0 1 0 0 4.4V7.9h-1.9"/>',
     'orcid': '<circle cx="12" cy="12" r="11" fill="currentColor" stroke="none"/><g stroke="white" stroke-width="1.65"><path d="M7.3 10v6.8M10.5 8v8.8h2.8a4.4 4.4 0 0 0 0-8.8z"/><circle cx="7.3" cy="7.4" r=".4"/></g>',
+    'github': '<path fill="currentColor" stroke="none" d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.58.1.8-.25.8-.57v-2.2c-3.26.7-3.94-1.39-3.94-1.39-.53-1.34-1.3-1.7-1.3-1.7-1.07-.72.08-.72.08-.72 1.18.08 1.8 1.21 1.8 1.21 1.05 1.79 2.75 1.28 3.42.98.1-.76.4-1.28.74-1.58-2.6-.3-5.33-1.3-5.33-5.79 0-1.27.46-2.32 1.2-3.14-.12-.3-.52-1.48.11-3.1 0 0 .98-.31 3.22 1.2a11.45 11.45 0 0 1 5.86 0c2.24-1.51 3.22-1.2 3.22-1.2.63 1.62.23 2.8.11 3.1a4.47 4.47 0 0 1 1.2 3.14c0 4.5-2.73 5.49-5.34 5.78.42.36.8 1.08.8 2.17v3.24c0 .32.22.67.8.57A11.7 11.7 0 0 0 12 .6Z"/>',
+    'music': '<path d="M8 18V6l12-3v12M8 10l12-3"/><g fill="currentColor"><ellipse cx="5.5" cy="18.5" rx="2.6" ry="2.2"/><ellipse cx="17.5" cy="15.5" rx="2.6" ry="2.2"/></g>',
     'bilibili': '<rect x="2" y="6" width="20" height="15" rx="4" stroke-width="2.2"/><path d="m7 2 4 4m6-4-4 4M8 12v3m8-3v3" stroke-width="2.4"/>',
     'arrow': '<path d="M4 12h16m-7-7 7 7-7 7"/>',
     'out': '<path d="M5 19 19 5M6 5h13v13"/>',
@@ -152,6 +186,10 @@ class Page:
 
     def header(self):
         links = ''.join(f'<a href="#{key}">{label}</a>' for key, label in self.nav.items())
+        music = self.t('Music', '音乐')
+        hint = self.t('Personal interests · Attune music player (opens in a new tab)', '个人爱好 · 知音音乐播放器（在新标签页打开）')
+        links += (f'<a class="music-link" href="music/index.html?lang={self.lang}" {NEW_TAB} '
+                  f'title="{hint}" aria-label="{music} · {hint}">{icon("music")}{music}</a>')
         return f'''
 <a class="skip" href="#main">{self.t('Skip to content', '跳至正文')}</a>
 <header class="bar">
@@ -253,6 +291,7 @@ class Page:
     def hero(self):
         label = self.t('Email', '邮箱')
         hint = self.t('Email — go to Contact and copy my university address', '邮箱，前往联系方式并复制学校邮箱')
+        scholar = self.t('<span><span class="scholar-prefix">Google </span>Scholar</span>', '谷歌学术')
         traces, credits, viewer = self.waveforms()
         inspect = self.t("Explore the seismograms", "查看完整地震记录")
         prev_label = self.t('Previous earthquake', '切换到上一场地震')
@@ -281,9 +320,10 @@ class Page:
       <p class="bio">{self.field('intro')}</p>
       <div class="actions">
         {email}
-        <a class="scholar-link" href="{self.scholar}" {NEW_TAB}>{icon('scholar')}{self.t('Google Scholar','谷歌学术')}</a>
+        <a href="{self.scholar}" {NEW_TAB} aria-label="{self.t('Google Scholar','谷歌学术')}">{icon('scholar')}{scholar}</a>
         <a href="{self.field('researchgate')}" {NEW_TAB}>{icon('researchgate')}ResearchGate</a>
         <a href="{self.field('orcid')}" {NEW_TAB} aria-label="ORCID" title="ORCID">{icon('orcid')}ORCID</a>
+        <a href="{self.field('github')}" {NEW_TAB}>{icon('github')}GitHub</a>
         <a href="{self.field('bilibili')}" {NEW_TAB}>{icon('bilibili')}{self.t('Bilibili','哔哩哔哩')}</a>
       </div>
     </div>
@@ -590,7 +630,7 @@ class Page:
             personal = self.field('personalEmail')
             emails += f'<p class="personal-email"><span class="address-label">{self.t("Personal", "个人邮箱")}</span><a href="mailto:{personal}">{personal}</a></p>'
         links = [(self.t('Google Scholar', '谷歌学术'), self.scholar), ('ORCID', self.field('orcid')),
-                 (self.t('Bilibili', '哔哩哔哩'), self.field('bilibili')), ('GitHub', self.field('github'))]
+                 ('GitHub', self.field('github')), (self.t('Bilibili', '哔哩哔哩'), self.field('bilibili'))]
         profiles = ''.join(f'<a href="{url}" {NEW_TAB}>{name}</a>' for name, url in links)
         return f'''
 <footer id="contact" aria-labelledby="contact-title">
@@ -622,7 +662,7 @@ class Page:
             'alternateName': data['name'][self.t('zh', 'en')], 'jobTitle': data['role'][self.lang],
             'affiliation': {'@type': 'CollegeOrUniversity', 'name': data['institutions']['sustech']['name'][self.lang],
                             'url': data['institutions']['sustech']['url'][self.lang]},
-            'email': data['email'], 'sameAs': [data[k] for k in ['scholar', 'researchgate', 'orcid', 'bilibili', 'github']],
+            'email': data['email'], 'sameAs': [data[k] for k in ['scholar', 'researchgate', 'orcid', 'github', 'bilibili']],
             'knowsAbout': [item['title'][self.lang] for item in data['research']]
         }
         overview = f'<div class="shell block overview">{self.research()}{self.news()}</div>'
@@ -665,7 +705,8 @@ class Page:
 </html>'''
 
 
-def main():
+def main(sync_music=False):
+    include_music(sync_music)
     traces = [valid_id(record) for record in data['waveforms']]
     if not traces or len(set(traces)) != len(traces):
         raise ValueError('请至少保留一条地震记录，且每条记录的 id 必须唯一')
@@ -739,4 +780,6 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--sync-music', action='store_true', help='先从 ../Attune/web-player 同步六个公开文件')
+    main(parser.parse_args().sync_music)

@@ -246,7 +246,7 @@ if (document.body.classList.contains('homepage')) {
     }
   }
 
-  const links = Array.from(menu.querySelectorAll('a'));
+  const links = Array.from(menu.querySelectorAll('a[href^="#"]'));
   const sections = links.map(link => document.querySelector(link.hash));
   const research = document.getElementById('research');
   const news = document.getElementById('news');
