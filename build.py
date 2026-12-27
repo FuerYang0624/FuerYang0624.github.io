@@ -26,15 +26,11 @@ for family in ('inter', 'source-serif-4'):
 
 # Committed snapshot for GitHub Pages. Only explicit local sync reads the sibling repo.
 MUSIC = (
-    'index.html', 'player.css', 'player.js', 'tracks.js', 'attune.png',
-    'library.css', 'library.js', 'files.js', 'online.js', 'commons.js', 'openverse.js', 'platforms.js', 'client.js', 'classics.js',
+    'index.html', 'player.css', 'player.js', 'attune.png', 'release.js',
+    'deck.css', 'deck.js', 'visualizer.js', 'spectrum.js', 'tracks.js', 'listening.js',
     'mountains.svg', 'waters.svg', 'moon.svg',
     'mountains.mp3', 'waters.mp3', 'moon.mp3',
-    'release.js', 'deck.css', 'deck.js', 'downloads.css', 'downloads.js', 'listening.js',
-    'nocturne-128.mp3', 'nocturne-320.mp3', 'waltz-128.mp3', 'waltz-320.mp3',
-    'largo-128.mp3', 'largo-320.mp3', 'autumn-128.mp3', 'autumn-320.mp3',
-    'dusk-128.mp3', 'dusk-320.mp3',
-    'nocturne.m4a', 'waltz.m4a', 'largo.m4a', 'autumn.m4a', 'dusk.m4a',
+    'nocturne-320.mp3', 'waltz-320.mp3', 'largo-320.mp3', 'autumn-320.mp3', 'dusk-320.mp3',
 )
 
 

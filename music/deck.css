@@ -24,7 +24,7 @@
 .art .sleeve { z-index:2; transform:translateX(4%) }
 .art .vinyl {
   z-index:1; left:0; right:auto;
-  transform:translateX(24%);
+  transform:translateX(37%);
   background:#090e13;
   box-shadow:0 19px 28px -9px #0d242c75,inset 0 0 0 2px #080c0f,inset 0 0 0 3px #485459;
 }

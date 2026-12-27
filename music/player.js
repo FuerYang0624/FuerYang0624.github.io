@@ -1,86 +1,56 @@
 (() => {
   'use strict';
-
   const $ = id => document.getElementById(id);
-  const audio = $('audio');
-  const queue = $('queue');
   const root = document.documentElement;
-  const requested = new URLSearchParams(location.search).get('lang');
-  let zh = requested ? requested === 'zh' : navigator.language.startsWith('zh');
+  const audio = $('audio');
+  const tracks = [...window.AttuneListening, ...window.AttuneSuite];
+  const lang = new URLSearchParams(location.search).get('lang');
+  let zh = lang ? lang === 'zh' : navigator.language.startsWith('zh');
   const t = (en, cn) => zh ? cn : en;
   const bilingual = [...document.querySelectorAll('[data-zh]')].map(el => [el, el.textContent]);
   const scheme = matchMedia('(prefers-color-scheme: dark)');
   const themeKey = 'fuer-yang-theme';
-  let shuffle = false;
-  let played = [];
-  let trackURL = '';
+  const viz = window.createAttuneVisualizer(audio, $('wave'), $('staff'));
+  const number = n => String(n).padStart(2, '0');
+  const clock = n => Math.floor(n / 60) + ':' + number(Math.floor(n % 60));
+  const name = song => t(song.en, song.zh);
+  const artist = song => song.opus ? t('Frédéric Chopin', '肖邦') + ' · ' + song.opus : t('Attune', '知音');
+  let index = 0, shuffle = false, history = [], remaining = [], generation = 0;
   let notice = '';
-  const suite = window.AttuneSuite.map((s, i) => ({
-    ...s, src:s.key + '.mp3?v=river3', cover:s.key, seal:'壹贰叁'[i],
-    downloads:[{url:s.key + '.mp3', format:'MP3', quality:'original'}],
-  }));
-  // Resolve the selected recordings by stable catalog ID, sharing one entry across
-  // the optional Chopin collection, search and the queue.
-  const catalog = new Map(window.AttuneClassics.map(item => [item.key, item]));
-  const featured = window.AttuneListening.map((mix, i) => {
-    const recording = catalog.get(mix.key);
-    const otherFormats = recording.downloads.filter(option => option.format === 'OGG');
-    return Object.assign(recording, mix, {
-      src:mix.downloads.find(option => option.quality === 'high').url,
-      downloads:[...mix.downloads, ...otherFormats], originalURL:null,
-      tags:recording.tags + ' 轻音乐 纯音乐 学习 阅读 easy listening focus',
-      seal:'壹贰叁肆伍'[i],
-    });
+  const rows = tracks.map((song, i) => {
+    const row = document.createElement('li');
+    row.innerHTML = '<button type="button" class="select"><span class="index"></span><img alt="" width="43" height="43">' +
+      '<span class="info"><span class="track"></span><span class="by"></span></span><span class="length"></span></button>';
+    row.querySelector('img').src = song.cover + '.svg';
+    row.querySelector('.length').textContent = clock(song.duration);
+    row.querySelector('button').onclick = () => i === index ? toggle() : load(i);
+    $('queue').append(row);
+    return row;
   });
-  const tracks = [];
-  const opening = featured[0];
-  opening.cover = 'moon';
-  opening.seal = '音';
-  let current = null;
-  const failed = new Set();
-  let alternate = false, pendingPlay = false, retryTimer;
-  function showQueue(open) {
-    $('queue-panel').hidden = !open;
-    $('show-queue').setAttribute('aria-expanded', String(open));
-  }
-  $('show-queue').onclick = () => showQueue($('queue-panel').hidden);
-  function syncList() {
-    const single = tracks.length <= 1;
-    $('show-queue').hidden = single;
-    if (single) showQueue(false);
-    $('list-name').textContent = t('Current queue', '播放队列');
-    $('count').textContent = tracks.length;
-    for (const id of ['previous', 'next', 'shuffle']) $(id).disabled = single;
-  }
 
-  let selection = 0;
-  const title = item => item.zh ? t(item.en, item.zh) : item.title;
-  const playable = item => Boolean(item.file || item.src);
-  const clock = n => Number.isFinite(n) ? Math.floor(n / 60) + ':' +
-    String(Math.floor(n % 60)).padStart(2, '0') : '–:––';
-  const label = (el, text) => {
+  function label(el, text) {
     el.title = text;
     el.setAttribute('aria-label', text);
-  };
-  const icon = (el, name) => el.querySelector('use').setAttribute('href', '#i-' + name);
-
+  }
+  function icon(el, key) {
+    el.querySelector('use').setAttribute('href', '#i-' + key);
+  }
   function setTheme(pref) {
     const dark = pref === 'dark' || (pref !== 'light' && scheme.matches);
     root.dataset.theme = dark ? 'dark' : 'light';
     document.querySelector('[name="theme-color"]').content = dark ? '#0d1824' : '#ffffff';
     icon($('theme'), dark ? 'sun' : 'moon');
     label($('theme'), dark ? t('Light mode', '切换浅色') : t('Dark mode', '切换深色'));
+    viz.resize();
   }
   function readTheme() {
     let pref;
     try { pref = localStorage.getItem(themeKey); } catch { /* Optional preference. */ }
     setTheme(pref);
-    drawWave();
   }
   $('theme').onclick = () => {
     setTheme(root.dataset.theme === 'light' ? 'dark' : 'light');
     try { localStorage.setItem(themeKey, root.dataset.theme); } catch { /* Private tab. */ }
-    drawWave();
   };
   scheme.addEventListener('change', readTheme);
   window.addEventListener('storage', e => { if (e.key === themeKey) readTheme(); });
@@ -88,13 +58,34 @@
   function showNotice(key) {
     notice = key;
     $('start-listening').hidden = key !== 'blocked';
-    $('notice').textContent = ({
-      empty: t('Choose a supported audio file, such as MP3 or WAV.', '请选择浏览器支持的音频，例如 MP3 或 WAV。'),
-      duplicate: t('These files are already in the queue.', '这些文件已在队列中。'),
-      failed: t('Recording unavailable. Retry or choose another track.', '音源暂时无法播放，请重试或切换曲目。'),
-      missing: t('Select the audio files along with the playlist.', '请同时选入歌单和对应的音频文件。')
-    })[key] || '';
+    $('notice').textContent = key === 'failed' ?
+      t('Could not play this recording. Tap play to retry.', '暂时无法播放，点击播放键重试。') : '';
   }
+  function renderTrack() {
+    const song = tracks[index];
+    root.dataset.scene = song.cover;
+    $('title').textContent = name(song);
+    $('position').textContent = number(index + 1) + ' / ' + number(tracks.length);
+    $('artist').textContent = song.opus ? artist(song) : t(song.lineEn, song.lineZh);
+    const cover = document.querySelector('.sleeve img');
+    if (cover.getAttribute('src') !== song.cover + '.svg') cover.src = song.cover + '.svg';
+    $('seal').textContent = song.opus ? '音' : '壹贰叁'[index - window.AttuneListening.length];
+    document.title = name(song) + ' · Attune 知音';
+    rows.forEach((row, i) => {
+      const active = i === index, button = row.querySelector('button');
+      row.classList.toggle('current', active);
+      if (active) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+      const mark = row.querySelector('.index');
+      if (active) mark.innerHTML = '<span class="pulse" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+      else mark.textContent = number(i + 1);
+      row.querySelector('.track').textContent = name(tracks[i]);
+      row.querySelector('.by').textContent = artist(tracks[i]);
+      label(button, t('Play ', '播放 ') + name(tracks[i]) + ' · ' + artist(tracks[i]));
+    });
+    syncPlay();
+  }
+
   function renderText() {
     root.lang = zh ? 'zh-CN' : 'en';
     for (const [el, en] of bilingual) el.textContent = t(en, el.dataset.zh);
@@ -102,17 +93,20 @@
     $('lang').lang = t('zh-CN', 'en');
     $('home').href = 'https://fueryang0624.github.io/' + t('', 'zh.html');
     $('install').href = 'https://github.com/FuerYang0624/Attune/blob/main/' + t('README_EN.md', 'README.md');
+    $('count').textContent = t(tracks.length + ' pieces', tracks.length + ' 首');
     label($('previous'), t('Previous track', '上一首'));
     label($('next'), t('Next track', '下一首'));
     label($('repeat'), t('Repeat track', '单曲循环'));
     label($('shuffle'), t('Shuffle', '随机播放'));
     label($('seek'), t('Seek', '播放进度'));
     label($('volume'), t('Volume', '音量'));
-    library.translate();
+    for (const link of document.querySelectorAll('.platforms a')) {
+      const platform = link.querySelector('span').firstChild.textContent;
+      link.setAttribute('aria-label', t('Download Attune for ' + platform, '下载知音 ' + platform + ' 版'));
+    }
     showNotice(notice);
     setTheme(root.dataset.theme);
     renderTrack();
-    renderQueue();
     volumeUI();
     progress();
   }
@@ -124,309 +118,75 @@
     renderText();
   };
 
-  function renderTrack() {
-    syncList();
-    if (!current) return;
-    const name = title(current);
-    const heading = $('title');
-    heading.textContent = heading.title = name;
-    const opus = current.key?.startsWith('musopen:') && name.match(/,? Op\. .+$/);
-    heading.parentElement.classList.toggle('classical', Boolean(opus));
-    if (opus) {
-      const work = document.createElement('span');
-      work.textContent = name.slice(0, opus.index);
-      const number = document.createElement('small');
-      number.textContent = opus[0].replace(/^,/, '');
-      if (opus[0].startsWith(',')) {
-        const punctuation = document.createElement('span');
-        punctuation.hidden = true;
-        punctuation.textContent = ',';
-        number.prepend(punctuation);
-      }
-      heading.replaceChildren(work, number);
-    }
-    $('artist').textContent = current.lineZh ? t(current.lineEn, current.lineZh)
-      : opus ? t(current.artist, '肖邦') : current.artist || t('Local audio', '本地音乐');
-    if (current.provider) {
-      $('artist').textContent = [current.artist, current.album, current.kbps && current.kbps + ' kbps'].filter(Boolean).join(' · ');
-    }
-    $('now-download').hidden = !downloads.available(current);
-    document.title = current === opening ? 'Attune · 知音 — Fuer Yang' : title(current) + ' · Attune 知音';
-    root.dataset.scene = current.cover || 'guest';
-    root.classList.toggle('online-track', Boolean(current.provider));
-    const image = (current.cover || 'moon') + '.svg';
-    const cover = document.querySelector('.sleeve img');
-    if (cover.getAttribute('src') !== image) cover.src = image;
-    $('seal').textContent = current.seal || '音';
-  }
   function syncPlay() {
-    const playing = !audio.paused && !audio.ended;
+    const playing = !audio.paused && !audio.ended && !audio.error;
     const action = playing ? t('Pause', '暂停') : t('Play', '播放');
     document.body.classList.toggle('playing', playing);
     $('play').setAttribute('aria-busy', String(playing && audio.readyState < 3));
     label($('play'), action);
     icon($('play'), playing ? 'pause' : 'play');
-    const active = queue.querySelector('.current .select');
-    if (active) {
-      label(active, action + ' ' + title(current));
-      icon(active, playing ? 'pause' : 'play');
-    }
-  }
-  function renderQueue() {
-    const fragment = document.createDocumentFragment();
-    for (const [index, item] of tracks.entries()) {
-      const li = document.createElement('li');
-      const choose = document.createElement('button');
-      choose.className = 'select';
-      choose.innerHTML = '<span class="index"></span><span class="track"></span><span class="length"></span>';
-      if (item.cover) {
-        const art = document.createElement('img');
-        art.alt = '';
-        art.src = item.cover + '.svg';
-        choose.querySelector('.index').after(art);
-      }
-      choose.querySelector('.track').textContent = title(item);
-      choose.querySelector('.length').textContent = clock(item.duration);
-      label(choose, t('Play ', '播放 ') + title(item));
-      if (item === current) {
-        li.className = 'current';
-        choose.setAttribute('aria-current', 'true');
-        choose.querySelector('.index').innerHTML = '<svg aria-hidden="true"><use href="#i-play"/></svg>';
-      } else {
-        choose.querySelector('.index').textContent = String(index + 1).padStart(2, '0');
-      }
-      choose.onclick = () => {
-        if (current === item) toggle();
-        else {
-          load(item, true);
-          queue.querySelector('.current .select').focus({preventScroll:true});
-        }
-      };
-      li.append(choose);
-      const save = downloads.button(item);
-      if (save) li.append(save);
-      else if (item.source) li.append(library.link(item));
-      // Keep the active track when it is the last one in the queue.
-      if (item !== current || tracks.some(entry => entry !== item && playable(entry))) {
-        const remove = document.createElement('button');
-        remove.className = 'remove round';
-        remove.innerHTML = '<svg aria-hidden="true"><use href="#i-close"/></svg>';
-        label(remove, t('Remove ', '移除 ') + title(item));
-        remove.onclick = () => {
-          const resume = !audio.paused;
-          tracks.splice(index, 1);
-          played = played.filter(entry => entry !== item);
-          if (item === current) {
-            const next = tracks.slice(index).find(playable) || tracks.filter(playable).at(-1);
-            load(next, resume, false);
-          }
-          else renderQueue();
-          (queue.children[index] || queue.lastElementChild).querySelector('.select').focus({preventScroll:true});
-        };
-        li.append(remove);
-      }
-      fragment.append(li);
-    }
-    queue.replaceChildren(fragment);
-    syncList();
-    syncPlay();
-  }
-
-  // Playback works without waveform decoding. Limit extra memory on mobile.
-  async function localPeaks(track, epoch) {
-    if (!track.file || track.peaks || track.file.size > 16 * 1024 ** 2 ||
-        !(track.duration <= 480) || !window.OfflineAudioContext) return;
-    try {
-      const bytes = await track.file.arrayBuffer();
-      if (epoch !== selection) return;
-      const decoded = await new OfflineAudioContext(1, 1, 8000).decodeAudioData(bytes);
-      if (epoch !== selection) return;
-      const data = decoded.getChannelData(0);
-      track.peaks = Array.from({length:120}, (_, i) => {
-        let peak = 0;
-        const end = (i + 1) * data.length / 120;
-        for (let n = Math.floor(i * data.length / 120); n < end; n++) peak = Math.max(peak, Math.abs(data[n]));
-        return peak;
-      });
-      drawWave();
-    } catch { /* Use the ordinary seek bar for unsupported codecs. */ }
-  }
-  // Archive waveform previews are transparent through the waveform and
-  // opaque outside it. Sample the mask without downloading another audio file.
-  async function archivePeaks(track, epoch) {
-    if (!track.waveform || track.peaks || !window.createImageBitmap) return;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
-    try {
-      const response = await fetch(track.waveform, {credentials:'omit', referrerPolicy:'no-referrer',
-        signal:controller.signal});
-      if (!response.ok || epoch !== selection || !response.headers.get('Content-Type')?.startsWith('image/png')) return;
-      const data = await response.blob();
-      if (data.size > 256000 || epoch !== selection) return;
-      const bitmap = await createImageBitmap(data);
-      const preview = document.createElement('canvas');
-      preview.width = 120;
-      preview.height = 60;
-      const ctx = preview.getContext('2d');
-      ctx.drawImage(bitmap, 0, 0, 120, 60);
-      bitmap.close();
-      const pixels = ctx.getImageData(0, 0, 120, 60).data;
-      const peaks = Array.from({length:120}, (_, x) => {
-        let total = 0;
-        for (let y = 0; y < 60; y++) total += 255 - pixels[4 * (y * 120 + x) + 3];
-        return total;
-      });
-      if (epoch !== selection || Math.max(...peaks) === Math.min(...peaks)) return;
-      track.peaks = peaks;
-      drawWave();
-    } catch { /* The ordinary seek bar remains available. */ }
-    finally { clearTimeout(timeout); }
-  }
-  function drawWave() {
-    const canvas = $('wave');
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const width = canvas.clientWidth, height = canvas.clientHeight;
-    const scale = Math.min(3, window.devicePixelRatio || 1);
-    if (!width || !height) return;
-    if (canvas.width !== Math.round(width * scale) || canvas.height !== Math.round(height * scale)) {
-      canvas.width = Math.round(width * scale);
-      canvas.height = Math.round(height * scale);
-    }
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    const style = getComputedStyle(root);
-    const accent = style.getPropertyValue('--accent'), rest = style.getPropertyValue('--subtle');
-    const now = width * $('seek').valueAsNumber / 1000;
-    const peaks = current?.peaks;
-    if (!peaks) {
-      ctx.fillStyle = rest;
-      ctx.fillRect(0, height / 2 - 2, width, 4);
-      ctx.fillStyle = accent;
-      ctx.fillRect(0, height / 2 - 2, now, 4);
-      ctx.beginPath(); ctx.arc(Math.max(6, Math.min(now, width - 6)), height / 2, 6, 0, 2 * Math.PI); ctx.fill();
-      return;
-    }
-    const max = Math.max(...peaks, .0001);
-    // The three orchestral tracks sustain high peaks. Expand their visual contrast.
-    const exponent = suite.includes(current) ? 3.9 : .76;
-    const bars = Math.min(peaks.length, Math.floor(width / 4));
-    ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(2, width / bars * .57);
-    for (let i = 0; i < bars; i++) {
-      const x = width * (i + .5) / bars;
-      const amplitude = peaks[Math.floor(i * peaks.length / bars)];
-      const h = Math.max(1.5, Math.pow(amplitude / max, exponent) * (height / 2 - 3));
-      ctx.strokeStyle = x <= now ? accent : rest;
-      ctx.beginPath(); ctx.moveTo(x, height / 2 - h); ctx.lineTo(x, height / 2 + h); ctx.stroke();
-    }
+    label($('deck-toggle'), action + ' · ' + name(tracks[index]));
+    label(rows[index].querySelector('button'), action + ' ' + name(tracks[index]) + ' · ' + artist(tracks[index]));
   }
   function progress() {
-    const d = audio.duration || current?.duration;
+    const duration = audio.duration || tracks[index].duration;
     $('elapsed').textContent = clock(audio.currentTime);
-    $('duration').textContent = clock(d);
-    $('seek').value = d ? audio.currentTime / d * 1000 : 0;
-    $('seek').setAttribute('aria-valuetext', clock(audio.currentTime) + ' / ' + clock(d));
-    drawWave();
+    $('duration').textContent = clock(duration);
+    $('seek').value = audio.currentTime / duration * 1000;
+    $('rail').style.setProperty('--played', $('seek').valueAsNumber / 10 + '%');
+    $('seek').setAttribute('aria-valuetext', clock(audio.currentTime) + ' / ' + clock(duration));
   }
   $('seek').oninput = () => {
     if (Number.isFinite(audio.duration)) audio.currentTime = audio.duration * $('seek').valueAsNumber / 1000;
     progress();
   };
-  new ResizeObserver(drawWave).observe($('wave'));
-  audio.ontimeupdate = progress;
-  audio.onloadedmetadata = () => {
-    if (!current) return;
-    current.duration = audio.duration;
-    queue.querySelector('.current .length').textContent = clock(current.duration);
-    progress();
-    localPeaks(current, selection);
-  };
-
+  audio.ontimeupdate = audio.onloadedmetadata = progress;
   function play() {
-    if (!current) return;
-    const epoch = selection;
+    const epoch = generation;
     showNotice('');
-    pendingPlay = true;
     if (audio.error) audio.load();
-    if (current.provider && audio.readyState === 0) {
-      clearTimeout(retryTimer);
-      retryTimer = setTimeout(() => {
-        if (selection === epoch && pendingPlay && !audio.paused && audio.readyState === 0) recover();
-      }, 11000);
-    }
-    audio.play().catch(err => {
-      if (epoch !== selection || err.name === 'AbortError') return;
-      if (err.name === 'NotAllowedError') { pendingPlay = false; showNotice('blocked'); }
-      else if (!audio.error) showNotice('failed');
+    audio.play().catch(error => {
+      if (epoch !== generation || error.name === 'AbortError') return;
+      showNotice(error.name === 'NotAllowedError' ? 'blocked' : 'failed');
       syncPlay();
     });
   }
   function toggle() {
-    if (audio.paused) { failed.clear(); play(); }
-    else { pendingPlay = false; audio.pause(); }
+    if (audio.paused || audio.ended || audio.error) play();
+    else audio.pause();
   }
-  function load(item, autoplay, remember = true, recovering = false) {
-    if (!recovering) failed.clear();
-    clearTimeout(retryTimer);
-    pendingPlay = false;
-    alternate = false;
-    if (remember && current && tracks.includes(current) && item !== current) {
-      played.push(current);
-      if (played.length > 100) played.shift();
+  function load(next, remember = true) {
+    if (remember && shuffle && next !== index) {
+      history.push(index);
+      if (history.length > 80) history.shift();
     }
-    selection++;
+    generation++;
     audio.pause();
-    if (trackURL) URL.revokeObjectURL(trackURL);
-    current = item;
-    trackURL = item.file ? URL.createObjectURL(item.file) : '';
-    if (item.provider === 'desktop') audio.crossOrigin = 'anonymous';
-    else audio.removeAttribute('crossorigin');
-    audio.src = trackURL || item.downloads?.find(d => d.url === item.src)?.mirror || item.src;
-    showNotice('');
+    index = next;
+    remaining = remaining.filter(i => i !== index);
+    const song = tracks[index];
+    audio.src = song.key + '.mp3';
     renderTrack();
-    renderQueue();
+    viz.setTrack(song);
     progress();
-    const row = queue.querySelector('.current');
-    queue.scrollTop += row.getBoundingClientRect().top - queue.getBoundingClientRect().top - queue.clientHeight / 2 + row.offsetHeight / 2;
-    if (autoplay) play();
-    archivePeaks(item, selection);
+    play();
   }
   function move(step, automatic = false) {
-    const ready = tracks.filter(playable);
-    if (!ready.length) return play();
-    if (shuffle && ready.length > 1) {
-      if (step < 0 && played.length) return load(played.pop(), true, false);
-      const others = ready.filter(item => item !== current);
-      return load(others[Math.floor(Math.random() * others.length)], true);
+    if (shuffle) {
+      if (step < 0 && history.length) {
+        remaining.push(index);
+        return load(history.pop(), false);
+      }
+      if (!remaining.length) remaining = tracks.map((_,i) => i).filter(i => i !== index);
+      return load(remaining[Math.floor(Math.random() * remaining.length)]);
     }
-    const index = ready.indexOf(current) + step;
-    if (automatic && index >= ready.length) { syncPlay(); return; }
-    load(ready[(index + ready.length) % ready.length], true);
+    if (automatic && index === tracks.length - 1) return syncPlay();
+    load((index + step + tracks.length) % tracks.length);
   }
   audio.onended = () => move(1, true);
-  audio.onerror = () => { if (audio.error && current) recover(); };
-  function recover() {
-    if (!pendingPlay) return;
-    const fallback = current.provider && current.provider !== 'desktop' && (audio.src !== current.src ? current.src :
-      current.downloads.find(d => d.format === 'OGG' && audio.canPlayType('audio/ogg'))?.url);
-    if (!alternate && fallback) {
-      alternate = true;
-      selection++;
-      audio.src = fallback;
-      play();
-      return;
-    }
-    if (current.provider && !audio.loop) {
-      failed.add(current.key);
-      const next = tracks.slice(tracks.indexOf(current) + 1).find(song => !failed.has(song.key));
-      if (next && failed.size < 3) return load(next, true, false, true);
-    }
-    pendingPlay = false;
-    audio.pause();
-    showNotice('failed');
-    syncPlay();
-  }
+  audio.onerror = () => {
+    if (audio.error) { showNotice('failed'); syncPlay(); }
+  };
   audio.onpause = audio.onplay = audio.onwaiting = audio.onplaying = syncPlay;
   $('start-listening').onclick = play;
   $('play').onclick = toggle;
@@ -439,7 +199,8 @@
   };
   $('shuffle').onclick = () => {
     shuffle = !shuffle;
-    played = [];
+    history = [];
+    remaining = [];
     $('shuffle').setAttribute('aria-pressed', String(shuffle));
   };
   function volumeUI() {
@@ -459,74 +220,15 @@
   };
   audio.onvolumechange = volumeUI;
   audio.volume = .8;
-  if (audio.volume === 1) $('volume').hidden = true; // System volume only, e.g. iOS.
+  if (audio.volume === 1) $('volume').hidden = true;
   document.addEventListener('keydown', event => {
-    if (document.querySelector('dialog[open]')) return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('button,a,input')) return;
     if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) toggle(); }
     if (['ArrowLeft', 'ArrowRight'].includes(event.code) && Number.isFinite(audio.duration)) {
       audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + (event.code === 'ArrowLeft' ? -5 : 5)));
     }
   });
-
-  function enqueue(items, immediate = false) {
-    // The introduction is a single track. Explicit Play starts a new selection.
-    if (immediate && items.some(playable)) {
-      tracks.length = 0;
-      played = [];
-    }
-    const byKey = new Map(tracks.map(item => [item.key, item]));
-    const byFile = new Map(tracks.filter(item => item.file).map(item => [item.file, item]));
-    const added = [];
-    let first;
-    for (const item of items) {
-      const existing = byKey.get(item.key) || byFile.get(item.file);
-      if (!existing) {
-        tracks.push(item);
-        added.push(item);
-        byKey.set(item.key, item);
-        if (item.file) byFile.set(item.file, item);
-      }
-      if (playable(existing || item)) first ||= existing || item;
-    }
-    if (first && (immediate || !current)) load(first, immediate);
-    else {
-      renderQueue();
-      if (added.length) queue.scrollTop = queue.scrollHeight;
-    }
-    return added;
-  }
-
-  const os = navigator.userAgentData?.platform || navigator.platform || '';
-  const platform = /Android/i.test(navigator.userAgent) ? 'android' :
-    /Mac/i.test(os) && navigator.maxTouchPoints <= 1 ? 'mac' :
-    /Win/i.test(os) ? 'windows' : /Linux.*x86_64/.test(navigator.platform) ? 'linux' : '';
-  if (platform) document.querySelector('.platforms .' + platform).classList.add('recommended');
-
-  const downloads = window.createAttuneDownloads({t, title});
-  $('now-download').onclick = () => downloads.open(current);
-  function playlist() {
-    return {zh:'播放队列', en:'Queue', tracks:tracks.slice()};
-  }
-  $('save-list').onclick = () => downloads.openList(playlist());
-  function playList(list) {
-    enqueue(list.tracks, true);
-  }
-  const library = window.createAttuneLibrary({
-    $, t, title, clock, label, featured, suite, tracks, enqueue, showNotice, downloads, playList, playlist,
-  });
-  window.addEventListener('dragover', e => {
-    if (e.dataTransfer.types.includes('Files')) {
-      e.preventDefault(); $('drop').hidden = false;
-    }
-  });
-  window.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').hidden = true; });
-  window.addEventListener('drop', e => {
-    e.preventDefault(); $('drop').hidden = true;
-    if (e.dataTransfer.files.length) library.importFiles([...e.dataTransfer.files]);
-  });
-
   readTheme();
   renderText();
-  enqueue([opening], true);
+  load(0, false);
 })();

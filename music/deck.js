@@ -36,7 +36,7 @@
       {transform:'translate(3%,4%) scale(.78) rotate(-6deg)', zIndex:0, offset:.61},
     ]),
     choreograph('.vinyl', [
-      {transform:'translateX(24%) scale(1)', easing:glide},
+      {transform:'translateX(37%) scale(1)', easing:glide},
       {transform:'translateX(73%) scale(.65)', offset:.36, easing:glide},
       {transform:'translateX(31%) scale(1)', offset:.61},
     ]),
