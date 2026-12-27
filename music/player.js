@@ -28,35 +28,29 @@
     return Object.assign(recording, mix, {
       src:mix.downloads.find(option => option.quality === 'high').url,
       downloads:[...mix.downloads, ...otherFormats], originalURL:null,
-      tags:recording.tags + ' 地球的慢板 轻音乐 纯音乐 学习 阅读 Earth in Adagio easy listening focus',
+      tags:recording.tags + ' 轻音乐 纯音乐 学习 阅读 easy listening focus',
       seal:'壹贰叁肆伍'[i],
     });
   });
   const tracks = [];
-  let current = null, selectedList = null, radio = null;
-  const lastMixKey = 'attune-last-online-playlist';
+  const opening = featured[0];
+  opening.cover = 'moon';
+  opening.seal = '音';
+  let current = null;
   const failed = new Set();
   let alternate = false, pendingPlay = false, retryTimer;
-  const nameOf = list => list?.name || (list && t(list.en, list.zh));
-  function syncList() {
-    const loading = Boolean(radio);
-    const text = loading ? t('Finding a playlist…', '正在搜索轻音乐…') :
-      nameOf(selectedList) || t('Current queue', '当前队列');
-    $('list-name').textContent = text;
-    $('browse-list').title = text;
-    $('browse-list').disabled = !selectedList && !tracks.length;
-    $('refresh-list').disabled = loading;
-    $('refresh-list').setAttribute('aria-busy', String(loading));
-    $('save-list').disabled = !tracks.length;
-    for (const id of ['play','deck-toggle','previous','next','seek']) $(id).disabled = !current && loading;
-    $('queue').setAttribute('aria-busy', String(loading));
+  function showQueue(open) {
+    $('queue-panel').hidden = !open;
+    $('show-queue').setAttribute('aria-expanded', String(open));
   }
-  function cancelRadio() {
-    if (radio) {
-      radio.abort();
-      radio = null;
-      syncList();
-    }
+  $('show-queue').onclick = () => showQueue($('queue-panel').hidden);
+  function syncList() {
+    const single = tracks.length <= 1;
+    $('show-queue').hidden = single;
+    if (single) showQueue(false);
+    $('list-name').textContent = t('Current queue', '播放队列');
+    $('count').textContent = tracks.length;
+    for (const id of ['previous', 'next', 'shuffle']) $(id).disabled = single;
   }
 
   let selection = 0;
@@ -73,7 +67,7 @@
   function setTheme(pref) {
     const dark = pref === 'dark' || (pref !== 'light' && scheme.matches);
     root.dataset.theme = dark ? 'dark' : 'light';
-    document.querySelector('[name="theme-color"]').content = dark ? '#101e22' : '#faf9f5';
+    document.querySelector('[name="theme-color"]').content = dark ? '#0d1824' : '#ffffff';
     icon($('theme'), dark ? 'sun' : 'moon');
     label($('theme'), dark ? t('Light mode', '切换浅色') : t('Dark mode', '切换深色'));
   }
@@ -95,7 +89,6 @@
     notice = key;
     $('start-listening').hidden = key !== 'blocked';
     $('notice').textContent = ({
-      unavailable:t('Could not load an online playlist. Try New mix or search for music.', '暂时无法获取在线歌单，请点「换一张」重试，或打开搜索。'),
       empty: t('Choose a supported audio file, such as MP3 or WAV.', '请选择浏览器支持的音频，例如 MP3 或 WAV。'),
       duplicate: t('These files are already in the queue.', '这些文件已在队列中。'),
       failed: t('Recording unavailable. Retry or choose another track.', '音源暂时无法播放，请重试或切换曲目。'),
@@ -108,8 +101,6 @@
     $('lang').textContent = t('中文', 'EN');
     $('lang').lang = t('zh-CN', 'en');
     $('home').href = 'https://fueryang0624.github.io/' + t('', 'zh.html');
-    $('traces').href = $('home').href + '#record-0';
-    $('research').href = $('home').href + '#research';
     $('install').href = 'https://github.com/FuerYang0624/Attune/blob/main/' + t('README_EN.md', 'README.md');
     label($('previous'), t('Previous track', '上一首'));
     label($('next'), t('Next track', '下一首'));
@@ -135,12 +126,7 @@
 
   function renderTrack() {
     syncList();
-    if (!current) {
-      $('title').textContent = radio ? t('Easy listening', '在线轻音乐') : t('Choose a playlist', '选择歌单');
-      $('artist').textContent = radio ? t('Searching online…', '正在搜索适合此刻的歌单…') : t('Try New mix or Search', '点击换一张或搜索与下载');
-      $('now-download').hidden = true;
-      return;
-    }
+    if (!current) return;
     const name = title(current);
     const heading = $('title');
     heading.textContent = heading.title = name;
@@ -165,7 +151,7 @@
       $('artist').textContent = [current.artist, current.album, current.kbps && current.kbps + ' kbps'].filter(Boolean).join(' · ');
     }
     $('now-download').hidden = !downloads.available(current);
-    document.title = title(current) + ' · Attune 知音';
+    document.title = current === opening ? 'Attune · 知音 — Fuer Yang' : title(current) + ' · Attune 知音';
     root.dataset.scene = current.cover || 'guest';
     root.classList.toggle('online-track', Boolean(current.provider));
     const image = (current.cover || 'moon') + '.svg';
@@ -228,7 +214,6 @@
         label(remove, t('Remove ', '移除 ') + title(item));
         remove.onclick = () => {
           const resume = !audio.paused;
-          cancelRadio();
           tracks.splice(index, 1);
           played = played.filter(entry => entry !== item);
           if (item === current) {
@@ -244,7 +229,6 @@
     }
     queue.replaceChildren(fragment);
     syncList();
-    $('count').textContent = String(tracks.length).padStart(2, '0');
     syncPlay();
   }
 
@@ -360,7 +344,7 @@
   };
 
   function play() {
-    if (!current) { if (!radio) findPlaylist(); return; }
+    if (!current) return;
     const epoch = selection;
     showNotice('');
     pendingPlay = true;
@@ -379,12 +363,10 @@
     });
   }
   function toggle() {
-    if (current) cancelRadio();
     if (audio.paused) { failed.clear(); play(); }
     else { pendingPlay = false; audio.pause(); }
   }
   function load(item, autoplay, remember = true, recovering = false) {
-    cancelRadio();
     if (!recovering) failed.clear();
     clearTimeout(retryTimer);
     pendingPlay = false;
@@ -398,6 +380,8 @@
     if (trackURL) URL.revokeObjectURL(trackURL);
     current = item;
     trackURL = item.file ? URL.createObjectURL(item.file) : '';
+    if (item.provider === 'desktop') audio.crossOrigin = 'anonymous';
+    else audio.removeAttribute('crossorigin');
     audio.src = trackURL || item.downloads?.find(d => d.url === item.src)?.mirror || item.src;
     showNotice('');
     renderTrack();
@@ -424,7 +408,7 @@
   audio.onerror = () => { if (audio.error && current) recover(); };
   function recover() {
     if (!pendingPlay) return;
-    const fallback = current.provider && (audio.src !== current.src ? current.src :
+    const fallback = current.provider && current.provider !== 'desktop' && (audio.src !== current.src ? current.src :
       current.downloads.find(d => d.format === 'OGG' && audio.canPlayType('audio/ogg'))?.url);
     if (!alternate && fallback) {
       alternate = true;
@@ -486,7 +470,11 @@
   });
 
   function enqueue(items, immediate = false) {
-    if (items.length) cancelRadio();
+    // The introduction is a single track. Explicit Play starts a new selection.
+    if (immediate && items.some(playable)) {
+      tracks.length = 0;
+      played = [];
+    }
     const byKey = new Map(tracks.map(item => [item.key, item]));
     const byFile = new Map(tracks.filter(item => item.file).map(item => [item.file, item]));
     const added = [];
@@ -509,51 +497,20 @@
     return added;
   }
 
+  const os = navigator.userAgentData?.platform || navigator.platform || '';
+  const platform = /Android/i.test(navigator.userAgent) ? 'android' :
+    /Mac/i.test(os) && navigator.maxTouchPoints <= 1 ? 'mac' :
+    /Win/i.test(os) ? 'windows' : /Linux.*x86_64/.test(navigator.platform) ? 'linux' : '';
+  if (platform) document.querySelector('.platforms .' + platform).classList.add('recommended');
+
   const downloads = window.createAttuneDownloads({t, title});
   $('now-download').onclick = () => downloads.open(current);
   function playlist() {
-    return selectedList || {zh:'播放队列', en:'Queue', tracks:tracks.slice()};
+    return {zh:'播放队列', en:'Queue', tracks:tracks.slice()};
   }
   $('save-list').onclick = () => downloads.openList(playlist());
-  $('refresh-list').onclick = () => findPlaylist();
-  async function findPlaylist() {
-    cancelRadio();
-    const task = radio = new AbortController();
-    const timer = setTimeout(() => task.abort(), 17500);
-    if (!current) showNotice('');
-    renderTrack();
-    let previous = selectedList?.key;
-    try { previous ||= localStorage.getItem(lastMixKey); } catch { /* optional */ }
-    try {
-      const candidates = await window.AttuneOnline.search('轻音乐', 'lists', task.signal, {previous});
-      if (task !== radio) return;
-      const mix = candidates.find(list => list.tracks?.length && list.tracks.every(downloads.available));
-      if (!mix) throw new Error('No playable album');
-      try { localStorage.setItem(lastMixKey, mix.key); } catch { /* optional */ }
-      // Swapping a recommendation should not discard manually added tracks.
-      const old = new Set(selectedList?.recommended ? selectedList.tracks.map(song => song.key) : []);
-      const kept = tracks.filter(song => !old.has(song.key));
-      tracks.splice(0, tracks.length, ...kept);
-      playList({...mix, recommended:true});
-    } catch {
-      if (task !== radio) return;
-      radio = null;
-      renderTrack();
-      showNotice('unavailable');
-    } finally {
-      clearTimeout(timer);
-    }
-  }
   function playList(list) {
-    cancelRadio();
-    selectedList = list;
-    const items = list.tracks;
-    // Keep the rest of the visitor's queue behind the requested playlist.
-    const keys = new Set(items.map(item => item.key));
-    const rest = tracks.filter(item => !keys.has(item.key));
-    tracks.length = 0;
-    played = [];
-    enqueue([...items, ...rest], true);
+    enqueue(list.tracks, true);
   }
   const library = window.createAttuneLibrary({
     $, t, title, clock, label, featured, suite, tracks, enqueue, showNotice, downloads, playList, playlist,
@@ -571,5 +528,5 @@
 
   readTheme();
   renderText();
-  findPlaylist();
+  enqueue([opening], true);
 })();

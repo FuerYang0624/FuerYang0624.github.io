@@ -73,6 +73,10 @@ window.createAttuneDownloads = function ({t, title}) {
   }
 
   function variants(item) {
+    if (item.provider === 'desktop') {
+      const variant = window.AttuneClient?.variant(item);
+      return variant ? [variant] : [];
+    }
     if (item.file instanceof File && item.file.size) {
       const ext = item.file.name.match(/\.(mp3|m4a|m4b|flac|wav|ogg|aac|opus|oga|aiff?|webm|caf|alac)$/i);
       return ext ? [{file:item.file, quality:'original', format:ext[1].toUpperCase(), bytes:item.file.size}] : [];
@@ -174,9 +178,10 @@ window.createAttuneDownloads = function ({t, title}) {
     }
     arm(option.quick ? 9000 : 40000);
     try {
-      const response = await fetch(option.url, {signal, credentials:'omit', referrerPolicy:'no-referrer'});
+      const response = await fetch(option.url, {signal, credentials:'omit', referrerPolicy:'no-referrer',
+        ...(option.desktop ? {redirect:'error', cache:'no-store'} : {})});
       const finalURL = new URL(response.url);
-      if (response.status !== 200 || (option.local || option.wiki ? finalURL.href !== option.url : !archive(finalURL)) ||
+      if (response.status !== 200 || (option.local || option.wiki || option.desktop ? finalURL.href !== option.url : !archive(finalURL)) ||
           /^(?:text\/|application\/(?:json|xml|xhtml))/i.test(response.headers.get('Content-Type'))) {
         throw new Error('Invalid response');
       }

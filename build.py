@@ -27,7 +27,7 @@ for family in ('inter', 'source-serif-4'):
 # Committed snapshot for GitHub Pages. Only explicit local sync reads the sibling repo.
 MUSIC = (
     'index.html', 'player.css', 'player.js', 'tracks.js', 'attune.png',
-    'library.css', 'library.js', 'files.js', 'online.js', 'commons.js', 'classics.js',
+    'library.css', 'library.js', 'files.js', 'online.js', 'commons.js', 'openverse.js', 'platforms.js', 'client.js', 'classics.js',
     'mountains.svg', 'waters.svg', 'moon.svg',
     'mountains.mp3', 'waters.mp3', 'moon.mp3',
     'release.js', 'deck.css', 'deck.js', 'downloads.css', 'downloads.js', 'listening.js',

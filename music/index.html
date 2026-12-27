@@ -4,27 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#faf9f5">
-  <meta name="description" content="Attune · 知音 — A personal music player by Fuer Yang. Online easy listening · 在线轻音乐. Discover new playlists, play complete tracks and download songs or albums.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://commons.wikimedia.org https://upload.wikimedia.org https://archive.org https://*.archive.org; media-src 'self' blob: https://upload.wikimedia.org https://archive.org https://*.archive.org; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Attune · 知音 — A personal music player by Fuer Yang. Download the app and explore tracks and playlists. 下载知音，搜索歌曲与歌单。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://127.0.0.1:5050/api/health http://127.0.0.1:5050/api/search/page http://127.0.0.1:5050/api/plaza/browse http://127.0.0.1:5050/api/downloads/local http://127.0.0.1:5050/api/downloads/stream/ https://api.openverse.org https://m.kuwo.cn https://itunes.apple.com https://api.audius.co https://api.github.com https://commons.wikimedia.org https://upload.wikimedia.org https://archive.org https://*.archive.org; media-src 'self' http://127.0.0.1:5050/api/downloads/stream/ blob: https://upload.wikimedia.org https://archive.org https://*.archive.org; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Attune · 知音 — Fuer Yang</title>
   <link rel="icon" href="attune.png">
   <meta name="referrer" content="no-referrer">
-  <link rel="stylesheet" href="player.css?v=radio1">
-  <link rel="stylesheet" href="library.css?v=radio1">
-  <link rel="stylesheet" href="deck.css?v=radio1">
-  <link rel="stylesheet" href="downloads.css?v=radio1">
-  <script defer src="release.js?v=radio1"></script>
-  <script defer src="tracks.js?v=radio1"></script>
-  <script defer src="classics.js?v=radio1"></script>
-  <script defer src="listening.js?v=radio1"></script>
-  <script defer src="downloads.js?v=radio1"></script>
-  <script defer src="files.js?v=radio1"></script>
-  <script defer src="commons.js?v=radio1"></script>
-  <script defer src="online.js?v=radio1"></script>
-  <script defer src="library.js?v=radio1"></script>
-  <script defer src="player.js?v=radio1"></script>
-  <script defer src="deck.js?v=radio1"></script>
+  <link rel="stylesheet" href="player.css?v=folio1">
+  <link rel="stylesheet" href="library.css?v=folio1">
+  <link rel="stylesheet" href="deck.css?v=folio1">
+  <link rel="stylesheet" href="downloads.css?v=folio1">
+  <script defer src="release.js?v=folio1"></script>
+  <script defer src="tracks.js?v=folio1"></script>
+  <script defer src="classics.js?v=folio1"></script>
+  <script defer src="listening.js?v=folio1"></script>
+  <script defer src="downloads.js?v=folio1"></script>
+  <script defer src="files.js?v=folio1"></script>
+  <script defer src="commons.js?v=folio1"></script>
+  <script defer src="openverse.js?v=folio1"></script>
+  <script defer src="online.js?v=folio1"></script>
+  <script defer src="platforms.js?v=folio1"></script>
+  <script defer src="client.js?v=folio1"></script>
+  <script defer src="library.js?v=folio1"></script>
+  <script defer src="player.js?v=folio1"></script>
+  <script defer src="deck.js?v=folio1"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -77,9 +80,13 @@
     </nav>
   </div></header>
   <main class="wrap">
-    <section id="downloads" aria-labelledby="download-title">
+    <div class="intro">
+    <section id="downloads" aria-labelledby="brand">
+      <h1 id="brand"><img alt="" src="attune.png" width="64" height="64">Attune <span>知音</span></h1>
+      <p class="pitch" data-zh="一款开源的跨平台音乐播放器，免费，无广告。">A free, open-source music player without ads.</p>
+      <p class="features" data-zh="跨平台搜歌，导入歌单，按音质批量下载。">Search across music services, import playlists and download tracks in your preferred quality.</p>
       <div class="download-label">
-        <h2 id="download-title" data-zh="下载知音">Get Attune</h2>
+        <h2 id="download-title" data-zh="下载客户端">Get the app</h2>
         <a href="https://github.com/FuerYang0624/Attune/releases/latest" target="_blank" rel="noopener noreferrer"><span id="release-version">Latest release</span><svg aria-hidden="true"><use href="#i-out"/></svg></a>
       </div>
       <div class="platforms">
@@ -104,8 +111,12 @@
           <svg aria-hidden="true" class="save"><use href="#i-download"/></svg>
         </a>
       </div>
+      <div class="verse">
+        <p data-zh="伯牙抚琴，子期听见高山流水。">In Bo Ya’s music, Ziqi heard mountains and flowing water.</p>
+        <p data-zh="山间明月初升，溪水把月光送到脚边。">The moon rises over the hills. A stream carries its light to our feet.</p>
+      </div>
     </section>
-    <section class="deck" aria-labelledby="brand">
+    <section class="deck" aria-labelledby="title">
       <div class="art">
         <div class="vinyl" aria-hidden="true">
           <svg class="record-label" viewBox="0 0 200 200">
@@ -170,21 +181,23 @@
           </g>
         </svg>
         <button type="button" id="deck-toggle" aria-labelledby="play"></button>
-        <div class="sleeve" aria-hidden="true"><img src="mountains.svg" alt=""><span>ATTUNE</span><b id="seal">壹</b></div>
+        <div class="sleeve" aria-hidden="true"><img src="moon.svg" alt=""><span>ATTUNE</span><b id="seal">音</b></div>
         <button id="start-listening" hidden><svg><use href="#i-play"/></svg><span data-zh="轻点开听">Start listening</span></button>
       </div>
       <div class="player">
-        <h1 id="brand"><img alt="" src="attune.png" width="34" height="34"> Attune <span>知音</span></h1>
+
         <div class="details" aria-live="polite" aria-atomic="true">
-          <h2 id="title">Finding a playlist…</h2>
+          <h2 id="title">Nocturne in E-flat major</h2>
           <p id="artist"></p>
         </div>
         <audio id="audio" preload="metadata"></audio>
+        <div class="timeline">
+        <span id="elapsed">0:00</span>
         <div class="progress">
           <canvas id="wave" aria-hidden="true"></canvas>
           <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Seek">
         </div>
-        <div class="times"><span id="elapsed">0:00</span><span id="duration">–:––</span></div>
+        <span id="duration">–:––</span></div>
         <div class="controls">
           <button id="shuffle" class="round" aria-label="Shuffle" aria-pressed="false"><svg><use href="#i-shuffle"/></svg></button>
           <button id="previous" class="round flip" aria-label="Previous"><svg><use href="#i-next"/></svg></button>
@@ -193,78 +206,65 @@
           <button id="repeat" class="round" aria-label="Repeat" aria-pressed="false"><svg><use href="#i-loop"/></svg></button>
         </div>
         <div class="volume"><button class="round" id="mute" aria-label="Mute"><svg><use href="#i-volume"/></svg></button><input type="range" min="0" max="100" value="80" id="volume" aria-label="Volume">
-          <button id="now-download" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-zh="下载乐曲">Download</span></button>
+          <button id="now-download" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-zh="下载单曲">Download</span></button>
         </div>
       </div>
     </section>
-    <noscript>Enable JavaScript to play music. 请开启 JavaScript 以使用播放器。</noscript>
-    <div class="ripple" aria-hidden="true"><svg viewBox="0 0 150 32">
-      <path d="M2 21q26-2 42-7l12-8 9 6 12-10 12 12 9-5 11 8 39 4M12 24q37-2 48-9l6 2 9-7 8 8 13-2 19 7M44 26q31-7 53-3m-37 6q12-3 20-2"/>
-      <circle cx="100" cy="5" r="3" fill="currentColor" stroke="none"/>
-    </svg></div>
-    <div class="columns">
-      <section class="library" aria-labelledby="queue-title">
-        <div class="heading"><h2 id="queue-title" data-zh="播放队列">Queue</h2><span id="count">00</span>
-          <button id="add" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-search"/></svg><span data-zh="搜索与下载">Search &amp; download</span></button>
-          <input id="files" type="file" accept="audio/*,.mp3,.m4a,.flac,.wav,.ogg,.aac,.opus,.oga,.aif,.aiff,.webm,.m3u,.m3u8,.json" multiple hidden>
-        </div>
-        <div class="playlist-line">
-          <button id="browse-list" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-list"/></svg><span id="list-name">Easy listening</span></button>
-          <button id="refresh-list"><svg aria-hidden="true"><use href="#i-loop"/></svg><span data-zh="换一张">New mix</span></button>
-          <button id="save-list" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-zh="下载歌单">Download playlist</span></button>
-        </div>
-        <p id="notice" role="status"></p>
-        <ol id="queue"></ol>
-        <div class="footnote"><svg><use href="#i-lock"/></svg><span data-zh="打开页面时在线选曲。也可拖入自己的音乐，文件只留在本机。">Each visit starts with an online selection. Dropped files stay on this device.</span></div>
-      </section>
-      <section class="about" aria-labelledby="about-title">
-        <h2 id="about-title" data-zh="听见远方的地球">Listening across the Earth</h2>
-        <p data-zh="勘察加半岛的一次地震，让日本松代台站的记录也起了波澜。在我的研究里，把许多台站的波形放在一起，就能一点点追溯断层从哪里开始破裂，又向哪里延伸。">When the ground shook off Kamchatka, a seismometer in Matsushiro, Japan, traced the passing waves. In my research, I bring records from many stations together to trace where a fault began to rupture and how the rupture spread.</p>
-        <p data-zh="我喜欢地球科学里这种跨越山海的浪漫。伯牙拨弦，子期听见了山水。今天，我们在一条细细的曲线上，也能读到远方山海的动静。">What I love about Earth science is the intimacy of that distance. In the old Chinese story, Ziqi heard mountains and rivers in Bo Ya’s music. In a fine line on a screen, I can follow the motion of a distant shore.</p>
-        <blockquote><span data-zh="惟江上之清风，与山间之明月。">Only the breeze on the river and the moon among the hills.</span><cite data-zh="苏轼《赤壁赋》">Su Shi, Ode to the Red Cliff</cite></blockquote>
-        <div class="more-links">
-          <a id="traces" href="https://fueryang0624.github.io/#record-0" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-wave"/></svg><span data-zh="看地震波形">See the seismograms</span><svg aria-hidden="true"><use href="#i-out"/></svg></a>
-          <a id="research" href="https://fueryang0624.github.io/#research" target="_blank" rel="noopener noreferrer"><span data-zh="我的研究">My research</span><svg aria-hidden="true"><use href="#i-out"/></svg></a>
-        </div>
-        <a class="project" href="https://github.com/FuerYang0624/Attune" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg><span data-zh="在 GitHub 探索知音">Explore Attune on GitHub</span><svg class="jump" aria-hidden="true"><use href="#i-out"/></svg></a>
-      </section>
     </div>
-  </main>
-  <dialog id="library-dialog" aria-labelledby="library-title">
-    <div class="library-inner">
+    <p id="notice" role="status"></p>
+    <noscript>Enable JavaScript to play music. 请开启 JavaScript 以使用播放器。</noscript>
+    <section id="library" aria-labelledby="library-title">
       <div class="heading">
         <h2 id="library-title" data-zh="搜索与下载">Search &amp; download</h2>
-        <button id="close-library" class="round" aria-label="Close"><svg><use href="#i-close"/></svg></button>
-      </div>
-      <form id="search-form" role="search">
-        <svg><use href="#i-search"/></svg>
-        <input type="search" id="search" maxlength="100" autocomplete="off" autofocus>
-        <button id="online-search" type="submit" data-zh="在线搜索">Search online</button>
-      </form>
-      <div class="library-tools">
         <div class="kind" role="group">
           <button id="songs" aria-pressed="true" data-zh="歌曲">Songs</button>
           <button id="lists" aria-pressed="false" data-zh="歌单">Playlists</button>
         </div>
-        <button id="open-files"><svg><use href="#i-notes"/></svg><span data-zh="选文件">Files</span></button>
-        <button id="open-folder"><svg><use href="#i-folder"/></svg><span data-zh="选目录">Folder</span></button>
-        <input type="file" hidden id="folder" multiple webkitdirectory>
+        <select id="catalog-mode" autocomplete="off">
+          <option value="online" data-zh="在线曲库" selected>Online</option>
+          <option value="desktop" data-zh="客户端曲库">Attune desktop</option>
+          <option value="saved" data-zh="我的下载">My downloads</option>
+        </select>
+        <button id="show-queue" aria-expanded="false" aria-controls="queue-panel" hidden><svg><use href="#i-list"/></svg><span data-zh="队列">Queue</span> <span id="count">1</span></button>
       </div>
+      <div id="queue-panel" hidden>
+        <div class="playlist-line">
+          <button id="browse-list"><svg aria-hidden="true"><use href="#i-list"/></svg><span id="list-name"></span></button>
+          <button id="save-list" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-zh="下载队列">Download queue</span></button>
+        </div>
+        <ol id="queue"></ol>
+      </div>
+      <p id="desktop-note" hidden data-zh="搜索时连接本机已启动的知音，查询网易云、QQ 音乐、酷狗、酷我与咪咕的曲目和歌单。">Search five music services through the Attune app running on this computer.</p>
+      <p id="saved-note" hidden data-zh="搜索时读取本机知音下载目录的曲目信息。关键词和文件只留在本机，歌单按专辑或歌手分组。">Search the download library of the running desktop app. Queries and files stay on this computer. Playlists group results by album or artist.</p>
+      <form id="search-form" role="search">
+        <svg><use href="#i-search"/></svg>
+        <input type="search" id="search" maxlength="100" autocomplete="off" enterkeyhint="search">
+        <button id="online-search" type="submit" data-zh="搜索">Search</button>
+      </form>
       <div class="suggestions">
+        <span data-zh="试试">Explore</span>
         <button data-query="easy listening" data-zh="轻音乐">Easy listening</button>
         <button data-query="piano" data-zh="钢琴">Piano</button>
-        <button data-query="nature" data-zh="自然">Nature</button>
-        <button data-query="nocturne" data-zh="夜曲">Nocturnes</button>
+        <button data-query="moonlight" data-zh="月光">Moonlight</button>
         <button data-query="bach" data-zh="巴赫">Bach</button>
       </div>
+      <p id="result-note" role="status"></p>
       <div id="results"></div>
-      <div class="library-bottom">
-        <p id="result-note" role="status"></p>
-        <p id="library-help" data-zh="点曲名直接播放，点下载图标选择音质或打包歌单。在线检索范围为 Internet Archive 和 Wikimedia Commons 的公有领域录音。">Play a track or download a song or playlist. Online search covers public domain recordings from Internet Archive and Wikimedia Commons.</p>
-        <button id="done" data-zh="返回播放队列">Back to queue</button>
+      <section id="platform-results" hidden>
+        <h3 data-zh="音乐平台">Music services</h3>
+        <p data-zh="以下结果仅提供原平台链接。">Open these results on their original music service.</p>
+        <div id="matches"></div>
+        <div id="external-links"></div>
+      </section>
+      <div class="library-tools">
+        <p id="library-help" data-zh="带下载图标的歌曲可直接播放，勾选多首可打包下载。">Tracks with a download icon play here. Select several to save a ZIP.</p>
+        <input id="files" type="file" accept="audio/*,.mp3,.m4a,.flac,.wav,.ogg,.aac,.opus,.oga,.aif,.aiff,.webm,.m3u,.m3u8,.json" multiple hidden>
+        <button id="open-files"><svg><use href="#i-notes"/></svg><span data-zh="本地文件">Local files</span></button>
+        <button id="open-folder"><svg><use href="#i-folder"/></svg><span data-zh="文件夹">Folder</span></button>
+        <input type="file" hidden id="folder" multiple webkitdirectory>
       </div>
-    </div>
-  </dialog>
+    </section>
+  </main>
   <div id="drop" hidden data-zh="松开以添加到队列">Drop to add to the queue</div>
 </body>
 </html>

@@ -175,31 +175,9 @@
 
   // Fetch a few album manifests at a time. Audio is requested only by the
   // media element or after the listener explicitly chooses Download.
-  async function lists(soft, signal, opening) {
+  async function lists(soft, signal) {
     const ids = await discover(soft, signal);
     check(signal);
-    if (opening) {
-      // Prefer a complete relaxation album. Change albums between visits.
-      const shuffle = values => {
-        for (let i = values.length - 1; i > 0; --i) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [values[i], values[j]] = [values[j], values[i]];
-        }
-        return values;
-      };
-      const ranked = shuffle(ids.filter(id => !Object.hasOwn(albums, id)))
-        .concat(shuffle(ids.filter(id => Object.hasOwn(albums, id))));
-      const previous = ranked.findIndex(id => id + ':calm' === opening.previous);
-      if (previous >= 0) ranked.push(...ranked.splice(previous, 1));
-      for (const id of ranked.slice(0, 4)) {
-        try {
-          const entry = await getAlbum(id, signal);
-          const choice = entry && calm(entry);
-          if (choice) return [choice];
-        } catch { check(signal); }
-      }
-      return [];
-    }
     const matches = [];
     let responded = false;
     for (let i = 0; i < ids.length; i += 5) {
@@ -216,20 +194,23 @@
     return matches;
   }
 
-  async function search(input, kind, signal, opening = null) {
+  async function search(input, kind, signal) {
     check(signal);
     const term = text(input);
     if (!term) return [];
     if (!['songs','lists'].includes(kind)) throw new TypeError('Invalid search kind');
     const soft = easy.test(term);
     const query = fold(term.replace(new RegExp(Object.keys(words).join('|'), 'g'), w => ' ' + words[w] + ' ').trim());
+    // Unknown Chinese terms do not occur in these English collections. Avoid
+    // fetching every album while the artist/playlist services are searching.
+    if (!soft && /[\u3400-\u9fff]/.test(query) &&
+        ![...names.values(), ...Object.values(albums).map(a => a[2])].some(s => s.includes(term))) return [];
     const tokens = query.split(/\s+/);
-    const sources = [lists(soft, signal, opening)];
+    const sources = [lists(soft, signal)];
     if (!soft && window.AttuneCommons) sources.push(window.AttuneCommons.search(query, signal));
     const result = await Promise.allSettled(sources);
     check(signal);
     // If the archive search itself is unavailable, still make a live query.
-    // Never replace the opening programme with a built-in playlist.
     if (soft && !result[0].value?.length && window.AttuneCommons) {
       const songs = await window.AttuneCommons.search('easy listening', signal);
       check(signal);
