@@ -1,10 +1,12 @@
 'use strict';
 // Dialog for the browser player. Keep local files and catalog metadata in this tab.
-window.createAttuneLibrary = function ({$, t, title, clock, label, featured, tracks, playable, enqueue, showNotice}) {
+window.createAttuneLibrary = function ({$, t, title, clock, label, featured, suite, tracks, playable, enqueue,
+                                       showNotice, downloads, playList}) {
   const dialog = $('library-dialog'), input = $('search'), results = $('results');
   const files = [], folders = [], classics = window.AttuneClassics;
   const collections = [
-    {zh:'高山流水 · 知音三曲', en:'Mountains and Water · The Attune Suite', tracks:featured},
+    {zh:'地球的慢板 · 轻音乐', en:'Earth in Adagio · Easy listening', tracks:featured},
+    {zh:'高山流水 · 知音三曲', en:'Mountains and Water · The Attune Suite', tracks:suite},
     ...[
       ['夜曲', 'Nocturnes'], ['圆舞曲', 'Waltzes'], ['叙事曲', 'Ballades'],
       ['即兴曲', 'Impromptus'], ['玛祖卡', 'Mazurkas'], ['大提琴奏鸣曲', 'Cello Sonata'],
@@ -50,7 +52,7 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, tra
   }
   function translate() {
     label($('close-library'), t('Close', '关闭'));
-    input.placeholder = t('Song or playlist', '搜歌曲、歌手或歌单');
+    input.placeholder = t('Song, artist or playlist', '搜歌曲、音乐人或歌单');
     input.setAttribute('aria-label', t('Song, artist or playlist', '搜歌曲、歌手或歌单'));
     $('open-folder').hidden = !('webkitdirectory' in $('folder'));
   }
@@ -105,7 +107,7 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, tra
       if (item.tracks || item.count) meta.push(count(item.tracks?.length || item.count));
       if (item.provider) meta.push(item.artist, catalog(item) + (item.provider === 'itunes' ? t(' album', ' 专辑') : ''));
       else if (item.name) meta.push(t('On this device', '本地歌单'));
-      else meta.push(item.tracks === featured ? 'Attune' : 'Musopen · CC0');
+      else meta.push(item.tracks === suite ? 'Attune' : 'Musopen · CC0');
       main.append(icon('list'));
       label(main, t('View ', '查看歌单 ') + name);
       main.onclick = () => openList(item, false);
@@ -116,7 +118,7 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, tra
         img.src = item.cover + '.svg';
         main.append(img);
       } else main.append(icon(playable(song) ? 'play' : 'folder'));
-      meta.push(item.cover ? t(item.lineEn, item.lineZh) : item.artist || t('Local audio', '本地音乐'));
+      meta.push(item.lineZh ? t(item.lineEn, item.lineZh) : item.artist || t('Local audio', '本地音乐'));
       if (item.provider) meta.push(catalog(item));
       else if (item.source) meta.push('Musopen · CC0');
       if (playable(song) && song.duration) meta.push(clock(song.duration));
@@ -127,7 +129,9 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, tra
     if (song && !playable(song)) info.append(node('small', 'hint', t('Needs local audio', '需关联音频')));
     main.append(info);
     el.append(main);
-    if (item.source) el.append(link(item));
+    const save = song && downloads.button(song);
+    if (save) el.append(save);
+    else if (item.source) el.append(link(item));
     const exists = !list && (queued.has(song.key) || queued.has(song.file));
     const button = node('button', 'append', list ? t('Add all', '全部加入') :
       exists ? t('Added', '已加入') : t('Add', '加入'));
@@ -144,7 +148,7 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, tra
     $('lists').setAttribute('aria-pressed', String(lists));
     $('online-search').disabled = !input.value.trim();
     const tokens = fold(input.value.trim()).split(/\s+/);
-    const collection = lists ? [...folders, ...collections] : [...files, ...featured, ...classics];
+    const collection = lists ? [...folders, ...collections] : [...new Set([...files, ...featured, ...suite, ...classics])];
     const local = detail ? [] : collection.filter(item => {
       const haystack = fold(terms(item) + ' ' + (item.tracks || []).map(terms).join(' '));
       return tokens.every(token => haystack.includes(token));
@@ -167,18 +171,29 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, tra
       const back = node('button', 'back', t('Back to playlists', '返回歌单'));
       back.prepend(icon('back'));
       back.onclick = () => { detail = null; status(''); render(); results.scrollTop = 0; };
-      fragment.append(back, row(detail, true, queued));
+      const actions = node('div', 'list-actions');
+      actions.append(back);
+      if (detail.tracks.some(song => playable(matched(song)))) {
+        const start = node('button', 'play-list', t('Play playlist', '播放歌单'));
+        start.prepend(icon('play'));
+        start.onclick = () => {
+          playList(detail.tracks.map(matched));
+          dialog.close();
+        };
+        actions.append(start);
+      }
+      fragment.append(actions, row(detail, true, queued));
       rows(detail.tracks, false);
     } else {
+      if (local.length) {
+        fragment.append(node('h3', '', lists ? t('Your playlists & collections', '本地与精选歌单') :
+          t('Play & download', '可播放与下载')));
+        rows(local, lists);
+      }
       if (remote?.length) {
         fragment.append(node('h3', '', t('Online · link your own audio', '在线曲库 · 可关联本地音频')));
         rows(remote, lists);
-      }
-      if (local.length) {
-        fragment.append(node('h3', '', lists ? t('Your playlists & collections', '本地与精选歌单') :
-          t('Ready to play', '可直接播放')));
-        rows(local, lists);
-      } else if (!remote?.length) {
+      } else if (!local.length) {
         fragment.append(node('p', 'empty-results', remote ?
           t('No matches. Try another term.', '没有找到相关结果，请换个关键词。') :
           t('No local matches. Try Search online.', '本地暂无结果，试试「在线搜索」。')));
@@ -269,6 +284,13 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, tra
     input.value = '';
     kind = 'songs';
     render();
+    dialog.showModal();
+  };
+  $('browse-list').onclick = () => {
+    clear();
+    input.value = '';
+    kind = 'lists';
+    openList(collections[0], false);
     dialog.showModal();
   };
   $('search-form').onsubmit = event => { event.preventDefault(); search(); };

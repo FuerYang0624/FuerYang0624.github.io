@@ -69,7 +69,19 @@ function setupRecordViewer(dialog, currentIndex, onChange, updateMotion) {
     link.title = link.getAttribute('aria-label');
     link.addEventListener('click', () => inspect(Number(link.dataset.record)));
   }
-  dialog.addEventListener('close', updateMotion);
+  // Public links from Music can open a particular seismogram in either language.
+  function inspectLinkedRecord() {
+    const index = [...records].findIndex(record => location.hash === '#' + record.id);
+    if (index >= 0 && !dialog.open) inspect(index);
+  }
+  window.addEventListener('hashchange', inspectLinkedRecord);
+  inspectLinkedRecord();
+  dialog.addEventListener('close', () => {
+    if ([...records].some(record => location.hash === '#' + record.id)) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    updateMotion();
+  });
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();

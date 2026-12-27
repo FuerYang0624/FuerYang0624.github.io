@@ -5,19 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#faf9f5">
-  <meta name="description" content="Attune · 知音 — A personal music player by Fuer Yang. Three pieces inspired by Bo Ya, Zhong Ziqi and Su Shi. Explore music and playlists or play your own files.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://itunes.apple.com https://api.audius.co; media-src 'self' blob: https://archive.org https://*.archive.org; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Attune · 知音 — A personal music player by Fuer Yang. Earth in Adagio · 地球的慢板. Listen to Chopin, explore playlists and download recordings in your preferred quality.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://itunes.apple.com https://api.audius.co https://archive.org https://*.archive.org; media-src 'self' blob: https://archive.org https://*.archive.org; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Attune · 知音 — Fuer Yang</title>
   <link rel="icon" href="attune.png">
   <meta name="referrer" content="no-referrer">
-  <link rel="stylesheet" href="player.css?v=river3">
-  <link rel="stylesheet" href="library.css?v=river3">
-  <script defer src="tracks.js?v=river3"></script>
-  <script defer src="classics.js?v=river3"></script>
-  <script defer src="files.js?v=river3"></script>
-  <script defer src="online.js?v=river3"></script>
-  <script defer src="library.js?v=river3"></script>
-  <script defer src="player.js?v=river3"></script>
+  <link rel="stylesheet" href="player.css?v=adagio1">
+  <link rel="stylesheet" href="library.css?v=adagio1">
+  <link rel="stylesheet" href="deck.css?v=adagio1">
+  <link rel="stylesheet" href="downloads.css?v=adagio1">
+  <script defer src="release.js?v=adagio1"></script>
+  <script defer src="tracks.js?v=adagio1"></script>
+  <script defer src="classics.js?v=adagio1"></script>
+  <script defer src="listening.js?v=adagio1"></script>
+  <script defer src="downloads.js?v=adagio1"></script>
+  <script defer src="files.js?v=adagio1"></script>
+  <script defer src="online.js?v=adagio1"></script>
+  <script defer src="library.js?v=adagio1"></script>
+  <script defer src="player.js?v=adagio1"></script>
+  <script defer src="deck.js?v=adagio1"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -32,7 +38,8 @@
     <symbol id="i-loop" viewBox="0 0 24 24"><path d="M3 11V9q0-3 3-3h14m-3-3 3 3-3 3m4 4v2q0 3-3 3H4m3 3-3-3 3-3"/></symbol>
     <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
     <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM17 10l5 5m0-5-5 5"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.58.1.8-.25.8-.57v-2.2c-3.26.7-3.94-1.39-3.94-1.39-.53-1.34-1.3-1.7-1.3-1.7-1.07-.72.08-.72.08-.72 1.18.08 1.8 1.21 1.8 1.21 1.05 1.79 2.75 1.28 3.42.98.1-.76.4-1.28.74-1.58-2.6-.3-5.33-1.3-5.33-5.79 0-1.27.46-2.32 1.2-3.14-.12-.3-.52-1.48.11-3.1 0 0 .98-.31 3.22 1.2a11.45 11.45 0 0 1 5.86 0c2.24-1.51 3.22-1.2 3.22-1.2.63 1.62.23 2.8.11 3.1a4.47 4.47 0 0 1 1.2 3.14c0 4.5-2.73 5.49-5.34 5.78.42.36.8 1.08.8 2.17v3.24c0 .32.22.67.8.57A11.7 11.7 0 0 0 12 .6Z"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M1 12h4l2-5 3 14 3-18 3 13 2-6 2 2h3"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 12h16M11 5l-7 7 7 7"/></symbol>
@@ -63,6 +70,7 @@
     <span class="slash">/</span><span class="section" data-zh="音乐">Music</span>
     <nav>
       <a id="install" href="https://github.com/FuerYang0624/Attune/blob/main/README_EN.md" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-book"/></svg><span id="guide" data-zh="安装说明">Install guide</span></a>
+      <a id="github" class="github" href="https://github.com/FuerYang0624/Attune" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg>GitHub<svg class="jump" aria-hidden="true"><use href="#i-out"/></svg></a>
       <button id="lang" lang="zh-CN">中文</button>
       <button id="theme" class="round" aria-label="Dark mode"><svg><use href="#i-moon"/></svg></button>
     </nav>
@@ -71,7 +79,7 @@
     <section id="downloads" aria-labelledby="download-title">
       <div class="download-label">
         <h2 id="download-title" data-zh="下载知音">Get Attune</h2>
-        <a href="https://github.com/FuerYang0624/Attune/releases/latest" target="_blank" rel="noopener noreferrer"><span data-zh="最新版本">Latest release</span><svg aria-hidden="true"><use href="#i-out"/></svg></a>
+        <a href="https://github.com/FuerYang0624/Attune/releases/latest" target="_blank" rel="noopener noreferrer"><span id="release-version">Latest release</span><svg aria-hidden="true"><use href="#i-out"/></svg></a>
       </div>
       <div class="platforms">
         <a class="mac" title="macOS 15+ · Apple silicon · DMG" href="https://github.com/FuerYang0624/Attune/releases/latest/download/Attune-macOS-arm64.dmg">
@@ -98,14 +106,76 @@
     </section>
     <section class="deck" aria-labelledby="brand">
       <div class="art">
-        <div class="vinyl"><div></div></div>
+        <div class="vinyl" aria-hidden="true">
+          <svg class="record-label" viewBox="0 0 200 200">
+            <defs>
+              <clipPath id="label-edge"><circle cx="100" cy="100" r="99"/></clipPath>
+              <path id="label-arc" d="M20 100a80 80 0 0 1 160 0"/>
+            </defs>
+            <g clip-path="url(#label-edge)" stroke="none">
+              <path fill="#f6ebcc" d="M0 0h200v200H0z"/>
+              <circle cx="137" cy="66" r="23" fill="var(--label-sun)"/>
+              <path fill="var(--label-far)" d="M0 73l19-14 11 6 23-18 18 17 20-6 30 21 28-11 26 15 25-12v40H0Z"/>
+              <path fill="var(--label-mid)" d="M0 81l34-11 19 4 20-10 21 16 11-4 38 12 23-13 34-10v48H0Z"/>
+              <path fill="var(--label-ink)" d="m0 63 15 2 15 15 12-5 18 10 15-3 34 11 24-4 14 4 20-6 33-20v133H0Z"/>
+              <path stroke="#faefd0" fill="none" stroke-width="1.6" d="M8 122h45l3-3 2 4 4-1h5l3-6 2 12 3-24 3 31 4-19 2 10 3-7 3 4 5-9 2 14 3-11 3 7 4-3 2 1h8l3-6 3 11 2-15 3 13 3-5 3 2h58"/>
+              <text fill="#163b40" text-anchor="middle" font-size="19" font-family="Georgia,serif" font-weight="bold" letter-spacing="5"><textPath href="#label-arc" startOffset="50%">ATTUNE</textPath></text>
+              <text fill="#faefd0" text-anchor="middle" x="100" y="166" font-size="16" font-family="Georgia,serif" letter-spacing="4">33⅓</text>
+              <circle cx="100" cy="100" r="95" fill="none" stroke="#c69b60" stroke-width="1.4"/>
+            </g>
+          </svg>
+          <i class="spindle"></i>
+        </div>
+        <svg class="tonearm" viewBox="0 0 1340 1000" aria-hidden="true">
+          <defs>
+            <linearGradient id="arm-chrome">
+              <stop stop-color="#393d40"/><stop offset=".15" stop-color="#9da3a4"/><stop offset=".35" stop-color="#fffcef"/>
+              <stop offset=".57" stop-color="#d9d9ce"/><stop offset=".8" stop-color="#83878a"/><stop offset="1" stop-color="#404344"/>
+            </linearGradient>
+            <linearGradient id="arm-plate" x2=".7" y2="1">
+              <stop stop-color="#e4ddc5"/><stop offset=".35" stop-color="#f7f0db"/><stop offset=".6" stop-color="#939491"/><stop offset="1" stop-color="#545753"/>
+            </linearGradient>
+            <linearGradient id="arm-carbon">
+              <stop stop-color="#08161c"/><stop offset=".36" stop-color="#515a5e"/><stop offset="1" stop-color="#0f1c22"/>
+            </linearGradient>
+          </defs>
+          <circle cx="1220" cy="127" r="90" fill="url(#arm-plate)" stroke="#222b30" stroke-width="3"/>
+          <circle cx="1220" cy="127" r="78" fill="#152329" stroke="#79766d" stroke-width="5"/>
+          <circle cx="1220" cy="127" r="68" fill="#2b373b" stroke="#af9e7b" stroke-width="5" stroke-dasharray="2 8"/>
+          <g class="arm-lift">
+            <g class="arm-tracking">
+              <path d="M1220 91v414q0 24-11 43l-58 107" stroke="#151b20" stroke-width="34"/>
+              <path d="M1220 91v414q0 24-11 43l-58 107" stroke="url(#arm-plate)" stroke-width="30"/>
+              <rect x="1205" y="156" width="30" height="348" fill="url(#arm-chrome)"/>
+              <path d="M1214 504q0 23-11 42l-57 104" stroke="#fff9df" stroke-width="4"/>
+              <rect x="1184" y="19" width="72" height="70" rx="10" fill="url(#arm-carbon)" stroke="#172127" stroke-width="3"/>
+              <rect x="1184" y="38" width="72" height="26" fill="url(#arm-chrome)"/>
+              <rect x="1195" y="167" width="50" height="50" rx="6" fill="url(#arm-carbon)"/>
+              <path d="M1196 207h48" stroke="#d5b578" stroke-width="6"/>
+              <circle cx="1220" cy="127" r="57" fill="url(#arm-plate)" stroke="#101e23" stroke-width="4"/>
+              <circle cx="1220" cy="127" r="42" fill="url(#arm-carbon)" stroke="#665d4b" stroke-width="3"/>
+              <circle cx="1220" cy="127" r="18" fill="#dac193" stroke="#6e562d" stroke-width="3"/>
+              <path d="m1210 127h20" stroke="#473920" stroke-width="5"/>
+              <g transform="translate(1170 618) rotate(28)">
+                <rect x="-21" y="-22" width="42" height="51" rx="6" fill="url(#arm-carbon)"/>
+                <path d="M-20 0h40" stroke="#e8c685" stroke-width="8"/>
+                <path d="M0 33h67l6-4" stroke="url(#arm-plate)" stroke-width="12"/>
+                <rect x="-6" y="102" width="12" height="15" fill="#eddfbc"/>
+                <path d="M-22 18h45l7 21v69h-60V39Z" fill="url(#arm-carbon)" stroke="#090f16" stroke-width="4"/>
+                <path d="M-26 80h52v29h-52Z" fill="#da6145"/>
+                <path d="M-13 41v17m26-17v17" stroke="#ebdfba" stroke-width="6"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <button type="button" id="deck-toggle" aria-labelledby="play"></button>
         <div class="sleeve" aria-hidden="true"><img src="mountains.svg" alt=""><span>ATTUNE</span><b id="seal">壹</b></div>
         <button id="start-listening" hidden><svg><use href="#i-play"/></svg><span data-zh="轻点开听">Start listening</span></button>
       </div>
       <div class="player">
         <h1 id="brand"><img alt="" src="attune.png" width="34" height="34"> Attune <span>知音</span></h1>
         <div class="details" aria-live="polite" aria-atomic="true">
-          <h2 id="title">High Mountains</h2>
+          <h2 id="title">Nocturne in E-flat major</h2>
           <p id="artist"></p>
         </div>
         <audio id="audio" preload="metadata"></audio>
@@ -113,7 +183,7 @@
           <canvas id="wave" aria-hidden="true"></canvas>
           <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Seek">
         </div>
-        <div class="times"><span id="elapsed">0:00</span><span id="duration">3:00</span></div>
+        <div class="times"><span id="elapsed">0:00</span><span id="duration">4:36</span></div>
         <div class="controls">
           <button id="shuffle" class="round" aria-label="Shuffle" aria-pressed="false"><svg><use href="#i-shuffle"/></svg></button>
           <button id="previous" class="round flip" aria-label="Previous"><svg><use href="#i-next"/></svg></button>
@@ -121,7 +191,9 @@
           <button id="next" class="round" aria-label="Next"><svg><use href="#i-next"/></svg></button>
           <button id="repeat" class="round" aria-label="Repeat" aria-pressed="false"><svg><use href="#i-loop"/></svg></button>
         </div>
-        <div class="volume"><button class="round" id="mute" aria-label="Mute"><svg><use href="#i-volume"/></svg></button><input type="range" min="0" max="100" value="80" id="volume" aria-label="Volume"></div>
+        <div class="volume"><button class="round" id="mute" aria-label="Mute"><svg><use href="#i-volume"/></svg></button><input type="range" min="0" max="100" value="80" id="volume" aria-label="Volume">
+          <button id="now-download" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-zh="下载乐曲">Download</span></button>
+        </div>
       </div>
     </section>
     <noscript>Enable JavaScript to play music. 请开启 JavaScript 以使用播放器。</noscript>
@@ -131,31 +203,36 @@
     </svg></div>
     <div class="columns">
       <section class="library" aria-labelledby="queue-title">
-        <div class="heading"><h2 id="queue-title" data-zh="播放队列">Queue</h2><span id="count">03</span>
-          <button id="add"><svg><use href="#i-plus"/></svg><span data-zh="添加音乐">Add music</span></button>
+        <div class="heading"><h2 id="queue-title" data-zh="播放队列">Queue</h2><span id="count">05</span>
+          <button id="add" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-search"/></svg><span data-zh="搜索与下载">Search &amp; download</span></button>
           <input id="files" type="file" accept="audio/*,.mp3,.m4a,.flac,.wav,.ogg,.aac,.opus,.oga,.aif,.aiff,.webm,.m3u,.m3u8,.json" multiple hidden>
+        </div>
+        <div class="playlist-line">
+          <button id="browse-list" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-list"/></svg><span data-zh="地球的慢板 · 轻音乐">Earth in Adagio · Easy listening</span></button>
+          <span data-zh="搜索歌曲或歌单，下载时可选音质和格式。">Find a song or playlist. Choose quality and format when downloading.</span>
         </div>
         <p id="notice" role="status"></p>
         <input type="file" hidden id="attach" accept="audio/*,.mp3,.m4a,.wav,.flac,.opus,.ogg">
         <ol id="queue"></ol>
-        <div class="footnote"><svg><use href="#i-lock"/></svg><span data-zh="可拖入音乐或歌单。本地文件不上传，刷新后恢复初始三曲。">Drop files or playlists here. Local files stay private. Reload to reset the queue.</span></div>
+        <div class="footnote"><svg><use href="#i-lock"/></svg><span data-zh="也可拖入音乐或歌单。本地文件不上传，刷新后恢复精选歌单。">Drop files or playlists here. Local files stay private. Reload to reset the queue.</span></div>
       </section>
       <section class="about" aria-labelledby="about-title">
-        <h2 id="about-title" data-zh="何以知音">A listening companion</h2>
-        <p data-zh="伯牙鼓琴，志在高山，子期听出了山的巍峨。琴声一转，他又听出了水的浩荡。两人之间，隔着七根弦，山水却是同一幅。">As Bo Ya played the qin, Zhong Ziqi heard the mountains his friend imagined. When the music turned, he heard the rush of water. Across seven strings, the two friends shared a landscape.</p>
+        <h2 id="about-title" data-zh="听见远方的地球">Listening across the Earth</h2>
+        <p data-zh="勘察加半岛的一次地震，让日本松代台站的记录也起了波澜。在我的研究里，把许多台站的波形放在一起，就能一点点追溯断层从哪里开始破裂，又向哪里延伸。">When the ground shook off Kamchatka, a seismometer in Matsushiro, Japan, traced the passing waves. In my research, I bring records from many stations together to trace where a fault began to rupture and how the rupture spread.</p>
+        <p data-zh="我喜欢地球科学里这种跨越山海的浪漫。伯牙拨弦，子期听见了山水。今天，我们在一条细细的曲线上，也能读到远方山海的动静。">What I love about Earth science is the intimacy of that distance. In the old Chinese story, Ziqi heard mountains and rivers in Bo Ya’s music. In a fine line on a screen, I can follow the motion of a distant shore.</p>
         <blockquote><span data-zh="惟江上之清风，与山间之明月。">Only the breeze on the river and the moon among the hills.</span><cite data-zh="苏轼《赤壁赋》">Su Shi, Ode to the Red Cliff</cite></blockquote>
-        <a href="https://github.com/FuerYang0624/Attune" target="_blank" rel="noopener noreferrer"><span data-zh="在 GitHub 查看项目">View on GitHub</span><svg><use href="#i-out"/></svg></a>
+        <div class="more-links">
+          <a id="traces" href="https://fueryang0624.github.io/#record-0" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-wave"/></svg><span data-zh="看地震波形">See the seismograms</span><svg aria-hidden="true"><use href="#i-out"/></svg></a>
+          <a id="research" href="https://fueryang0624.github.io/#research" target="_blank" rel="noopener noreferrer"><span data-zh="我的研究">My research</span><svg aria-hidden="true"><use href="#i-out"/></svg></a>
+        </div>
+        <a class="project" href="https://github.com/FuerYang0624/Attune" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg><span data-zh="在 GitHub 探索知音">Explore Attune on GitHub</span><svg class="jump" aria-hidden="true"><use href="#i-out"/></svg></a>
       </section>
     </div>
-    <footer>
-      <span data-zh="iPhone 和 iPad 可直接用 Safari 播放。">On iPhone and iPad, play in Safari.</span>
-      <span data-zh="Mac 版尚未经过 Apple 公证。">The Mac app is not notarized by Apple.</span>
-    </footer>
   </main>
   <dialog id="library-dialog" aria-labelledby="library-title">
     <div class="library-inner">
       <div class="heading">
-        <h2 id="library-title" data-zh="添加音乐">Add music</h2>
+        <h2 id="library-title" data-zh="搜索与下载">Search &amp; download</h2>
         <button id="close-library" class="round" aria-label="Close"><svg><use href="#i-close"/></svg></button>
       </div>
       <form id="search-form" role="search">
@@ -175,7 +252,7 @@
       <div id="results"></div>
       <div class="library-bottom">
         <p id="result-note" role="status"></p>
-        <p id="library-help" data-zh="可选音频、M3U 或知音 JSON 歌单。在线搜索会向 Apple 或 Audius 发送关键词。标有「需关联音频」的歌曲请配对本地文件。">Choose audio, M3U or Attune JSON playlists. Online searches send your query to Apple or Audius. Link local audio to catalog listings.</p>
+        <p id="library-help" data-zh="点歌曲播放，点下载图标选择音质与格式。在线搜索向 Apple Music 和 Audius 发送关键词，标有「需关联音频」的结果需配对本地文件。">Select a song to play or its download icon to choose quality and format. Online queries go to Apple Music and Audius. Link your own files to listings marked “Needs local audio”.</p>
         <button id="done" data-zh="返回播放队列">Back to queue</button>
       </div>
     </div>

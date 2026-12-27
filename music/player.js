@@ -15,9 +15,23 @@
   let played = [];
   let trackURL = '';
   let notice = '';
-  const featured = window.AttuneSuite.map((s, i) => ({
-    ...s, src:s.key + '.mp3?v=river3', cover:s.key, seal:['壹', '贰', '叁'][i],
+  const suite = window.AttuneSuite.map((s, i) => ({
+    ...s, src:s.key + '.mp3?v=river3', cover:s.key, seal:'壹贰叁'[i],
+    downloads:[{url:s.key + '.mp3', format:'MP3', quality:'original'}],
   }));
+  // Resolve the selected recordings by stable catalog ID, sharing one entry across
+  // playlists, search and the queue. No third-party request is needed to start.
+  const catalog = new Map(window.AttuneClassics.map(item => [item.key, item]));
+  const featured = window.AttuneListening.map((mix, i) => {
+    const recording = catalog.get(mix.key);
+    const otherFormats = recording.downloads.filter(option => option.format === 'OGG');
+    return Object.assign(recording, mix, {
+      src:mix.downloads.find(option => option.quality === 'high').url,
+      downloads:[...mix.downloads, ...otherFormats], originalURL:null,
+      tags:recording.tags + ' 地球的慢板 轻音乐 纯音乐 学习 阅读 Earth in Adagio easy listening focus',
+      seal:'壹贰叁肆伍'[i],
+    });
+  });
   const tracks = featured.slice();
   let current = tracks[0];
   let selection = 0;
@@ -68,6 +82,8 @@
     $('lang').textContent = t('中文', 'EN');
     $('lang').lang = t('zh-CN', 'en');
     $('home').href = 'https://fueryang0624.github.io/' + t('', 'zh.html');
+    $('traces').href = $('home').href + '#record-0';
+    $('research').href = $('home').href + '#research';
     $('install').href = 'https://github.com/FuerYang0624/Attune/blob/main/' + t('README_EN.md', 'README.md');
     label($('previous'), t('Previous track', '上一首'));
     label($('next'), t('Next track', '下一首'));
@@ -92,9 +108,27 @@
   };
 
   function renderTrack() {
-    $('title').textContent = $('title').title = title(current);
+    const name = title(current);
+    const heading = $('title');
+    heading.textContent = heading.title = name;
+    const opus = current.key?.startsWith('musopen:') && name.match(/,? Op\. .+$/);
+    heading.parentElement.classList.toggle('classical', Boolean(opus));
+    if (opus) {
+      const work = document.createElement('span');
+      work.textContent = name.slice(0, opus.index);
+      const number = document.createElement('small');
+      number.textContent = opus[0].replace(/^,/, '');
+      if (opus[0].startsWith(',')) {
+        const punctuation = document.createElement('span');
+        punctuation.hidden = true;
+        punctuation.textContent = ',';
+        number.prepend(punctuation);
+      }
+      heading.replaceChildren(work, number);
+    }
     $('artist').textContent = current.lineZh ? t(current.lineEn, current.lineZh)
-      : current.artist || t('Local audio', '本地音乐');
+      : opus ? t(current.artist, '肖邦') : current.artist || t('Local audio', '本地音乐');
+    $('now-download').hidden = !downloads.available(current);
     document.title = title(current) + ' · Attune 知音';
     root.dataset.scene = current.cover || 'guest';
     const image = (current.cover || 'moon') + '.svg';
@@ -151,7 +185,9 @@
         }
       };
       li.append(choose);
-      if (item.source) li.append(library.link(item));
+      const save = downloads.button(item);
+      if (save) li.append(save);
+      else if (item.source) li.append(library.link(item));
       // Keep a playable item selected even when only unmatched listings remain.
       if (item !== current || tracks.some(entry => entry !== item && playable(entry))) {
         const remove = document.createElement('button');
@@ -224,7 +260,7 @@
     }
     const max = Math.max(...peaks, .0001);
     // The three orchestral tracks sustain high peaks. Expand their visual contrast.
-    const exponent = current.cover ? 3.9 : .68;
+    const exponent = suite.includes(current) ? 3.9 : .76;
     const bars = Math.min(peaks.length, Math.floor(width / 4));
     ctx.lineCap = 'round';
     ctx.lineWidth = Math.max(2, width / bars * .57);
@@ -334,7 +370,7 @@
   audio.volume = .8;
   if (audio.volume === 1) $('volume').hidden = true; // System volume only, e.g. iOS.
   document.addEventListener('keydown', event => {
-    if ($('library-dialog').open) return;
+    if (document.querySelector('dialog[open]')) return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('button,a,input')) return;
     if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) toggle(); }
     if (['ArrowLeft', 'ArrowRight'].includes(event.code) && Number.isFinite(audio.duration)) {
@@ -365,8 +401,18 @@
     return added;
   }
 
+  const downloads = window.createAttuneDownloads({t, title});
+  $('now-download').onclick = () => downloads.open(current);
+  function playList(items) {
+    // Keep the rest of the visitor's queue behind the requested playlist.
+    const keys = new Set(items.map(item => item.key));
+    const rest = tracks.filter(item => !keys.has(item.key));
+    tracks.length = 0;
+    played = [];
+    enqueue([...items, ...rest], true);
+  }
   const library = window.createAttuneLibrary({
-    $, t, title, clock, label, featured, tracks, playable, enqueue, showNotice,
+    $, t, title, clock, label, featured, suite, tracks, playable, enqueue, showNotice, downloads, playList,
   });
   window.addEventListener('dragover', e => {
     if (e.dataTransfer.types.includes('Files')) {
