@@ -5,25 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#faf9f5">
-  <meta name="description" content="Attune · 知音 — A personal music player by Fuer Yang. Earth in Adagio · 地球的慢板. Listen to Chopin, explore playlists and download recordings in your preferred quality.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://itunes.apple.com https://api.audius.co https://archive.org https://*.archive.org; media-src 'self' blob: https://archive.org https://*.archive.org; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Attune · 知音 — A personal music player by Fuer Yang. Online easy listening · 在线轻音乐. Discover new playlists, play complete tracks and download songs or albums.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://commons.wikimedia.org https://upload.wikimedia.org https://archive.org https://*.archive.org; media-src 'self' blob: https://upload.wikimedia.org https://archive.org https://*.archive.org; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Attune · 知音 — Fuer Yang</title>
   <link rel="icon" href="attune.png">
   <meta name="referrer" content="no-referrer">
-  <link rel="stylesheet" href="player.css?v=adagio1">
-  <link rel="stylesheet" href="library.css?v=adagio1">
-  <link rel="stylesheet" href="deck.css?v=adagio1">
-  <link rel="stylesheet" href="downloads.css?v=adagio1">
-  <script defer src="release.js?v=adagio1"></script>
-  <script defer src="tracks.js?v=adagio1"></script>
-  <script defer src="classics.js?v=adagio1"></script>
-  <script defer src="listening.js?v=adagio1"></script>
-  <script defer src="downloads.js?v=adagio1"></script>
-  <script defer src="files.js?v=adagio1"></script>
-  <script defer src="online.js?v=adagio1"></script>
-  <script defer src="library.js?v=adagio1"></script>
-  <script defer src="player.js?v=adagio1"></script>
-  <script defer src="deck.js?v=adagio1"></script>
+  <link rel="stylesheet" href="player.css?v=radio1">
+  <link rel="stylesheet" href="library.css?v=radio1">
+  <link rel="stylesheet" href="deck.css?v=radio1">
+  <link rel="stylesheet" href="downloads.css?v=radio1">
+  <script defer src="release.js?v=radio1"></script>
+  <script defer src="tracks.js?v=radio1"></script>
+  <script defer src="classics.js?v=radio1"></script>
+  <script defer src="listening.js?v=radio1"></script>
+  <script defer src="downloads.js?v=radio1"></script>
+  <script defer src="files.js?v=radio1"></script>
+  <script defer src="commons.js?v=radio1"></script>
+  <script defer src="online.js?v=radio1"></script>
+  <script defer src="library.js?v=radio1"></script>
+  <script defer src="player.js?v=radio1"></script>
+  <script defer src="deck.js?v=radio1"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -175,7 +176,7 @@
       <div class="player">
         <h1 id="brand"><img alt="" src="attune.png" width="34" height="34"> Attune <span>知音</span></h1>
         <div class="details" aria-live="polite" aria-atomic="true">
-          <h2 id="title">Nocturne in E-flat major</h2>
+          <h2 id="title">Finding a playlist…</h2>
           <p id="artist"></p>
         </div>
         <audio id="audio" preload="metadata"></audio>
@@ -183,7 +184,7 @@
           <canvas id="wave" aria-hidden="true"></canvas>
           <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Seek">
         </div>
-        <div class="times"><span id="elapsed">0:00</span><span id="duration">4:36</span></div>
+        <div class="times"><span id="elapsed">0:00</span><span id="duration">–:––</span></div>
         <div class="controls">
           <button id="shuffle" class="round" aria-label="Shuffle" aria-pressed="false"><svg><use href="#i-shuffle"/></svg></button>
           <button id="previous" class="round flip" aria-label="Previous"><svg><use href="#i-next"/></svg></button>
@@ -203,18 +204,18 @@
     </svg></div>
     <div class="columns">
       <section class="library" aria-labelledby="queue-title">
-        <div class="heading"><h2 id="queue-title" data-zh="播放队列">Queue</h2><span id="count">05</span>
+        <div class="heading"><h2 id="queue-title" data-zh="播放队列">Queue</h2><span id="count">00</span>
           <button id="add" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-search"/></svg><span data-zh="搜索与下载">Search &amp; download</span></button>
           <input id="files" type="file" accept="audio/*,.mp3,.m4a,.flac,.wav,.ogg,.aac,.opus,.oga,.aif,.aiff,.webm,.m3u,.m3u8,.json" multiple hidden>
         </div>
         <div class="playlist-line">
-          <button id="browse-list" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-list"/></svg><span data-zh="地球的慢板 · 轻音乐">Earth in Adagio · Easy listening</span></button>
-          <span data-zh="搜索歌曲或歌单，下载时可选音质和格式。">Find a song or playlist. Choose quality and format when downloading.</span>
+          <button id="browse-list" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-list"/></svg><span id="list-name">Easy listening</span></button>
+          <button id="refresh-list"><svg aria-hidden="true"><use href="#i-loop"/></svg><span data-zh="换一张">New mix</span></button>
+          <button id="save-list" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-zh="下载歌单">Download playlist</span></button>
         </div>
         <p id="notice" role="status"></p>
-        <input type="file" hidden id="attach" accept="audio/*,.mp3,.m4a,.wav,.flac,.opus,.ogg">
         <ol id="queue"></ol>
-        <div class="footnote"><svg><use href="#i-lock"/></svg><span data-zh="也可拖入音乐或歌单。本地文件不上传，刷新后恢复精选歌单。">Drop files or playlists here. Local files stay private. Reload to reset the queue.</span></div>
+        <div class="footnote"><svg><use href="#i-lock"/></svg><span data-zh="打开页面时在线选曲。也可拖入自己的音乐，文件只留在本机。">Each visit starts with an online selection. Dropped files stay on this device.</span></div>
       </section>
       <section class="about" aria-labelledby="about-title">
         <h2 id="about-title" data-zh="听见远方的地球">Listening across the Earth</h2>
@@ -249,10 +250,17 @@
         <button id="open-folder"><svg><use href="#i-folder"/></svg><span data-zh="选目录">Folder</span></button>
         <input type="file" hidden id="folder" multiple webkitdirectory>
       </div>
+      <div class="suggestions">
+        <button data-query="easy listening" data-zh="轻音乐">Easy listening</button>
+        <button data-query="piano" data-zh="钢琴">Piano</button>
+        <button data-query="nature" data-zh="自然">Nature</button>
+        <button data-query="nocturne" data-zh="夜曲">Nocturnes</button>
+        <button data-query="bach" data-zh="巴赫">Bach</button>
+      </div>
       <div id="results"></div>
       <div class="library-bottom">
         <p id="result-note" role="status"></p>
-        <p id="library-help" data-zh="点歌曲播放，点下载图标选择音质与格式。在线搜索向 Apple Music 和 Audius 发送关键词，标有「需关联音频」的结果需配对本地文件。">Select a song to play or its download icon to choose quality and format. Online queries go to Apple Music and Audius. Link your own files to listings marked “Needs local audio”.</p>
+        <p id="library-help" data-zh="点曲名直接播放，点下载图标选择音质或打包歌单。在线检索范围为 Internet Archive 和 Wikimedia Commons 的公有领域录音。">Play a track or download a song or playlist. Online search covers public domain recordings from Internet Archive and Wikimedia Commons.</p>
         <button id="done" data-zh="返回播放队列">Back to queue</button>
       </div>
     </div>

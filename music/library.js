@@ -1,6 +1,6 @@
 'use strict';
 // Dialog for the browser player. Keep local files and catalog metadata in this tab.
-window.createAttuneLibrary = function ({$, t, title, clock, label, featured, suite, tracks, playable, enqueue,
+window.createAttuneLibrary = function ({$, t, title, clock, label, featured, suite, tracks, playlist, enqueue,
                                        showNotice, downloads, playList}) {
   const dialog = $('library-dialog'), input = $('search'), results = $('results');
   const files = [], folders = [], classics = window.AttuneClassics;
@@ -15,20 +15,13 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, sui
     })),
     {zh:'肖邦 · 钢琴与大提琴选集', en:'Chopin · Selected works', tracks:classics},
   ];
-  let kind = 'songs', remote = null, detail = null, task = null, target = null;
+  let kind = 'songs', remote = null, detail = null, task = null;
   const status = text => { $('result-note').textContent = text; };
   const fold = value => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const terms = item => [item.zh, item.en, item.tags, item.name, item.title, item.artist, item.album].join(' ');
   const listName = list => list.name || t(list.en, list.zh);
   const count = n => t(n === 1 ? '1 track' : n + ' tracks', n + ' 首');
-  const catalog = item => item.provider === 'itunes' ? 'Apple Music' : 'Audius';
-  const matched = song => {
-    if (playable(song)) return song;
-    const queued = tracks.find(track => track.key === song.key);
-    if (queued?.file) return queued;
-    const local = window.AttuneFiles.match(song, files);
-    return local ? {...song, file:local.file} : song;
-  };
+  const catalog = item => item.provider === 'archive' ? 'Internet Archive' : 'Wikimedia Commons';
 
   function node(tag, css, text) {
     const el = document.createElement(tag);
@@ -69,75 +62,70 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, sui
     results.scrollTop = 0;
   }
   function add(songs, now = false) {
-    const added = enqueue(songs.map(matched), now);
+    cancel();
+    const added = enqueue(songs, now);
     if (now) return dialog.close();
-    const missing = added.filter(song => !playable(song)).length;
     render();
-    status((added.length ? t('Added ' + count(added.length), '已加入 ' + count(added.length))
-      : t('Already in the queue', '已在队列中')) +
-      (missing ? t(' · Link local audio for ' + missing, '，其中 ' + count(missing) + '待关联音频') : ''));
+    status(added.length ? t('Added ' + count(added.length), '已加入 ' + count(added.length))
+      : t('Already in the queue', '已在队列中'));
   }
-  function attach(song) {
-    target = song;
-    $('attach').click();
-  }
-  $('attach').onchange = async event => {
-    const [file] = event.target.files;
-    event.target.value = '';
-    if (!file || !target) return;
-    const item = target;
-    target = null;
-    const {songs} = await window.AttuneFiles.read([file]);
-    if (!songs.length) return dialog.open ? status(t('Choose audio.', '请选择音频文件。')) : showNotice('empty');
-    if (!files.some(song => song.key === songs[0].key)) files.push(songs[0]);
-    const track = tracks.find(track => track.key === item.key) || item;
-    track.file = file;
-    enqueue([track], true);
-    dialog.close();
-  };
 
   function row(item, list, queued) {
-    const song = list ? null : matched(item);
+    const song = list ? null : item;
     const name = list ? listName(item) : title(song);
     const el = node('div', 'result' + (item.provider ? ' online' : ''));
     const main = node('button', 'entry');
     const info = node('span', 'info');
     const meta = [];
     if (list) {
-      if (item.tracks || item.count) meta.push(count(item.tracks?.length || item.count));
-      if (item.provider) meta.push(item.artist, catalog(item) + (item.provider === 'itunes' ? t(' album', ' 专辑') : ''));
+      meta.push(count(item.tracks.length));
+      if (item.provider) meta.push(item.artist, catalog(item));
       else if (item.name) meta.push(t('On this device', '本地歌单'));
       else meta.push(item.tracks === suite ? 'Attune' : 'Musopen · CC0');
       main.append(icon('list'));
       label(main, t('View ', '查看歌单 ') + name);
-      main.onclick = () => openList(item, false);
+      main.onclick = () => openList(item);
     } else {
       if (item.cover) {
         const img = node('img', 'mini');
         img.alt = '';
         img.src = item.cover + '.svg';
         main.append(img);
-      } else main.append(icon(playable(song) ? 'play' : 'folder'));
+      } else main.append(icon('play'));
       meta.push(item.lineZh ? t(item.lineEn, item.lineZh) : item.artist || t('Local audio', '本地音乐'));
-      if (item.provider) meta.push(catalog(item));
+      if (song.duration) meta.push(clock(song.duration));
+      if (item.provider) meta.push(item.downloads.map(o => o.format).join(' / '));
       else if (item.source) meta.push('Musopen · CC0');
-      if (playable(song) && song.duration) meta.push(clock(song.duration));
-      label(main, (playable(song) ? t('Play now ', '立即播放 ') : t('Link local audio ', '关联音频 ')) + name);
-      main.onclick = () => playable(song) ? add([song], true) : attach(song);
+      label(main, t('Play now ', '立即播放 ') + name);
+      main.onclick = () => add([song], true);
     }
     info.append(node('strong', '', name), node('small', '', meta.filter(Boolean).join(' · ')));
-    if (song && !playable(song)) info.append(node('small', 'hint', t('Needs local audio', '需关联音频')));
     main.append(info);
     el.append(main);
-    const save = song && downloads.button(song);
-    if (save) el.append(save);
-    else if (item.source) el.append(link(item));
+    if (list) {
+      const start = node('button', 'play-list');
+      start.append(icon('play'));
+      label(start, t('Play playlist ', '播放歌单 ') + name);
+      start.onclick = () => { cancel(); playList(item); dialog.close(); };
+      el.append(start);
+      if (downloads.availableList(item)) {
+        const save = node('button', 'song-download list-download');
+        label(save, t('Download playlist ', '下载歌单 ') + name);
+        save.setAttribute('aria-haspopup', 'dialog');
+        save.append(icon('download'));
+        save.onclick = () => downloads.openList(item);
+        el.append(save);
+      }
+    } else {
+      const save = downloads.button(item);
+      if (save) el.append(save);
+    }
     const exists = !list && (queued.has(song.key) || queued.has(song.file));
     const button = node('button', 'append', list ? t('Add all', '全部加入') :
       exists ? t('Added', '已加入') : t('Add', '加入'));
     button.disabled = exists;
     label(button, button.textContent + ' ' + name);
-    button.onclick = () => list ? openList(item, true) : add([song]);
+    button.onclick = () => add(list ? item.tracks : [item]);
     el.append(button);
     return el;
   }
@@ -171,32 +159,22 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, sui
       const back = node('button', 'back', t('Back to playlists', '返回歌单'));
       back.prepend(icon('back'));
       back.onclick = () => { detail = null; status(''); render(); results.scrollTop = 0; };
-      const actions = node('div', 'list-actions');
-      actions.append(back);
-      if (detail.tracks.some(song => playable(matched(song)))) {
-        const start = node('button', 'play-list', t('Play playlist', '播放歌单'));
-        start.prepend(icon('play'));
-        start.onclick = () => {
-          playList(detail.tracks.map(matched));
-          dialog.close();
-        };
-        actions.append(start);
-      }
-      fragment.append(actions, row(detail, true, queued));
+      fragment.append(back, row(detail, true, queued));
       rows(detail.tracks, false);
     } else {
-      if (local.length) {
-        fragment.append(node('h3', '', lists ? t('Your playlists & collections', '本地与精选歌单') :
-          t('Play & download', '可播放与下载')));
-        rows(local, lists);
-      }
       if (remote?.length) {
-        fragment.append(node('h3', '', t('Online · link your own audio', '在线曲库 · 可关联本地音频')));
+        fragment.append(node('h3', '', lists ? t('Online playlists', '在线歌单') : t('Online tracks', '在线歌曲')));
         rows(remote, lists);
-      } else if (!local.length) {
-        fragment.append(node('p', 'empty-results', remote ?
-          t('No matches. Try another term.', '没有找到相关结果，请换个关键词。') :
-          t('No local matches. Try Search online.', '本地暂无结果，试试「在线搜索」。')));
+      }
+      if (local.length) {
+        fragment.append(node('h3', '', lists ? t('On this site & device', '站内与本地歌单') :
+          t('On this site & device', '站内与本地歌曲')));
+        rows(local, lists);
+      } else if (!remote?.length) {
+        fragment.append(node('p', 'empty-results', task ?
+          t('Looking for recordings…', '正在查找可播放的录音…') : remote ?
+          t('No matching recordings. Try a different title.', '没有符合条件的录音，请换个关键词。') :
+          t('Press Search online to look beyond this device.', '点击「在线搜索」查找更多音乐。')));
       }
     }
     results.replaceChildren(fragment);
@@ -207,44 +185,42 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, sui
     const controller = task = new AbortController();
     results.setAttribute('aria-busy', 'true');
     status(t('Searching…', '正在查询…'));
+    render();
     try {
       const data = await run(controller.signal);
       if (controller !== task) return;
       status('');
       done(data);
     } catch {
-      if (controller === task) status(t('Catalog unavailable. Retry or select local files.', '暂时无法连接曲库，请重试或选择本地文件。'));
+      if (controller === task) {
+        cancel();
+        render();
+        status(t('Could not reach the catalog. Try again.', '暂时无法连接曲库，请重试。'));
+      }
     } finally {
       if (controller === task) cancel();
     }
   }
-  function openList(list, all) {
-    const use = songs => {
-      if (!songs.length) return status(t('No tracks available.', '这张歌单没有可用曲目。'));
-      list.tracks = songs;
-      if (all) add(songs);
-      else {
-        detail = list;
-        render();
-        results.scrollTop = 0;
-      }
-      if (list.count > songs.length) status(t('Loaded ' + songs.length + ' of ' + list.count, '已读入 ' + songs.length + ' / ' + count(list.count)));
-    };
+  function openList(list) {
     cancel();
     status('');
-    if (list.tracks) use(list.tracks);
-    else request(signal => window.AttuneOnline.expand(list, signal), use);
+    detail = list;
+    render();
+    results.scrollTop = 0;
   }
   function search() {
     const query = input.value.trim();
     clear();
-    render();
-    if (!query) return;
+    if (!query) return render();
     request(signal => window.AttuneOnline.search(query, kind, signal), items => {
-      remote = items;
+      cancel();
+      // A result must have a complete stream and an approved download. Never
+      // insert a pending metadata placeholder into the queue.
+      remote = items.filter(item => kind === 'lists' ? downloads.availableList(item) :
+        item.src && downloads.available(item));
       render();
       results.scrollTop = 0;
-      if (!items.length) status(t('No online matches.', '在线曲库暂无结果。'));
+      if (!remote.length) status(t('No online matches.', '在线曲库暂无结果。'));
     });
   }
   async function importFiles(selected, directory = false) {
@@ -255,9 +231,6 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, sui
       !tracks.some(track => track.file === song.file));
     files.push(...imported.songs);
     folders.unshift(...imported.lists);
-    for (const song of tracks) {
-      if (!playable(song)) song.file = matched(song).file;
-    }
     const message = imported.unmatched ? t('Unmatched entries: ' + imported.unmatched,
       imported.unmatched + ' 项未匹配，请一并选入相应音频。') : '';
     if (imported.lists.length || directory) {
@@ -290,10 +263,16 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, sui
     clear();
     input.value = '';
     kind = 'lists';
-    openList(collections[0], false);
+    openList(playlist());
     dialog.showModal();
   };
   $('search-form').onsubmit = event => { event.preventDefault(); search(); };
+  for (const button of dialog.querySelectorAll('[data-query]')) {
+    button.onclick = () => {
+      input.value = t(button.dataset.query, button.dataset.zh);
+      search();
+    };
+  }
   input.oninput = () => { clear(); render(); };
   for (const id of ['songs', 'lists']) {
     $(id).onclick = () => {
@@ -314,5 +293,5 @@ window.createAttuneLibrary = function ({$, t, title, clock, label, featured, sui
   $('close-library').onclick = $('done').onclick = () => dialog.close();
   dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
   dialog.onclose = cancel;
-  return {translate, importFiles, attach, link};
+  return {translate, importFiles, link};
 };

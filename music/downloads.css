@@ -35,6 +35,12 @@ body:has(#download-dialog[open]) { overflow:hidden }
 #download-choices small { font-size:.8rem; grid-column:2; color:var(--muted) }
 #download-choices span { grid-area:1/3/3/4; font-size:.8rem; color:var(--muted); font-variant-numeric:tabular-nums }
 #download-choices:disabled label,#download-dialog input:disabled { cursor:default }
+#download-parts { margin-top:14px; display:grid; gap:6px; color:var(--muted); font-size:.85rem }
+#download-part {
+  min-width:0; width:100%; padding:8px 12px; border-radius:10px; cursor:pointer;
+  font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--subtle);
+}
+#download-part:disabled { opacity:.7; cursor:default }
 .download-options,.download-options label { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
 .download-options { font-size:.84rem; min-height:12px; color:var(--muted) }
 .download-options label,.download-options a { min-height:46px; cursor:pointer }

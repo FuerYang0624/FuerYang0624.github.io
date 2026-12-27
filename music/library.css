@@ -90,10 +90,22 @@ body:has(#library-dialog[open]) { overflow:hidden }
   #library-help { display:none }
   #done { margin:0 }
 }
-.list-actions { display:flex; gap:5px; align-items:center; justify-content:space-between }
-.play-list { background:var(--tint); color:var(--accent); border-radius:24px; padding:7px 12px; font-size:.86rem; font-weight:600 }
+
+.play-list { width:34px; height:34px; background:var(--tint); color:var(--accent); border-radius:50% }
 .play-list svg { width:15px; height:15px }
 @media(max-width:560px) {
   .info strong { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere }
-  .list-actions button { font-size:.8rem; gap:4px }
+
 }
+
+.suggestions { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:12px }
+.suggestions button { color:var(--accent); font-size:.81rem; padding:4px 12px; border-radius:20px; border:1px solid var(--line) }
+.suggestions button:hover,.play-list:hover { background:var(--accent); color:var(--bg) }
+.play-list:hover .glyph { color:inherit }
+@media(max-width:560px) {
+  .suggestions { gap:4px; margin-bottom:7px }
+  .suggestions button { font-size:.75rem; padding:4px 8px }
+  .result:has(.play-list) .entry .glyph { display:none }
+  .play-list { width:30px; height:30px }
+}
+@media(max-height:545px) { .suggestions { display:none } }

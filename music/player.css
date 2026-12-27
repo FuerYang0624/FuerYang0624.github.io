@@ -242,7 +242,7 @@ body { background:radial-gradient(ellipse 48% 38% at 24% 18%,color-mix(in srgb,v
 li button.select { padding-block:10px }
 li img { border-radius:5px; width:39px; height:39px }
 li .length { flex:none }
-li .pending .length { font-family:inherit; font-weight:500; color:var(--accent) }
+
 li .source { justify-content:center; width:33px; height:36px }
 @media (max-width:740px) {
   .ripple { gap:14px }
@@ -328,4 +328,34 @@ li .source { justify-content:center; width:33px; height:36px }
   .columns h2 { font-size:1.21rem }
   #add { padding:7px 9px; font-size:.78rem }
   li .select img { display:none }
+}
+
+#browse-list { min-width:0; flex:1 1 180px; justify-content:start }
+#list-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#save-list,#refresh-list { min-height:34px; color:var(--accent); font-weight:550; gap:6px }
+#refresh-list { background:var(--tint); padding:4px 11px; border-radius:24px }
+.playlist-line button:disabled,.controls button:disabled { opacity:.6; cursor:wait }
+.playlist-line button:enabled:hover { text-decoration:underline; text-underline-offset:4px }
+@media(prefers-reduced-motion:no-preference) {
+  #refresh-list[aria-busy=true] svg { animation:spin 2s linear infinite }
+}
+@media(max-width:520px) {
+  #browse-list { flex-basis:100% }
+  .playlist-line { column-gap:16px }
+}
+
+.online-track #title {
+  font-size:clamp(1.95rem,3.2vw,2.9rem); line-height:1.18; letter-spacing:-.025em;
+}
+.online-track #artist { letter-spacing:normal }
+#play[aria-busy=true] { position:relative }
+#play[aria-busy=true]::after {
+  content:""; position:absolute; inset:-5px; border:2px solid var(--subtle);
+  border-right-color:var(--accent); border-radius:50%;
+}
+@media(prefers-reduced-motion:no-preference) {
+  #play[aria-busy=true]::after { animation:spin 1.1s linear infinite }
+}
+@media(max-width:740px) {
+  .online-track #title { font-size:clamp(1.7rem,7.6vw,2.1rem) }
 }
