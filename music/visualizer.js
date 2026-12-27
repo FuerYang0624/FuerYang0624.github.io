@@ -11,7 +11,8 @@ window.createAttuneVisualizer = function (audio, wave, staff) {
   let raf, sounding = false, visible = true, lastStaff = -1;
   let dark, mid, top, backdrop;
   let albumY, albumX, albumWidth, phone, margin;
-  let highlight = [], previousTime = -1;
+  const levels = new Float32Array(48);
+  let style = 'sound', colors, previousTime = -1;
   let accents = [], lastEnergy = 0, lastAccent = -1;
 
   function fit(view) {
@@ -38,6 +39,18 @@ window.createAttuneVisualizer = function (audio, wave, staff) {
     mid = styles.getPropertyValue('--staff');
     top = styles.getPropertyValue('--gold');
     backdrop = styles.getPropertyValue('--accent');
+    const gradient = stops => {
+      const gradient = meter.ctx.createLinearGradient(0, 0, meter.width, 0);
+      stops.forEach((color, i) => gradient.addColorStop(i / (stops.length - 1), color));
+      return gradient;
+    };
+    colors = {
+      ink:gradient(dark
+        ? ['#598cce','#7bdfff','#c9d9ff','#ada6ff','#ffcc9a']
+        : ['#78b8de','#278ac2','#254f9c','#7061ab','#d69a68']),
+      mist:gradient(dark ? ['#439bff','#a296ff'] : ['#54c6fa','#8c86ed']),
+      gold:gradient(dark ? ['#80c7ff','#fff5ca','#f4aa71'] : ['#58a5d7','#9583bb','#d4813c']),
+    };
     lastStaff = -1;
     draw();
   }
@@ -87,14 +100,14 @@ window.createAttuneVisualizer = function (audio, wave, staff) {
     const {ctx, width:w, height:h} = score;
     ctx.clearRect(0, 0, w, h);
     const edge = albumX + albumWidth;
-    const end = phone ? w : margin + 45;
-    const spread = phone ? 6.7 : 10;
-    const height = phone ? 28 : 51;
+    const end = phone ? w : margin + 15;
+    const spread = phone ? 7.4 : Math.min(12, albumWidth / 30);
+    const height = phone ? 28 : Math.min(51, albumWidth / 8);
     function curve(x) {
       return albumY + height * Math.sin((x - albumX) * 5.4 / albumWidth - .25 + .14 * Math.sin(time * .6)) +
         height * .34 * Math.cos((x - edge) * 10 / albumWidth + time * .37);
     }
-    const strength = phone ? .29 : .26;
+    const strength = phone ? .29 : .31;
     const ink = ctx.createLinearGradient(0,0,end,0);
     ink.addColorStop(0, mid);
     ink.addColorStop(.05, mid);
@@ -119,9 +132,10 @@ window.createAttuneVisualizer = function (audio, wave, staff) {
     ];
     for (const [i,[x,level,size]] of notes.entries()) {
       if (!phone && narrow && (i === 0 || i === 3)) continue;
-      const shift = Math.cos(time * .84 + i * 4) * (narrow ? 2 : phone ? 3 : 7);
+      if (i === 3 && end-edge < (phone ? 51 : 92)) continue;
+      const shift = Math.cos(time * .84 + i * 4) * (narrow ? 2 : phone ? 3 : 6);
       const y = curve(x + shift) + level * spread + Math.sin(time * 1.4 + i) * 3 - energy * 5;
-      ctx.globalAlpha = .58 + .17 * energy;
+      ctx.globalAlpha = .65 + .19 * energy;
       ctx.fillStyle = i === 1 || i === 3 ? top : backdrop;
       note(ctx, x + shift, y, (size + .09 * energy) * (phone ? .72 : 1),
         -.2 + .22 * Math.sin(i + time * .5), i === 1 || i === 2);
@@ -145,66 +159,121 @@ window.createAttuneVisualizer = function (audio, wave, staff) {
     ctx.globalAlpha = 1;
   }
 
+  // Use the media clock for both styles. The waveform samples the envelope of
+  // each band, while the ribbons bend with the bass, midrange and treble.
+  function drawWave(time, energy, low, body, air) {
+    const {ctx, width:w, height:h} = meter;
+    const center = h * .5;
+    const full = style === 'silk';
+    const height = (center - 3) * Math.min(1, energy * 1.32 + .26);
+    const points = Math.ceil(w / 2.4);
+    const count = levels.length;
+    const t = time * 1.65;
+    const a = t * .78 + low * 1.6, b = t * -1.24 + body * 2.2;
+    const c = t * .55 - air * 1.4;
+    const {ink, mist, gold} = colors;
+    const at = x => {
+      const pos = x * (count - 1), left = Math.floor(pos);
+      return levels[left] + (levels[Math.min(count-1, left+1)] - levels[left]) * (pos - left);
+    };
+    ctx.clearRect(0,0,w,h);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // A fan of phase-shifted contours crosses at the centre of the sound.
+    // Each strand has a different harmonic mix, including the two outer rims.
+    const layers = full ? 22 : 5;
+    for (let k = 0; k <= layers; k++) {
+      const v = k / layers;
+      const edge = k === 0 || k === layers;
+      ctx.beginPath();
+      for (let i = 0; i <= points; i++) {
+        const x = i / points, phase = x * TAU;
+        const taper = Math.pow(Math.sin(x * Math.PI), 1.18);
+        const u = (.56 + low * .42) * Math.sin(phase*1.68 + a + v*3.6) +
+          (.17 + body * .39) * Math.sin(phase*3.46 + b - v*2.1) +
+          (.06 + air * .19) * Math.sin(phase*5.2 + c + v*5);
+        const y = Math.tanh(u) * taper * height * (full ? 1.12 : .72);
+        ctx.lineTo(x * w, center + y);
+      }
+      ctx.strokeStyle = k === 0 ? gold : ink;
+      ctx.lineWidth = edge ? 1.35 : full ? .86 : .7;
+      ctx.globalAlpha = (edge ? .98 : .54) * (full ? 1 : .54);
+      ctx.stroke();
+      if (edge) {
+        ctx.lineTo(w,center);
+        ctx.lineTo(0,center);
+        ctx.globalAlpha = full ? .17 : .07;
+        ctx.fillStyle = mist;
+        ctx.fill();
+      }
+    }
+    if (!full) {
+      // Keep the pitch of the strokes almost constant on narrow screens.
+      const n = Math.max(74, Math.round(w / 4.3));
+      const step = w / n;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = step * .54;
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const x = (i+.5)/n;
+        const level = at(x), envelope = Math.sin(x * Math.PI);
+        const ripple = .77 + .15 * Math.cos(x * 58 + b) + .08 * Math.cos(x * 108 + a);
+        const amp = .35 + (center - 3) * envelope *
+          Math.min(1, (.08 + level * .94 + energy * .13) * ripple);
+        const px = (i+.5) * step;
+        ctx.moveTo(px, center - amp);
+        ctx.lineTo(px, center + amp);
+      }
+      ctx.stroke();
+    }
+    // Tiny points of reflected light drift out from the strongest bands.
+    for (let i = 0; i < count; i++) {
+      const level = levels[i];
+      if (level < .36) continue;
+      const progress = (i * .618 + time * .37) % 1;
+      const x = (i + .5) / count, dir = i % 2 ? -1 : 1;
+      const spread = (full ? .55 : .79) * level + progress * .48;
+      const y = center + dir * (center-2) * Math.sin(x * Math.PI) * spread;
+      ctx.globalAlpha = Math.max(0,level-.24) * Math.sin(progress * Math.PI);
+      ctx.fillStyle = i % 3 ? ink : gold;
+      ctx.beginPath();
+      ctx.arc(x*w + Math.cos(progress * 4 + i)*6, y, .5 + .98*level, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function draw() {
     if (!song || !meter.width || !meter.height) return;
     getFrames();
     const time = audio.currentTime;
     const idle = reduced.matches || !frames || (time < .02 && audio.paused);
-    const {ctx, width:w, height:h} = meter;
     const position = idle ? 0 : Math.min(frameCount - 1, time * fps);
     const frame = Math.floor(position), mix = position - frame;
     const offset = frame * bands, next = Math.min(frameCount - 1, frame + 1) * bands;
-    const count = bands || 48, step = w / count;
-    const thickness = step * .54, round = thickness / 2;
-    const base = Math.round(h * .77);
     const elapsed = time - previousTime;
     if (elapsed < 0 || elapsed > .18 || idle) {
-      highlight = [];
       accents = [];
       lastAccent = time - .2;
       lastEnergy = 0;
     }
     previousTime = time;
-    const gradient = ctx.createLinearGradient(0, base, 0, 0);
-    gradient.addColorStop(0, dark ? '#739ccb' : '#214465');
-    gradient.addColorStop(.5, dark ? '#aed8ff' : '#477ca4');
-    gradient.addColorStop(.81, dark ? '#ffe7b9' : '#d2a45e');
-    const mirror = ctx.createLinearGradient(0, base, 0, h);
-    mirror.addColorStop(0, dark ? '#8ebef469' : '#5186ae50');
-    mirror.addColorStop(1, 'transparent');
-    ctx.clearRect(0,0,w,h);
-    let energy = 0;
-    for (let i = 0; i < count; i++) {
-      let level;
+    let low = 0, body = 0, air = 0;
+    for (let i = 0; i < levels.length; i++) {
       if (idle) {
-        const peak = song.peaks[Math.floor(i * song.peaks.length / count)] / 1000;
-        level = Math.pow(peak, song.opus ? .94 : 3.2) * .94;
+        const peak = song.peaks[Math.floor(i * song.peaks.length / levels.length)] / 1000;
+        levels[i] = .14 + Math.pow(peak, song.opus ? .75 : 2.8) * .86;
       } else {
-        level = (frames[offset+i] * (1-mix) + frames[next+i] * mix) / 255;
+        levels[i] = (frames[offset+i] * (1-mix) + frames[next+i] * mix) / 255;
       }
-      energy += level / count;
-      // Taper the two edges while retaining the original low-to-high order.
-      const v = Math.pow(level, 1.15) * (.56 + .44 * Math.sin((i + .5) / count * Math.PI));
-      const height = 3 + v * (base - 7), x = (i + .5) * step;
-      ctx.fillStyle = gradient;
-      ctx.beginPath();
-      ctx.roundRect(x-round, base-height, thickness, height, round);
-      ctx.fill();
-      ctx.fillStyle = mirror;
-      ctx.beginPath();
-      ctx.roundRect(x-round, base+3, thickness, height * .3, round);
-      ctx.fill();
-      // Trace falling peak markers with time-based decay at any display rate.
-      const peak = highlight[i] = Math.max(height, (highlight[i] || 0) - elapsed * h * .72);
-      if (!idle && peak-height > 5 && peak > base*.3) {
-        ctx.fillStyle = top;
-        ctx.globalAlpha = Math.min(.88, peak / base);
-        ctx.beginPath();
-        ctx.arc(x, base-peak, Math.min(1.7,round), 0, TAU);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
+      if (i < 16) low += levels[i];
+      else if (i < 32) body += levels[i];
+      else air += levels[i];
     }
+    const energy = (low + body + air) / levels.length;
+    drawWave(idle ? 0 : time, energy, low / 16, body / 16, air / 16);
     const tick = reduced.matches ? 0 : Math.floor(time * 24);
     if (tick !== lastStaff) {
       lastStaff = tick;
@@ -220,7 +289,6 @@ window.createAttuneVisualizer = function (audio, wave, staff) {
   function setTrack(track) {
     song = track;
     frames = null;
-    highlight = [];
     previousTime = lastStaff = -1;
     draw();
   }
@@ -238,5 +306,9 @@ window.createAttuneVisualizer = function (audio, wave, staff) {
     schedule();
   }).observe(staff);
   document.querySelector('script[src^="spectrum.js"]').addEventListener('load', schedule);
-  return {setTrack, resize};
+  function setStyle(next) {
+    style = next;
+    draw();
+  }
+  return {setTrack, resize, setStyle};
 };

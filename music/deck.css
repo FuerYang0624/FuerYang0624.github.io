@@ -1,32 +1,15 @@
 /* The sleeve and the turntable share a 134 × 100 stage. */
-.art {
-  --label-ink:#174146;
-  --label-mid:#5b8681;
-  --label-far:#98b5a3;
-  --label-sun:#e88a52;
-}
-[data-scene="waters"] .art {
-  --label-ink:#14504d;
-  --label-mid:#439c93;
-  --label-far:#a7c9ba;
-  --label-sun:#eaae63;
-}
-[data-scene="moon"] .art {
-  --label-ink:#152e47;
-  --label-mid:#4b7489;
-  --label-far:#94b1c1;
-  --label-sun:#dd713f;
-}
 .art .sleeve,.art .vinyl {
   transform-origin:left center;
   user-select:none;
 }
-.art .sleeve { z-index:2; transform:translateX(4%) }
+.art .sleeve { z-index:2; transform:translate(2%,3%) scale(.91) rotate(-4deg) }
 .art .vinyl {
   z-index:1; left:0; right:auto;
-  transform:translateX(37%);
+  transform:translateX(44%) scale(.94);
   background:#090e13;
-  box-shadow:0 19px 28px -9px #0d242c75,inset 0 0 0 2px #080c0f,inset 0 0 0 3px #485459;
+  box-shadow:0 24px 33px -11px #0a142c61, 0 4px 8px #080f1c35,
+    inset 0 0 0 1px #161b25,inset 0 0 0 2px #6e7880,inset 0 0 0 4px #10141a;
 }
 .art .vinyl::before {
   inset:1.4%;
@@ -39,11 +22,12 @@
   background:
     repeating-radial-gradient(circle closest-side,#03090e8c 0 .4px,transparent 1.15px 2.3px),
     repeating-radial-gradient(circle closest-side,transparent 0 10%,#070e1690 10.3% 11.8%,#e2dcba1c 12% 12.35%,transparent 12.6% 16.5%),
+    repeating-conic-gradient(from 25deg,#ffffff04,transparent 22deg,#fcfffe29 43deg,#fff1 47deg,transparent 63deg,#090e18a0 126deg,#ffffff04 180deg),
     linear-gradient(145deg,#fff1,transparent 27%,transparent 58%,#03071355);
   pointer-events:none;
 }
 .record-label {
-  width:38%; height:38%; z-index:1; border-radius:50%; background:#f6ebcc;
+  width:38%; height:38%; z-index:1; border-radius:50%; background:#09182b;
   box-shadow:0 0 0 3px #0a1014,0 0 0 4px #a1a29b42,0 0 0 9px #0d1215bd;
 }
 .spindle {
@@ -51,7 +35,7 @@
   background:radial-gradient(circle at 32% 25%,#fff 4%,#f4e8cf 17%,#7d7972 67%,#221c13);
   box-shadow:0 0 0 1px #171816c9,1px 2px 3px #030b10ad;
 }
-.art .vinyl::before,.art .record-label { animation:spin 5.6s linear infinite paused }
+.art .vinyl::before,.art .record-label { animation:spin 6.2s linear infinite paused }
 .art.spinning .vinyl::before,.art.spinning .record-label { animation-play-state:running }
 .art .tonearm {
   position:absolute; inset:0; width:100%; height:100%; opacity:0;

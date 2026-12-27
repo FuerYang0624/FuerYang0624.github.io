@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const audio = $('audio');
+  const session = navigator.mediaSession;
   const tracks = [...window.AttuneListening, ...window.AttuneSuite];
   const lang = new URLSearchParams(location.search).get('lang');
   let zh = lang ? lang === 'zh' : navigator.language.startsWith('zh');
@@ -61,16 +62,29 @@
     $('notice').textContent = key === 'failed' ?
       t('Could not play this recording. Tap play to retry.', '暂时无法播放，点击播放键重试。') : '';
   }
+  function mediaInfo(song) {
+    if (!session || !window.MediaMetadata) return;
+    try {
+      session.metadata = new MediaMetadata({
+        title:name(song), artist:artist(song), album:t('Attune', '知音'),
+        artwork:[
+          {src:song.cover + '.svg', sizes:'600x600', type:'image/svg+xml'},
+          {src:'attune.png', sizes:'256x256', type:'image/png'},
+        ],
+      });
+    } catch { /* Keep playback available on partial Media Session implementations. */ }
+  }
   function renderTrack() {
     const song = tracks[index];
-    root.dataset.scene = song.cover;
+    mediaInfo(song);
+    $('label-art').setAttribute('href', song.cover + '.svg');
     $('title').textContent = name(song);
     $('position').textContent = number(index + 1) + ' / ' + number(tracks.length);
     $('artist').textContent = song.opus ? artist(song) : t(song.lineEn, song.lineZh);
     const cover = document.querySelector('.sleeve img');
     if (cover.getAttribute('src') !== song.cover + '.svg') cover.src = song.cover + '.svg';
     $('seal').textContent = song.opus ? '音' : '壹贰叁'[index - window.AttuneListening.length];
-    document.title = name(song) + ' · Attune 知音';
+
     rows.forEach((row, i) => {
       const active = i === index, button = row.querySelector('button');
       row.classList.toggle('current', active);
@@ -89,7 +103,13 @@
   function renderText() {
     root.lang = zh ? 'zh-CN' : 'en';
     for (const [el, en] of bilingual) el.textContent = t(en, el.dataset.zh);
+    document.title = $('page-title').textContent;
     $('lang').textContent = t('中文', 'EN');
+    label($('home'), t('Fuer Yang · Home', '杨俯尔 · 主页'));
+    label($('effects'), t('Visual effects', '播放特效'));
+    label($('sound'), t('Wave', '声波'));
+    label($('silk'), t('Silk', '流光'));
+    focusLabel();
     $('lang').lang = t('zh-CN', 'en');
     $('home').href = 'https://fueryang0624.github.io/' + t('', 'zh.html');
     $('install').href = 'https://github.com/FuerYang0624/Attune/blob/main/' + t('README_EN.md', 'README.md');
@@ -118,8 +138,42 @@
     renderText();
   };
 
+  const effectKey = 'attune-effect';
+  function effect(style) {
+    for (const key of ['silk', 'sound']) $(key).setAttribute('aria-pressed', String(style === key));
+    viz.setStyle(style);
+  }
+  for (const key of ['silk', 'sound']) {
+    $(key).onclick = () => {
+      effect(key);
+      try { localStorage.setItem(effectKey, key); } catch { /* Storage optional. */ }
+    };
+  }
+  try { if (localStorage.getItem(effectKey) === 'silk') effect('silk'); } catch { /* Use default. */ }
+
+  let focused = false, restoreY = 0;
+  function focusLabel() {
+    const button = $('focus');
+    button.querySelector('span').textContent = focused ? t('Exit', '退出') : t('Focus', '沉浸');
+    label(button, focused ? t('Exit focus view (Esc)', '退出沉浸模式 (Esc)') : t('Focus view', '沉浸模式'));
+    button.setAttribute('aria-pressed', String(focused));
+    icon(button, focused ? 'collapse' : 'expand');
+  }
+  // Keep the same audio element and animation timeline in either layout.
+  function focusView() {
+    if (!focused) restoreY = scrollY;
+    focused = !focused;
+    document.body.classList.toggle('immersive', focused);
+    focusLabel();
+    $('focus').focus({preventScroll:true});
+    window.scrollTo({top:focused ? 0 : restoreY, behavior:'instant'});
+    viz.resize();
+  }
+  $('focus').onclick = focusView;
+
   function syncPlay() {
     const playing = !audio.paused && !audio.ended && !audio.error;
+    if (session) session.playbackState = playing ? 'playing' : 'paused';
     const action = playing ? t('Pause', '暂停') : t('Play', '播放');
     document.body.classList.toggle('playing', playing);
     $('play').setAttribute('aria-busy', String(playing && audio.readyState < 3));
@@ -136,6 +190,17 @@
     $('rail').style.setProperty('--played', $('seek').valueAsNumber / 10 + '%');
     $('seek').setAttribute('aria-valuetext', clock(audio.currentTime) + ' / ' + clock(duration));
   }
+  const preview = $('preview');
+  function previewTime(event) {
+    const {left, width} = $('rail').getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (event.clientX - left) / width));
+    preview.textContent = clock((audio.duration || tracks[index].duration) * ratio);
+    preview.style.left = (ratio * 100) + '%';
+    preview.hidden = false;
+  }
+  $('seek').onpointermove = $('seek').onpointerdown = previewTime;
+  $('seek').onpointerleave = $('seek').onpointercancel = $('seek').onpointerup =
+    $('seek').onblur = () => { preview.hidden = true; };
   $('seek').oninput = () => {
     if (Number.isFinite(audio.duration)) audio.currentTime = audio.duration * $('seek').valueAsNumber / 1000;
     progress();
@@ -188,6 +253,24 @@
     if (audio.error) { showNotice('failed'); syncPlay(); }
   };
   audio.onpause = audio.onplay = audio.onwaiting = audio.onplaying = syncPlay;
+  // Leave the transport clock to the native audio element, including in background tabs.
+  if (session) {
+    const seek = seconds => {
+      if (Number.isFinite(seconds) && Number.isFinite(audio.duration)) {
+        audio.currentTime = Math.max(0, Math.min(audio.duration, seconds));
+      }
+    };
+    const actions = {
+      play, pause:() => audio.pause(),
+      previoustrack:() => move(-1), nexttrack:() => move(1),
+      seekto:({seekTime}) => seek(seekTime),
+      seekbackward:({seekOffset = 5}) => seek(audio.currentTime - seekOffset),
+      seekforward:({seekOffset = 5}) => seek(audio.currentTime + seekOffset),
+    };
+    for (const [action, handler] of Object.entries(actions)) {
+      try { session.setActionHandler(action, handler); } catch { /* Unsupported action. */ }
+    }
+  }
   $('start-listening').onclick = play;
   $('play').onclick = toggle;
   $('next').onclick = () => move(1);
@@ -222,6 +305,7 @@
   audio.volume = .8;
   if (audio.volume === 1) $('volume').hidden = true;
   document.addEventListener('keydown', event => {
+    if (event.code === 'Escape' && focused) { focusView(); return; }
     if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('button,a,input')) return;
     if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) toggle(); }
     if (['ArrowLeft', 'ArrowRight'].includes(event.code) && Number.isFinite(audio.duration)) {

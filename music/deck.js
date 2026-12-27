@@ -30,13 +30,13 @@
   // Switch layers only while the whole record is clear of the sleeve.
   const sequence = [
     choreograph('.sleeve', [
-      {transform:'translate(4%,0) scale(1) rotate(0deg)', zIndex:2, easing:glide},
+      {transform:'translate(2%,3%) scale(.91) rotate(-4deg)', zIndex:2, easing:glide},
       {transform:'translate(1%,0) scale(.64) rotate(-3deg)', zIndex:2, offset:.36},
       {transform:'translate(1%,0) scale(.64) rotate(-3deg)', zIndex:0, offset:.37, easing:glide},
       {transform:'translate(3%,4%) scale(.78) rotate(-6deg)', zIndex:0, offset:.61},
     ]),
     choreograph('.vinyl', [
-      {transform:'translateX(37%) scale(1)', easing:glide},
+      {transform:'translateX(44%) scale(.94)', easing:glide},
       {transform:'translateX(73%) scale(.65)', offset:.36, easing:glide},
       {transform:'translateX(31%) scale(1)', offset:.61},
     ]),
