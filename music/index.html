@@ -10,13 +10,13 @@
   <title>黑胶唱盘、音乐控件和播放特效</title>
   <link rel="icon" href="attune.png">
   <meta name="referrer" content="no-referrer">
-  <link rel="stylesheet" href="player.css?v=groove2">
+  <link rel="stylesheet" href="player.css?v=focus3">
   <link rel="stylesheet" href="deck.css?v=groove2">
   <script defer src="release.js?v=vinyl1"></script>
   <script defer src="tracks.js?v=vinyl1"></script>
   <script defer src="listening.js?v=vinyl1"></script>
   <script defer src="visualizer.js?v=groove2"></script>
-  <script defer src="player.js?v=groove2"></script>
+  <script defer src="player.js?v=focus3"></script>
   <script defer src="deck.js?v=groove2"></script>
   <script async src="spectrum.js?v=vinyl1"></script>
 </head>
@@ -211,8 +211,9 @@
             <button class="round" id="mute" aria-label="Mute"><svg><use href="#i-volume"/></svg></button>
             <input type="range" min="0" max="100" value="80" id="volume" aria-label="Volume">
           </div>
-          <button id="focus" aria-pressed="false"><svg aria-hidden="true"><use href="#i-expand"/></svg><span>Focus</span></button>
+          <button id="focus" aria-pressed="false"><svg aria-hidden="true"><use href="#i-expand"/></svg><span>Focus</span><kbd aria-hidden="true">Esc</kbd></button>
         </div>
+        <p class="focus-hint" data-zh="暂停后返回下载区，退出沉浸后音乐继续。">Pause to see downloads, or exit focus to keep listening.</p>
         <p id="notice" role="status"></p>
       </div>
       </section>

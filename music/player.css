@@ -360,6 +360,27 @@ input[type=range] { margin:0; cursor:pointer; accent-color:var(--accent) }
 }
 
 /* Focus view reuses the playing deck, including on phones without fullscreen. */
+#focus kbd,.focus-hint { display:none }
+#focus { white-space:nowrap }
+.immersive .focus-hint {
+  display:block; margin-top:16px; color:var(--muted); font-size:.8rem;
+  text-wrap:balance; line-height:1.55;
+}
+.immersive:not(.playing) .focus-hint { visibility:hidden }
+@media(min-width:1100px) and (hover:hover) {
+  .immersive #focus kbd {
+    display:inline-block; padding:2px 5px; margin-left:2px; font:500 .68rem/1.15 var(--sans);
+    color:var(--muted); background:var(--tint); border:1px solid var(--line); border-radius:5px;
+  }
+}
+@media(max-width:875px) {
+  .immersive #focus { padding-inline:7px }
+  .immersive #volume { width:clamp(44px,14vw,72px) }
+  .immersive .focus-hint { margin-top:12px; font-size:.76rem }
+}
+@media(max-width:875px) and (min-width:741px), (max-width:390px) {
+  .immersive #volume { width:45px }
+}
 .immersive :is(header,#downloads,.verse,.selection) { display:none }
 .immersive .stage { display:grid; align-content:center; min-height:100vh; min-height:100dvh }
 .immersive .deck { width:min(90%,1330px) }
@@ -395,12 +416,15 @@ input[type=range] { margin:0; cursor:pointer; accent-color:var(--accent) }
   .immersive .controls { gap:clamp(2px,1.3vw,12px); margin-top:0 }
   .immersive #play { width:46px; height:46px }
   .immersive .options { margin-top:7px }
+  .immersive .focus-hint { margin-top:6px; font-size:.72rem }
   .immersive #effects span { display:none }
   .immersive #effects button { width:34px }
 }
 @media(orientation:landscape) and (max-height:540px) and (max-width:590px) {
   .immersive .deck { grid-template-columns:1fr 1.32fr }
-  .immersive #focus span { display:none }
   .immersive #volume { width:42px }
   .immersive .controls button:not(#play) { width:34px }
+}
+@media(orientation:landscape) and (max-width:495px) {
+  .immersive #focus span { display:none }
 }

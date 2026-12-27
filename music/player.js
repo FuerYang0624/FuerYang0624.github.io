@@ -151,30 +151,48 @@
   }
   try { if (localStorage.getItem(effectKey) === 'silk') effect('silk'); } catch { /* Use default. */ }
 
-  let focused = false, restoreY = 0;
+  let focused = false, focusOnStart = false;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   function focusLabel() {
     const button = $('focus');
-    button.querySelector('span').textContent = focused ? t('Exit', '退出') : t('Focus', '沉浸');
+    button.querySelector('span').textContent = focused ? t('Exit focus', '退出沉浸') : t('Focus', '沉浸');
     label(button, focused ? t('Exit focus view (Esc)', '退出沉浸模式 (Esc)') : t('Focus view', '沉浸模式'));
+    if (focused) button.setAttribute('aria-keyshortcuts', 'Escape');
+    else button.removeAttribute('aria-keyshortcuts');
     button.setAttribute('aria-pressed', String(focused));
     icon(button, focused ? 'collapse' : 'expand');
   }
-  // Keep the same audio element and animation timeline in either layout.
-  function focusView() {
-    if (!focused) restoreY = scrollY;
-    focused = !focused;
+  // Change the view without issuing a transport command. In particular, Esc
+  // keeps playing and a later "playing" event after buffering respects it.
+  function focusView(next) {
+    focusOnStart = false;
+    const changed = focused !== next;
+    focused = next;
+    const fromList = $('queue').contains(document.activeElement);
     document.body.classList.toggle('immersive', focused);
     focusLabel();
-    $('focus').focus({preventScroll:true});
-    window.scrollTo({top:focused ? 0 : restoreY, behavior:'instant'});
+    if (focused && fromList) $('play').focus({preventScroll:true});
+    window.scrollTo({top:0, behavior:'instant'});
+    if (!changed) return;
+    $('preview').hidden = true;
+    syncPlay();
     viz.resize();
+    if (!reduced.matches) {
+      const panel = focused ? document.querySelector('.stage') : $('downloads');
+      panel.animate([
+        {opacity:focused ? .84 : .55, transform:focused ? 'translateY(9px)' : 'translateY(-7px)'},
+        {opacity:1, transform:'none'},
+      ], {duration:280, easing:'cubic-bezier(.2,.7,.3,1)'});
+    }
   }
-  $('focus').onclick = focusView;
+  $('focus').onclick = () => focusView(!focused);
 
   function syncPlay() {
     const playing = !audio.paused && !audio.ended && !audio.error;
     if (session) session.playbackState = playing ? 'playing' : 'paused';
-    const action = playing ? t('Pause', '暂停') : t('Play', '播放');
+    const action = playing
+      ? (focused ? t('Pause and show downloads', '暂停并返回下载区') : t('Pause', '暂停'))
+      : (focused ? t('Play', '播放') : t('Play in focus view', '播放并进入沉浸模式'));
     document.body.classList.toggle('playing', playing);
     $('play').setAttribute('aria-busy', String(playing && audio.readyState < 3));
     label($('play'), action);
@@ -206,12 +224,15 @@
     progress();
   };
   audio.ontimeupdate = audio.onloadedmetadata = progress;
-  function play() {
+  function play(enter = true) {
     const epoch = generation;
+    focusOnStart = enter && !focused;
     showNotice('');
     if (audio.error) audio.load();
     audio.play().catch(error => {
       if (epoch !== generation || error.name === 'AbortError') return;
+      focusOnStart = false;
+      if (focused) focusView(false);
       showNotice(error.name === 'NotAllowedError' ? 'blocked' : 'failed');
       syncPlay();
     });
@@ -220,39 +241,57 @@
     if (audio.paused || audio.ended || audio.error) play();
     else audio.pause();
   }
-  function load(next, remember = true) {
+  function load(next, {remember = true, enter = true} = {}) {
     if (remember && shuffle && next !== index) {
       history.push(index);
       if (history.length > 80) history.shift();
     }
     generation++;
-    audio.pause();
     index = next;
     remaining = remaining.filter(i => i !== index);
     const song = tracks[index];
+    // Replacing src stops the old track without an explicit user pause.
     audio.src = song.key + '.mp3';
     renderTrack();
     viz.setTrack(song);
     progress();
-    play();
+    play(enter);
   }
   function move(step, automatic = false) {
+    const enter = !automatic && (audio.paused || focusOnStart);
     if (shuffle) {
       if (step < 0 && history.length) {
         remaining.push(index);
-        return load(history.pop(), false);
+        return load(history.pop(), {remember:false, enter});
       }
       if (!remaining.length) remaining = tracks.map((_,i) => i).filter(i => i !== index);
-      return load(remaining[Math.floor(Math.random() * remaining.length)]);
+      return load(remaining[Math.floor(Math.random() * remaining.length)], {enter});
     }
-    if (automatic && index === tracks.length - 1) return syncPlay();
-    load((index + step + tracks.length) % tracks.length);
+    if (automatic && index === tracks.length - 1) {
+      if (focused) focusView(false);
+      return syncPlay();
+    }
+    load((index + step + tracks.length) % tracks.length, {enter});
   }
   audio.onended = () => move(1, true);
   audio.onerror = () => {
-    if (audio.error) { showNotice('failed'); syncPlay(); }
+    if (!audio.error) return;
+    focusOnStart = false;
+    if (focused) focusView(false);
+    showNotice('failed');
+    syncPlay();
   };
-  audio.onpause = audio.onplay = audio.onwaiting = audio.onplaying = syncPlay;
+  audio.onplay = audio.onwaiting = syncPlay;
+  audio.onplaying = () => {
+    if (focusOnStart && !audio.paused && !audio.error) focusView(true);
+    syncPlay();
+  };
+  audio.onpause = () => {
+    // Browsers can send pause just before ended. Let move() handle the
+    // playlist boundary so the download area never flashes between tracks.
+    if (audio.paused && !audio.ended) focusView(false);
+    syncPlay();
+  };
   // Leave the transport clock to the native audio element, including in background tabs.
   if (session) {
     const seek = seconds => {
@@ -261,7 +300,7 @@
       }
     };
     const actions = {
-      play, pause:() => audio.pause(),
+      play:() => play(), pause:() => audio.pause(),
       previoustrack:() => move(-1), nexttrack:() => move(1),
       seekto:({seekTime}) => seek(seekTime),
       seekbackward:({seekOffset = 5}) => seek(audio.currentTime - seekOffset),
@@ -271,7 +310,7 @@
       try { session.setActionHandler(action, handler); } catch { /* Unsupported action. */ }
     }
   }
-  $('start-listening').onclick = play;
+  $('start-listening').onclick = () => play();
   $('play').onclick = toggle;
   $('next').onclick = () => move(1);
   $('previous').onclick = () => move(-1);
@@ -305,7 +344,11 @@
   audio.volume = .8;
   if (audio.volume === 1) $('volume').hidden = true;
   document.addEventListener('keydown', event => {
-    if (event.code === 'Escape' && focused) { focusView(); return; }
+    if (event.key === 'Escape' && (focused || focusOnStart)) {
+      event.preventDefault();
+      focusView(false);
+      return;
+    }
     if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('button,a,input')) return;
     if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) toggle(); }
     if (['ArrowLeft', 'ArrowRight'].includes(event.code) && Number.isFinite(audio.duration)) {
@@ -314,5 +357,6 @@
   });
   readTheme();
   renderText();
-  load(0, false);
+  // The first visit always shows the app, even when autoplay is allowed.
+  load(0, {enter:false});
 })();
